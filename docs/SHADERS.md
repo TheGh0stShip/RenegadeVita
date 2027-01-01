@@ -1,23 +1,26 @@
 # Shader cache on PS Vita and PlayStation TV
 
-**Install the VPK as usual.** Both downloads carry precompiled vitaGL shaders inside `eboot.bin`. Keep `ur0:/data/libshacccg.suprx` installed for other programs and first-use compilation. Leave any existing cache in place. You can use the same VPK on another Vita or PSTV without copying files from your first console.
+**Install the VPK as usual.** All three public packages below carry precompiled vitaGL shaders inside `eboot.bin`. Keep `ur0:/data/libshacccg.suprx` installed for other programs and first-use compilation. Leave any existing cache in place. You can use the same VPK on another Vita or PSTV without copying files from your first console.
 
 | Download | What the executable contains | What happens at startup |
 | --- | --- | --- |
-| [dev419 main download](releases/A3.5-dev419.md) | 4 vertex and 14 fragment programs | Existing matching files take priority. Other variants can compile as you play. |
+| [dev541 main download](releases/A3.5-dev541.md) | 6 vertex and 1,380 fragment programs | The embedded pack matches dev433. The developer cache ZIP is optional on both systems. |
+| [dev419 previous release](releases/A3.5-dev419.md) | 4 vertex and 14 fragment programs | Existing matching files take priority. Other variants can compile as you play. |
 | [dev433 prerelease](releases/A3.5-dev433.md) | 6 vertex and 1,380 fragment programs | The renderer prepares 39 frequently used programs and 83 combinations, then unpacks the rest during loading. Matching disk entries and the compiler provide a fallback. |
+
+The dev541 player executable contains the same 84,344-byte compressed table as dev433. Its SHA-256 is `1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903`. [See the hardware cache review](../reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md#controls-and-shaders).
 
 I checked the published VPKs against their tagged sources. All 18 starter programs are present in dev419. The 84,344-byte compressed table in dev433 matches [the source pack](https://github.com/TheGh0stShip/RenegadeVita/blob/A3.5-dev433/port/renderer/vita/ffp_program_pack.inc) and internal dev518 byte for byte. [Verification details](../reports/DEV518_CAMPAIGN_AND_SHADERS.md#shader-verification) include tests on both types of hardware. These counts describe the fixed-function renderer. They do not guarantee a hitch-free first visit to a mission.
 
 ## Optional cache for developers
 
-[Download the tagged cache ZIP](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip) · [SHA-256 file](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip.sha256) · [Export tool](../tools/export_ffp_cache.py)
+[Download the tagged cache ZIP](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip) · [SHA-256 file](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip.sha256) · [Export tool](../tools/export_ffp_cache.py)
 
 ```text
 137b2b99a3334905424ee5db743e3dbf1252953763a71119d6e20f2a1d61f9e7
 ```
 
-Use this archive to reproduce the dev433 pack or test the disk fallback on a matching build. Installing it alongside the stock dev433 VPK duplicates the shaders already inside. **Do not install this ZIP on dev419, in Vita3K's host shader cache or in a global vitaGL folder.** The cache tag must match exactly. Never rename it to force a match.
+Use this archive to reproduce the dev541 or dev433 pack or test the disk fallback on a matching build. Installing it alongside either of these VPKs duplicates the shaders already inside. **Do not install this ZIP on dev419, in Vita3K's host shader cache or in a global vitaGL folder.** The cache tag must match exactly. Never rename it to force a match.
 
 The archive contains 1,386 keyed `.gxp` files and a 39-entry `program-keys.txt` made from the renderer's startup selection. It also includes the vitaGL notices and licenses. It contains no compiler module, PC game files, device logs, profiles or saves.
 

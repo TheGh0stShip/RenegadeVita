@@ -54,7 +54,8 @@ class PublicDocsTests(unittest.TestCase):
 
     def test_release_links_must_target_the_published_package(self):
         label = "A3.5-dev265"
-        self.state["public_candidate"].update(label=label, release_tag=label)
+        digests = {"vpk": "c" * 64, "eboot.bin": "a" * 64}
+        self.state["public_candidate"].update(label=label, release_tag=label, sha256=digests)
         self.write_state()
         for relative in DOCUMENTS:
             with (self.root / relative).open("a") as document:
@@ -63,8 +64,21 @@ class PublicDocsTests(unittest.TestCase):
         url = f"https://github.com/TheGh0stShip/RenegadeVita/releases/download/{label}/RenegadeVita-{label}.vpk"
         for relative in ("README.md", "docs/INSTALLING.md", f"docs/releases/{label}.md"):
             with (self.root / relative).open("a") as document:
-                document.write(f"[Download]({url})\n")
+                document.write(f"[Download]({url}) [Checksum]({url}.sha256)\n")
+                if relative != "README.md":
+                    document.write(f"| RenegadeVita-{label}.vpk | `{digests['vpk']}` |\n")
+                    document.write(f"| eboot.bin inside the VPK | `{digests['eboot.bin']}` |\n")
         self.assertEqual(validate(self.root), [])
+        install = self.root / "docs/INSTALLING.md"
+        install.write_text(install.read_text().replace(digests["vpk"], "0" * 64))
+        notes = self.root / f"docs/releases/{label}.md"
+        notes.write_text(notes.read_text().replace(digests["eboot.bin"], "1" * 64))
+        readme = self.root / "README.md"
+        readme.write_text(readme.read_text().replace(url + ".sha256", url + ".old.sha256"))
+        errors = validate(self.root)
+        self.assertIn("docs/INSTALLING.md: incorrect release digest for vpk", errors)
+        self.assertIn(f"docs/releases/{label}.md: incorrect release digest for eboot.bin", errors)
+        self.assertIn(f"README.md: missing checksum link for {label}", errors)
 
     def test_stale_current_status_fails(self):
         self.state["public_candidate"]["label"] = "A3.5-dev196"

@@ -1,20 +1,28 @@
 # Current status
 
-Updated December 31, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md) · [Report a gameplay issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml)
+Updated December 31, 2026 · [Install A3.5-dev541](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md) · [Report a gameplay issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml)
 
-**[Dev419](releases/A3.5-dev419.md)** is the main download. **[Dev433](releases/A3.5-dev433.md)** is the playtest prerelease. Both include [precompiled shaders](SHADERS.md). Back up saves off the console before switching builds.
+**[A3.5-dev541](releases/A3.5-dev541.md)** is the main download for PS Vita and PSTV. It includes [1,386 precompiled programs](SHADERS.md) and uses your two original retail fonts beside Data. Back up the entire user folder off the console before upgrading. [Dev433](releases/A3.5-dev433.md) and [dev419](releases/A3.5-dev419.md) remain available for comparison.
 
 [Watch dev483 on PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv) with stereo game audio. The clip follows Single Player → Load Game into Armored Assault. [Jump to gameplay at 0:16](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4#t=15.691). The 20.6-second excerpt retains all 522 frames at their original timing. It averaged 25.3 fps against 25.0 fps for the full checkpoint recording. The same route averaged 25.04 fps during movement with recording on and 25.15 fps with it off. [Capture method and limitations](../reports/DEV483_PSTV_VIDEO.md).
 
 ## Campaign status
 
-**[Dev522](../reports/DEV522_RETAIL_FONTS.md) is an internal alpha.** The [handheld](../reports/DEV522_RETAIL_FONTS.md#handheld-captures) and [PSTV captures](../reports/DEV522_RETAIL_FONTS.md#pstv-captures) show all 15 text styles and the M05 pause menu. Host checks also cover long messages, control edits, the M03 beach radio and M05 escorts. Public dev419 and dev433 still need both loose retail fonts.
+The campaign remains in alpha. Start with the [dev541 test results and known issues](releases/A3.5-dev541.md), then see [hardware gameplay](https://thegh0stship.github.io/RenegadeVita/#footage). A full unassisted playthrough on hardware remains unverified.
+
+[Dev541 on hardware](../reports/DEV541_PLAYER.md) reached Single Player and exited from the menu on Vita. On PSTV it loaded an M05 save, returned to the menu through EVA and quit. The latest fixes cover [M09–M11](../reports/DEV539_RENDERING_AND_ESCORTS.md), [texture memory and sound loading](../reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md). In the earlier dev540 comparison, Low reduced level-start texture memory by about 40% on M04 and 20% on M09. The M04 opening showed no clear FPS gain.
+
+### Results from earlier builds
+
+Each entry describes the build that was tested. Performance and completion results apply to the named test only.
+
+**[Dev522](../reports/DEV522_RETAIL_FONTS.md) is an internal alpha.** The [handheld](../reports/DEV522_RETAIL_FONTS.md#handheld-captures) and [PSTV captures](../reports/DEV522_RETAIL_FONTS.md#pstv-captures) show all 15 text styles and the M05 pause menu. Host checks also cover long messages, control edits, the M03 beach radio and M05 escorts.
 
 **[Dev520](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md) is an internal alpha.** On PSTV, pressing Triangle twice produced a different second reply from an M05 civilian and an M08 prisoner. Using either M06 panel completed objective 609 and cleared both prompts in the save. [Invert Look](CONTROLS.md#invert-vertical-look) reversed vertical camera movement. These checks used prepared saves.
 
-Across [16 PSTV timing runs](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance), dev520 averaged 36.56 FPS during movement in M03 and 25.98 in M11. M11 still drops below 30 FPS frequently. The current downloads do not include these internal changes.
+Across [16 PSTV timing runs](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance), dev520 averaged 36.56 FPS during movement in M03 and 25.98 in M11. M11 still drops below 30 FPS frequently.
 
-**[Dev519](../reports/DEV519_LOOK_AND_OBJECTIVES.md) is an internal alpha.** It clears both M06 prompts when their shared objective is complete and rechecks shader compatibility on renderer restart. All nine M03–M11 saves loaded on the host. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. See [Invert vertical look](CONTROLS.md#invert-vertical-look) for the labels on the two public builds.
+**[Dev519](../reports/DEV519_LOOK_AND_OBJECTIVES.md) is an internal alpha.** It clears both M06 prompts when their shared objective is complete and rechecks shader compatibility on renderer restart. All nine M03–M11 saves loaded on the host. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. See [Invert vertical look](CONTROLS.md#invert-vertical-look) for the labels on each build.
 
 **[Dev518](../reports/DEV518_CAMPAIGN_AND_SHADERS.md) is an internal alpha.** It fixes M05 and M07 civilian replies, M10 gate dialogue, texture readback and Configuration saves. All nine M03–M11 saves loaded on the host. The VPK was verified in Vita3K without launching it. On PSTV an M11 checkpoint recorded 240 frames and exited cleanly.
 
@@ -32,33 +40,33 @@ Across [16 PSTV timing runs](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-p
 
 [Dev512](../reports/DEV512_ANIMATION_AND_EVACUATION.md) restored Gunner’s facial animation on the M05 Town Square route and removed nine false boarding events from M07 replays. The assisted 33 ms host run completed M03–M11 with 32,264 restored points and two teleports. The 16 and 50 ms attempts both failed in M07. Four dev512 PSTV sessions exited cleanly. M07 reached pending objective 703 and logged two silent blocks by exit. Across three matched openings, late intervals fell from 34 to 25 of 357. M03 improved from 25 to 11, M11 rose from 9 to 13 and M08 from zero to one. Unassisted hardware progression remains open.
 
-[Dev511](../reports/DEV511_WEATHER_AND_RENDERING.md) recorded 34 late intervals out of 595 across five matched PSTV openings, down from 46 on dev510 and 35 on dev508. M11 improved from 26 to 9, M03 worsened from 20 to 25 and both M04 runs initialized rain behind the loading picture. M08 recorded one silent block on exit. The player build completed 3,680 frames across 10 PSTV sessions with verified restoration. The port remains in alpha. Public downloads are unchanged. [12-hour engineering review](../reports/2026-12-29_OVERNIGHT_REVIEW.md)
+[Dev511](../reports/DEV511_WEATHER_AND_RENDERING.md) recorded 34 late intervals out of 595 across five matched PSTV openings, down from 46 on dev510 and 35 on dev508. M11 improved from 26 to 9, M03 worsened from 20 to 25 and both M04 runs initialized rain behind the loading picture. M08 recorded one silent block on exit. The player build completed 3,680 frames across 10 PSTV sessions with verified restoration. The port remains in alpha. [12-hour engineering review](../reports/2026-12-29_OVERNIGHT_REVIEW.md)
 
-[Dev510](../reports/DEV510_LOADING.md) reduced median preparation time on PSTV from 951 to 600 ms at startup and from 934 to 600 ms on return. There were no silent mixer blocks. Late opening intervals rose from 36 to 46 of 595. Two intro frames dropped before M03. The player build completed 1,336 frames across five PSTV sessions with verified restoration. The port remains in alpha. Public downloads are unchanged.
+[Dev510](../reports/DEV510_LOADING.md) reduced median preparation time on PSTV from 951 to 600 ms at startup and from 934 to 600 ms on return. There were no silent mixer blocks. Late opening intervals rose from 36 to 46 of 595. Two intro frames dropped before M03. The player build completed 1,336 frames across five PSTV sessions with verified restoration. The port remains in alpha.
 
-[Dev509](../reports/DEV509_FRAME_PACING.md) shortened the frame 16–17 interval on all five PSTV saves. M03 and M11 had more late intervals overall. The player build completed 1,345 frames across 5 PSTV sessions with verified restoration. The port remains in alpha. Public downloads are unchanged.
+[Dev509](../reports/DEV509_FRAME_PACING.md) shortened the frame 16–17 interval on all five PSTV saves. M03 and M11 had more late intervals overall. The player build completed 1,345 frames across 5 PSTV sessions with verified restoration. The port remains in alpha.
 
-[Dev508](../reports/DEV508_PLAYER.md) fixes stereo direction and restores 3D sound levels when the listener returns. The player build completed 6 PSTV sessions and 1,502 frames. The mixer substituted silence for 2 blocks. Nine unassisted automated host runs ended at zero health. The port remains in alpha and public downloads are unchanged.
+[Dev508](../reports/DEV508_PLAYER.md) fixes stereo direction and restores 3D sound levels when the listener returns. The player build completed 6 PSTV sessions and 1,502 frames. The mixer substituted silence for 2 blocks. Nine unassisted automated host runs ended at zero health.
 
-[Dev507 console and campaign results](../reports/DEV507_HARDWARE.md) cover 1,863 PSTV frames across six sessions. Both M04 repeats improved after the weather rollback. All 12 mixer startup snapshots recorded zero retries and zero silent buffers. An assisted 33 ms host run completed M03–M11 with eight inventory handoffs. The initial run stopped in M07. Normal progression and physical acceptance remain open. Public downloads are unchanged.
+[Dev507 console and campaign results](../reports/DEV507_HARDWARE.md) cover 1,863 PSTV frames across six sessions. Both M04 repeats improved after the weather rollback. All 12 mixer startup snapshots recorded zero retries and zero silent buffers. An assisted 33 ms host run completed M03–M11 with eight inventory handoffs. The initial run stopped in M07. Normal progression and physical acceptance remain open.
 
-[Dev506 hardware results](../reports/DEV506_HARDWARE.md) cover 2,082 complete gameplay frames across six missions on Vita and PSTV. PSTV verified the M11 score, rank 4, finale unlock and return to the main menu from a late checkpoint. Repeated M04 checks show a slower first frame. The M11 opening averaged 28.98 FPS. This internal alpha leaves public downloads unchanged.
+[Dev506 hardware results](../reports/DEV506_HARDWARE.md) cover 2,082 complete gameplay frames across six missions on Vita and PSTV. PSTV verified the M11 score, rank 4, finale unlock and return to the main menu from a late checkpoint. Repeated M04 checks show a slower first frame. The M11 opening averaged 28.98 FPS.
 
-[Dev505 hardware results](../reports/DEV505_HARDWARE.md) cover 3,914 complete frames across M03–M11 on Vita and PSTV. Separate PSTV captures confirmed the M04, M07 and M11 markers. Eight timing sessions exited normally. M07 stopped under a foreground guard. M04 still hit 86.88 ms on its first frame and M11 averaged 28.19 FPS. This is an internal alpha. Public downloads are unchanged.
+[Dev505 hardware results](../reports/DEV505_HARDWARE.md) cover 3,914 complete frames across M03–M11 on Vita and PSTV. Separate PSTV captures confirmed the M04, M07 and M11 markers. Eight timing sessions exited normally. M07 stopped under a foreground guard. M04 still hit 86.88 ms on its first frame and M11 averaged 28.19 FPS. This is an internal alpha.
 
-[Dev504 hardware results](../reports/DEV504_HARDWARE.md) cover nine clean timing sessions and 3,280 complete frames on Vita and PSTV. The M09 opening stall did not recur in either repeat. M04 still had an 86 ms first frame and M11 averaged 29.2 FPS on default settings. This remains an internal alpha. Public downloads are unchanged.
+[Dev504 hardware results](../reports/DEV504_HARDWARE.md) cover nine clean timing sessions and 3,280 complete frames on Vita and PSTV. The M09 opening stall did not recur in either repeat. M04 still had an 86 ms first frame and M11 averaged 29.2 FPS on default settings. This remains an internal alpha.
 
-[Dev503 hardware results](../reports/DEV503_HARDWARE.md) cover eight clean checkpoint exits and 2,703 complete frames. The handheld ran M03. PSTV ran M04, M06, M09, M10 and M11. M09 still paused on frame five in both runs and M11 averaged below 30 FPS. The public downloads are unchanged.
+[Dev503 hardware results](../reports/DEV503_HARDWARE.md) cover eight clean checkpoint exits and 2,703 complete frames. The handheld ran M03. PSTV ran M04, M06, M09, M10 and M11. M09 still paused on frame five in both runs and M11 averaged below 30 FPS.
 
 [Dev502 on PSTV](../reports/DEV502_CAMPAIGN_TIMING.md) · All nine M03–M11 checkpoint sessions reached EVA and quit cleanly. The recorder counted 3,199 complete renders. M11 showed sustained slow frames. M04 and M11 each recorded one silent mixer buffer during the mission session. These results leave continuous play and the escort outcomes open.
 
-[Dev502](../reports/DEV502_SCENE_LOADING.md) is an internal diagnostic alpha. M03–M11 each loaded twice on host. Assisted replays lost Sydney in M06 and M11. Public downloads are unchanged.
+[Dev502](../reports/DEV502_SCENE_LOADING.md) is an internal diagnostic alpha. M03–M11 each loaded twice on host. Assisted replays lost Sydney in M06 and M11.
 
 [Dev502 on hardware](../reports/DEV502_HARDWARE.md) · Both consoles ran M03 and quit through EVA. On PSTV, M10 restored the conversation and objective 1003, then completed a short movement test. M11 movement reached EVA with objective 8, but the opening scene ran below 30 FPS. These are checkpoint tests. Normal progression remains unverified.
 
 [Dev501 hardware tests](../reports/DEV501_HARDWARE.md) confirmed movement and an EVA exit on the M03 beach on both devices. PSTV also resumed M10 conversation M10CON064 and showed objective 1003 in EVA. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free. These are checkpoint tests. Beta readiness remains open.
 
-[Dev501](../reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) is an internal diagnostic alpha. It fixes M06 and M11 animation references, defers hidden encyclopedia models and reduces memory for long sounds. Host tests matched all 26 large IMA files. The 33 ms assisted route finished M03–M11. The 16 ms route lost Sydney in M06. Public downloads are unchanged.
+[Dev501](../reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) is an internal diagnostic alpha. It fixes M06 and M11 animation references, defers hidden encyclopedia models and reduces memory for long sounds. Host tests matched all 26 large IMA files. The 33 ms assisted route finished M03–M11. The 16 ms route lost Sydney in M06.
 
 ### Previous source checks
 
@@ -66,17 +74,17 @@ Across [16 PSTV timing runs](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-p
 cover M06 and M08 bonus totals, M09 evacuation, DXT3 HUD textures and
 movie audio. The ARM link and host checks passed. The port remains in
 alpha. One assisted run completed M03–M11. Another on the same binary lost
-Sydney in M11. The downloads are unchanged.
+Sydney in M11.
 
-[Work after dev500](../reports/BETA_CAMPAIGN_AND_ENGINE.md) protects priority dialogue, credits the final M08 objective, restores missing campaign notices and reduces temporary texture memory. The ARM link and host checks passed. Assisted runs still differ at escort objectives. The port remains in alpha and downloads are unchanged.
+[Work after dev500](../reports/BETA_CAMPAIGN_AND_ENGINE.md) protects priority dialogue, credits the final M08 objective, restores missing campaign notices and reduces temporary texture memory. The ARM link and host checks passed. Assisted runs still differ at escort objectives.
 
 [Dev500](../reports/DEV500_ENGINE_AND_CAMPAIGN.md) pages mesh and settings data on demand, shares audio buffers, speeds up grid and weather queries, and fixes EVA map bounds and shared M07 radar markers. The 33 ms assisted host route from M03 cleared eight missions before Sydney died in M11. A run from M07 cleared the finale. This is an internal alpha. Physical performance and unassisted progression remain open.
 
 [Dev498](../reports/DEV498_CAMPAIGN_ESCORT.md) fixes a stalled prisoner in M04, keycard guidance in M03 and misdirected objective markers in M05. It also restores the engine’s movement status for escort scripts. One assisted host run cleared M03 through M11 at a 33 ms step. At 16 ms Sydney died in M06. Normal play and device performance remain unverified.
 
-**[A3.5-dev433](releases/A3.5-dev433.md) is the prerelease.** A PSTV completed M13 unassisted. Some missions load more slowly. Back up saves before testing.
+**[A3.5-dev433](releases/A3.5-dev433.md) was the earlier prerelease.** A PSTV completed M13 unassisted. Some missions load more slowly. Back up saves before testing.
 
-**[Dev419](releases/A3.5-dev419.md) is the main download.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
+**[Dev419](releases/A3.5-dev419.md) was the previous main download.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
@@ -90,7 +98,7 @@ Sydney in M11. The downloads are unchanged.
 
 [Dev491](../reports/DEV491_ANALOG_CONTROLS.md) corrected analog movement. On PSTV, gentle left and right input now moves the player in M02. Equal forward and right input produced a 45.25° diagonal, up from 12.36°. After 16 light camera nudges, the next walk changed direction by 1.27°. Handheld and vehicle checks remain open.
 
-[Dev490](../reports/DEV490_SOUND_LOADING.md) prepares sounds in order of first use after startup sounds. The PSTV reached M03 from an M02 checkpoint and saved on the beach. Through M03 frame 600, the loader recorded 18 late requests, down from 26. The short walk averaged 30.9 fps versus 32.8 on dev489. Timing varied between runs. Public downloads are unchanged.
+[Dev490](../reports/DEV490_SOUND_LOADING.md) prepares sounds in order of first use after startup sounds. The PSTV reached M03 from an M02 checkpoint and saved on the beach. Through M03 frame 600, the loader recorded 18 late requests, down from 26. The short walk averaged 30.9 fps versus 32.8 on dev489. Timing varied between runs.
 
 [Dev489](../reports/DEV489_PLAYER_BUILD.md) used timed controller input on PSTV to take the player from an M02 checkpoint through the score screen and full briefing into M03. The game saved on the beach, accepted movement and quit cleanly.
 
@@ -98,7 +106,7 @@ Sydney in M11. The downloads are unchanged.
 
 [Dev487](../reports/DEV487_COMBAT_CAMERA.md) corrects the shape of the 3D view on the 960 × 544 display. PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. The video above shows the earlier dev483 build.
 
-[Dev486](../reports/DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. Public downloads are unchanged.
+[Dev486](../reports/DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message.
 
 [Dev485](../reports/DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach.
 

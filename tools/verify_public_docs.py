@@ -43,6 +43,7 @@ DOCUMENTS = (
     "docs/releases/A3.5-dev287.md",
     "docs/releases/A3.5-dev433.md",
     "docs/releases/A3.5-dev419.md",
+    "docs/releases/A3.5-dev541.md",
 )
 
 LICENSE_FILES = {
@@ -129,11 +130,25 @@ def validate(root: Path) -> list[str]:
             notes = f"docs/releases/{label}.md"
             if notes not in DOCUMENTS:
                 failures.append(f"{notes}: add the release notes to DOCUMENTS")
-            download = f"https://github.com/TheGh0stShip/RenegadeVita/releases/download/{label}/RenegadeVita-{label}.vpk"
+            package = f"RenegadeVita-{label}.vpk"
+            download = f"https://github.com/TheGh0stShip/RenegadeVita/releases/download/{label}/{package}"
+            digests = candidate["sha256"]
             for relative in ("README.md", "docs/INSTALLING.md", notes):
                 path = root / relative
-                if path.is_file() and download not in LINK.findall(path.read_text(encoding="utf-8")):
+                if not path.is_file():
+                    continue
+                text = path.read_text(encoding="utf-8")
+                links = LINK.findall(text)
+                if download not in links:
                     failures.append(f"{relative}: missing direct download for {label}")
+                if download + ".sha256" not in links:
+                    failures.append(f"{relative}: missing checksum link for {label}")
+                if relative != "README.md":
+                    for key, title in (("vpk", package), ("eboot.bin", "eboot.bin inside the VPK")):
+                        digest = digests[key]
+                        if (not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest)
+                                or f"| {title} | `{digest}` |" not in text.splitlines()):
+                            failures.append(f"{relative}: incorrect release digest for {key}")
         for relative in CURRENT_CANDIDATE_DOCUMENTS:
             document = root / relative
             if document.is_file() and label not in document.read_text(encoding="utf-8"):

@@ -1,10 +1,10 @@
 # Install Renegade Vita on PS Vita or PSTV
 
-[Download A3.5-dev419](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk) · [Release notes](releases/A3.5-dev419.md)
+[Download A3.5-dev541](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk) · [Release notes](releases/A3.5-dev541.md)
 
-The **[dev433 prerelease](releases/A3.5-dev433.md)** is available for playtesting. [Download dev433](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-A3.5-dev433.vpk) and use its own checksum. The [browser checker](https://thegh0stship.github.io/RenegadeVita/#install) recognises either VPK. The table below applies to dev419.
+The table below identifies **dev541**. The [browser checker](https://thegh0stship.github.io/RenegadeVita/#install) also recognizes [dev419](releases/A3.5-dev419.md) and the older [dev433 prerelease](releases/A3.5-dev433.md). Each has a different checksum.
 
-**The shaders are already inside the VPK.** Dev419 includes 18 starter programs. Dev433 includes 1,386 precompiled programs. Leave your existing cache alone. No separate ZIP is needed to play on Vita or PSTV. Keep the compiler module installed. [Shader details](SHADERS.md)
+**Dev541 contains 1,386 precompiled shader programs.** Keep your existing cache and compiler module. You can skip the separate [developer ZIP](SHADERS.md) on both Vita and PSTV.
 
 This experimental build requires the full retail game. The
 [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
@@ -12,15 +12,15 @@ has separate instructions. Keep your original game files and saves.
 
 | File | SHA-256 |
 | --- | --- |
-| RenegadeVita-A3.5-dev419.vpk | `df064075743681c1718083cec72a644cd15eeabc58f06bdd6a7fa837a876a24f` |
-| eboot.bin inside the VPK | `18e4fd6642f7912d064f1f5ef9bceadfd9f53b9d5975b0acf981f089b3966503` |
+| RenegadeVita-A3.5-dev541.vpk | `966d26372fd0f5bd2dbdc36fef52f53d85b5551743d02785f726a31a83b98a0b` |
+| eboot.bin inside the VPK | `bcf7f3d33805323692015e94d02a64f054a138ddb5884c54845133b1f17a6910` |
 
-On Windows, run `Get-FileHash .\RenegadeVita-A3.5-dev419.vpk -Algorithm SHA256`
+On Windows, run `Get-FileHash .\RenegadeVita-A3.5-dev541.vpk -Algorithm SHA256`
 in PowerShell from your download folder. On Linux, run
-`sha256sum RenegadeVita-A3.5-dev419.vpk`. Compare the full VPK digest
+`sha256sum RenegadeVita-A3.5-dev541.vpk`. Compare the full VPK digest
 before installation. The title ID is `RNEGA3101`.
 
-[Check the VPK locally in your browser](https://thegh0stship.github.io/RenegadeVita/#install) or [download the checksum file](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk.sha256).
+[Check the VPK locally in your browser](https://thegh0stship.github.io/RenegadeVita/#install) or [download the checksum file](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk.sha256).
 
 ## Installation checklist
 
@@ -39,7 +39,7 @@ Copy your complete retail `Data/` directory unchanged to the path below. Stock S
 ux0:data/renegade/retail/Data/
 ```
 
-**Public dev419 and dev433 downloads** require both loose retail fonts one level above `Data/`. Find them in the PC installation folder beside `Data/`.
+**Dev541, dev433 and dev419** require both loose retail fonts one level above `Data/`. Find them in the PC installation folder beside `Data/`. Restart the game after copying them. The startup screen can proceed even if a font is missing.
 
 ```text
 ux0:data/renegade/retail/54251___.TTF
@@ -110,7 +110,7 @@ ux0:/data/renegade/user/<vpk-file-name>
 Keep each item bound to the exact candidate hash:
 
 - runtime log under `ux0:data/renegade/user/logs/`;
-- for Dev419, `a35-dev419-runtime.log` and matching startup diagnostics from
+- for Dev541, `a35-dev541-runtime.log` and matching startup diagnostics from
   that directory (use the matching label for other candidates);
 - title-owned captures under `ux0:data/renegade/user/captures/`;
 - a PSP2 dump if a crash occurred; and

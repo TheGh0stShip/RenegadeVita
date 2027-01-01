@@ -17,19 +17,19 @@
 | A ladder prompt says E | Use Triangle and the left stick. [Control map](CONTROLS.md) |
 | An NPC stops or a mission stalls | Note the last objective, dialogue and location. Compare a fresh start only after backing up your saves. |
 | A floor or glass door disappears | Record the building, viewing direction and whether collision still works. Check the M02 lift from both levels and the reactor door from both sides. |
-| The site and installed version differ | Compare your VPK against the [dev419 digest](INSTALLING.md) or the [dev433 prerelease digest](releases/A3.5-dev433.md). Check the build label in the runtime log. |
+| The site and installed version differ | [Check the downloaded VPK](https://thegh0stship.github.io/RenegadeVita/#install) against the [dev541 checksum](INSTALLING.md) and check the build number on the main menu. |
 | Loading slows down or the game stalls after restarts | Record the mission, restart count, save source and whether the problem persists after a fresh launch. On dev433, M08 had less free graphics memory after two restarts. The cause remains open. |
 
 ## Texture Detail has no visible effect
 
-In [internal dev540](../reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md), open
+On [dev541](releases/A3.5-dev541.md), open
 **Configuration → Performance → Expert Mode → Texture Detail**. Low uses a smaller
 version of eligible opaque world textures. High restores the original
 resolution. Compare the same wall or floor at close range. Menus, HUD
 elements, grates and other transparent textures keep their full detail.
 
 The Vita saves this setting in `ux0:data/renegade/user/config/options-v1.cfg`.
-Use the menu to change it. There is no PC INI file to copy. The public
+Use the menu to change it. There is no PC INI file to copy. The older
 dev419 and dev433 builds predate this DDS fix.
 
 ## The game returns to LiveArea during startup
@@ -64,7 +64,7 @@ If the checks pass and the game still closes, include the last
 a [startup report](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=01-startup.yml).
 Keep the original installation, saves and crash dumps locally.
 
-**Dev433** includes all 1,386 precompiled fixed-function programs. Keep the compiler installed. You can skip the [developer cache ZIP](SHADERS.md) on both public builds. A stall can also come from level data, audio or graphics memory. If it happens once, that is worth reporting.
+**Dev541** and dev433 include all 1,386 precompiled fixed-function programs. Keep the compiler installed. You can skip the [developer cache ZIP](SHADERS.md) on either console. A stall can also come from level data, audio or graphics memory. If it happens once, that is worth reporting.
 
 Dev419 includes 18 compiled vitaGL fixed-function programs. Only a matching
 shader generator can use them. Existing local files take precedence and
@@ -103,7 +103,7 @@ A storage error or a backup with different capitalization can keep
 the warning active. Startup separates only exact pairs. Keep the
 originals intact and work on copies if manual recovery is needed.
 Earlier builds could delete both files when you deleted the visible
-row. The public dev419 and dev433 downloads predate this protection.
+row. The older dev419 and dev433 downloads predate this protection.
 
 ## Saving after the player dies
 
@@ -222,7 +222,7 @@ the material. A short sequence from one viewpoint helps isolate the change.
 If Quit leaves a blank screen, note whether the confirmation appeared.
 Wait for save activity to finish before closing the app through LiveArea.
 Keep the matching log under `ux0:data/renegade/user/logs/` locally. Look for
-`a35-dev419-runtime.log` or `a35-dev433-runtime.log` according to your build.
+`a35-dev541-runtime.log` for this release. Use the matching number for an older build.
 Share only relevant redacted details in [an issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose).
 Do not upload saves, retail assets, credentials or private crash data.
 

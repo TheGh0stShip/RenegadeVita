@@ -1,4 +1,66 @@
 {
+  "dev541_player_20261231": {
+    "build": "A3.5-dev541",
+    "report": "reports/DEV541_PLAYER.md",
+    "source_commit": "3054ad68248301121b474f224607caf05bfec3cd",
+    "physical_acceptance": false,
+    "public_release": true,
+    "development_checkpoint": false,
+    "frame_profile_default": false,
+    "retail_fonts_bundled": false,
+    "host": {
+      "retained_validation": true,
+      "primary_tests": 611,
+      "skipped": 1,
+      "additional_suites": [
+        5,
+        32,
+        1,
+        1
+      ]
+    },
+    "arm": {
+      "steps": 711,
+      "identity_checks": 19,
+      "patches": 950
+    },
+    "vpk_bytes": 6790694,
+    "sha256": {
+      "vpk": "966d26372fd0f5bd2dbdc36fef52f53d85b5551743d02785f726a31a83b98a0b",
+      "eboot.bin": "bcf7f3d33805323692015e94d02a64f054a138ddb5884c54845133b1f17a6910",
+      "elf": "c06d684ec04293f38d5653409af75c1292cbe55011b741cb1a6340538b675995",
+      "embedded_program_pack": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
+      "developer_zip": "137b2b99a3334905424ee5db743e3dbf1252953763a71119d6e20f2a1d61f9e7"
+    },
+    "vita3k": {
+      "matched_files": 7,
+      "launched": false
+    },
+    "shaders": {
+      "programs": 1386,
+      "vertex": 6,
+      "fragment": 1380
+    },
+    "handheld": {
+      "scope": "Intro, Single Player menu, return and Quit on existing install",
+      "session_sha256": "4ede360a1a541b07529506f32b942c57bbcf90fc75500c8aadb55fb4b47bab86",
+      "clean_exit": true,
+      "restored_files": 29,
+      "full_shader_unpack_tested": false,
+      "admission_record_model_incorrect": true
+    },
+    "pstv": {
+      "scope": "Intro, temporary M05 save, EVA exit, return to menu and Quit on existing install",
+      "session_sha256": "df215c5cbe1c0b125250e999328e0f4f03a70fa9b09a944c39b4a539fc28835c",
+      "game_frames": 767,
+      "clean_exit": true,
+      "restored_files": 23,
+      "shader_blocks": 30,
+      "runtime_compilations": 0,
+      "shared_list_failures": 1,
+      "unavailable_sound_prefetches": 15
+    }
+  },
   "dev540_textures_audio_and_weather_20261231": {
     "build": "A3.5-dev540",
     "report": "reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md",
@@ -22423,12 +22485,16 @@
     "physical_acceptance": false
   },
   "public_candidate": {
-    "label": "A3.5-dev419",
-    "report": "docs/releases/A3.5-dev419.md",
-    "evidence_class": "host_arm_vita3k_installed_handheld_startup_to_menu",
-    "source_commit": "2cab6114d6ce26135474e3c8c4620ee865dc67d0",
-    "release_tag": "A3.5-dev419",
-    "physical_acceptance": false
+    "label": "A3.5-dev541",
+    "report": "docs/releases/A3.5-dev541.md",
+    "evidence_class": "host_arm_vita3k_installed_handheld_menus_pstv_m05_load_and_eva_exit",
+    "source_commit": "3054ad68248301121b474f224607caf05bfec3cd",
+    "release_tag": "A3.5-dev541",
+    "physical_acceptance": false,
+    "sha256": {
+      "vpk": "966d26372fd0f5bd2dbdc36fef52f53d85b5551743d02785f726a31a83b98a0b",
+      "eboot.bin": "bcf7f3d33805323692015e94d02a64f054a138ddb5884c54845133b1f17a6910"
+    }
   },
   "issue1_dev197_candidate": {
     "state": "PHYSICAL_PSTV_M13_SAVE_RELOAD_AND_MENU_RETURN_VERIFIED",

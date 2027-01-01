@@ -2,7 +2,7 @@
 
 ## How the game picks the prompts
 
-**Which build are you playing?** [Dev419](releases/A3.5-dev419.md)
+**[Dev541](releases/A3.5-dev541.md)** detects the console and adapts English prompts to your button assignments. [Dev419](releases/A3.5-dev419.md)
 detects the PSTV for controller input. It can still show handheld labels
 such as “Rear touch” on a TV, as well as the original PC instructions.
 [Dev433](releases/A3.5-dev433.md) also uses the model and your current
@@ -13,7 +13,7 @@ system for its [hardware model](../port/platform/renegade_directinput.cpp#L808-L
 and remembers the answer until exit. A paired controller, USB capture or
 external display does not select a different layout.
 
-**Default campaign controls and labels in dev433 and newer**
+**Default campaign controls and labels in dev541 and dev433**
 
 | Action | PS Vita | PlayStation TV |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ share the L1 and R1 assignments respectively. The game uses your
 it builds [English prompts](../port/platform/renegade_vita_text.cpp).
 Cross and Circle still confirm and go back in fixed menus.
 
-Two short labels in dev540 can still say **L stick** after you remap
+Two short labels in dev541 can still say **L stick** after you remap
 movement. These appear in Help and on the tutorial loading screen.
 Check your assignments in Controls if the labels disagree.
 
@@ -66,14 +66,14 @@ Use this table for the source mappings. Full physical verification is pending.
 Open **Options → Controls**. The setting is on the fourth tab. On **dev433 for PSTV**, you can get there from a fresh main menu by pressing **Down 4 times**, then **✕ twice**.
 
 - **Dev419 on Vita** — Open **Look/Mouse → Invert Mouse Look** and tap the checkbox on the touchscreen. Cross alone won’t toggle it.
-- **Dev419 on PSTV** — If [Sony’s touch pointer](https://manuals.playstation.net/document/en/pstv/game/touchpointer.html) is available, hold **PS** and enable **Use Touch Pointer in Games**. Press **L3**, move the pointer with the left stick and press **L2** on the checkbox. If the pointer is unavailable, [dev433](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433) supports the D-pad method below.
+- **Dev419 on PSTV** — If [Sony’s touch pointer](https://manuals.playstation.net/document/en/pstv/game/touchpointer.html) is available, hold **PS** and enable **Use Touch Pointer in Games**. Press **L3**, move the pointer with the left stick and press **L2** on the checkbox. If the pointer is unavailable, [dev541](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev541) supports the D-pad method below.
 - **Dev433 and newer on either system** — From the first tab, tap **Right three times**, then **Up four times** to reach **Look → Invert Look**. Press **Cross (✕)** to toggle the checkbox.
 
 Press **Circle (○)** to save and go back. With the box checked, pushing the right stick up looks down. Uncheck it to restore normal vertical look. Left and right stay the same.
 
 On PSTV I checked that [dev433 saves the setting across restarts](../reports/DEV519_LOOK_AND_OBJECTIVES.md#right-stick-direction). I also [tested both profiles in gameplay on internal dev520](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md#invert-look-in-gameplay).
 
-[Internal dev522](../reports/DEV522_RETAIL_FONTS.md) keeps pending Look edits when you confirm a button reassignment. With the public builds, save Look changes with **Circle** before reassigning a button.
+[Internal dev522](../reports/DEV522_RETAIL_FONTS.md) keeps pending Look edits when you confirm a button reassignment. Dev541 includes this fix. In dev419 and dev433, save Look changes with **Circle** before reassigning a button.
 
 ## Campaign and menus
 
@@ -113,7 +113,7 @@ These are source mappings. Remote chat, radio delivery and TT server compatibili
 
 ## Prerecorded movies
 
-In [dev488 and later](../reports/DEV488_MOVIE_FRAMING.md), press **Square** while a movie plays to switch between full-screen playback and the original 4:3 picture. The choice lasts until you close the game. Start, Cross, Circle and Triangle still skip the movie. The public dev419 and dev433 packages predate this option.
+In [dev488 and later](../reports/DEV488_MOVIE_FRAMING.md), press **Square** while a movie plays to switch between full-screen playback and the original 4:3 picture. The choice lasts until you close the game. Start, Cross, Circle and Triangle still skip the movie. The older dev419 and dev433 packages predate this option.
 
 ## Saved controls
 

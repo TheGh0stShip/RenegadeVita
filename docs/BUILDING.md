@@ -1,8 +1,8 @@
 # Building
 
 `tools/build.sh` is the canonical build path. Use it for every candidate that may be handed to physical hardware.
-The main download is [A3.5-dev419](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev419).
-For the [A3.5-dev433 prerelease](releases/A3.5-dev433.md), use the matching source tag `A3.5-dev433` at `7b057636`. Record your own build label and hashes for any rebuild.
+The main download is [A3.5-dev541](releases/A3.5-dev541.md). Its player configuration uses `RENEGADE_BUNDLE_RETAIL_FONTS=0`, `RENEGADE_DEVELOPMENT_CHECKPOINT=0` and `RENEGADE_M00_DEMO=0`. The profiler defaults to off.
+Use the [matching source tag](https://github.com/TheGh0stShip/RenegadeVita/tree/A3.5-dev541) and an unused build label. Record new hashes after rebuilding.
 
 ## First checkout
 
@@ -89,7 +89,7 @@ VitaSDK identity, flags). Any mismatch falls back to the normal build. See
 
 ## Fixed-function shader programs
 
-[Published packs and the reusable cache](SHADERS.md) · The [export tool](../tools/export_ffp_cache.py) writes a tagged developer ZIP from the reviewed dev433 table. Players install the VPK directly.
+[Published packs and the reusable cache](SHADERS.md) · The [export tool](../tools/export_ffp_cache.py) writes a tagged developer ZIP from the table shared by dev433 and dev541. Players install the VPK directly.
 
 `port/renderer/vita/ffp_program_pack.inc` holds every vitaGL program the
 renderer can select: 6 vertex and 1380 fragment programs, stored as compressed

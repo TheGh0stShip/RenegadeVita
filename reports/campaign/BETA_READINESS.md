@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2026-12-31
 
+[Dev541](../DEV541_PLAYER.md) is the [public campaign alpha](../../docs/releases/A3.5-dev541.md). The handheld menu test and the PSTV M05 load and exit used the player executable. These checks add no mission completions. A full unassisted campaign on hardware, longer restart tests and late-mission performance remain open.
+
 [Dev540](../DEV540_TEXTURES_AUDIO_AND_WEATHER.md) reached the ship lift in M04 and the first key in M09 on the handheld. These partial tests measured performance. Four of twelve mission recordings have passed review. The three short [gameplay clips](https://thegh0stship.github.io/RenegadeVita/#footage) come from earlier runs.
 
 **Alpha.** [Dev520](../DEV520_DIALOGUE_AND_VISIBILITY.md) confirmed second dialogue choices in M05 and M08, the shared M06 objective and camera inversion in controlled PSTV sessions. Check the spoken lines and visible prompts during ordinary play. The M11 movement sample still averaged 25.98 FPS. A complete unassisted campaign on hardware remains open.

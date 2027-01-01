@@ -25,7 +25,7 @@ body:
     attributes:
       label: Which build did you play?
       description: Check the VPK filename or startup screen if you have it handy.
-      placeholder: dev419, dev433, another build or unknown
+      placeholder: dev541, an older build or unknown
   - type: input
     id: location
     attributes:

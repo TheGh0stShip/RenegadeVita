@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev541](DEV541_PLAYER.md) is the [current campaign alpha](../docs/releases/A3.5-dev541.md). The player VPK includes 1,386 compiled programs and expects loose retail fonts. All seven Vita3K installation hashes matched. Both physical devices ran the packaged executable, navigated the menus and quit. PSTV also loaded M05 and returned through EVA. Campaign acceptance remains open.
+
 [Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) reduced level-start texture memory by 11.67 MB on M04 and 10.79 MB on M09 on the handheld. Both openings used every prefetched sound. Time to first frame changed by less than 0.13 seconds in each sample. The M04 opening showed no clear frame-rate change. The game, mixer and readers reported separate CPU cores. Neither partial run cleared a new mission.
 
 [Dev539](DEV539_RENDERING_AND_ESCORTS.md) passed 84 sanitizer probes and 20 package identity checks. The Vita ran M09 through both containment keys. Five optional pickup attempts delayed the door approach. The laboratory recording is a partial run. At the evacuation zone, a host replay found that walking away can leave Möbius headed for the marker.

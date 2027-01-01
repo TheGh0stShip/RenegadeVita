@@ -4,13 +4,13 @@
 
 Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port of the original EA/Westwood engine. This is an experimental campaign build, not a finished game release.
 
-**[Download A3.5-dev419 · VPK · 6.11 MiB](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk)**  ·  [Install guide](docs/INSTALLING.md)  ·  [Project site and file checker](https://thegh0stship.github.io/RenegadeVita/)  ·  [Release notes](docs/releases/A3.5-dev419.md)
+**[Download A3.5-dev541 · VPK · 6.48 MiB](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk)**  ·  [Install guide](docs/INSTALLING.md)  ·  [Project site and file checker](https://thegh0stship.github.io/RenegadeVita/)  ·  [Release notes](docs/releases/A3.5-dev541.md)
 
-**[Help test dev433](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433)** · [Prerelease notes](docs/releases/A3.5-dev433.md) · [Report a gameplay bug](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml)
+**[Report a gameplay bug](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml)** · [PS Vita and PSTV controls](docs/CONTROLS.md) · [Previous downloads](https://github.com/TheGh0stShip/RenegadeVita/releases)
 
 I can only replay the campaign so many ways. If a door stays shut, a line of dialogue cuts out or a save puts you somewhere strange, tell me where you were and what you did just before it happened. Once is enough. Reports from later missions are especially useful.
 
-Both VPKs include [precompiled shaders](docs/SHADERS.md). Dev419 carries 18 starter programs. Dev433 carries all 1,386 fixed-function programs. The [optional cache ZIP](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip) is for developers. Players only need the VPK, the compiler module and their PC game files.
+Dev541 includes all 1,386 [precompiled fixed-function shader programs](docs/SHADERS.md). Install the VPK, keep the compiler module installed and bring your PC game files. The [cache ZIP](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip) is optional for developers.
 
 > **Bring your own PC game files.** Back up your saves before updating. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) is a separate project with a smaller data set.
 
@@ -37,7 +37,7 @@ https://github.com/user-attachments/assets/d04f971b-c547-456e-b8d3-1c702998f248
 
 [Watch all three on the project site](https://thegh0stship.github.io/RenegadeVita/#footage) · [Open work across the port](reports/FULL_PORT_ISSUE_REVIEW.md)
 
-These clips show internal builds. Public downloads are listed above.
+These clips show internal builds. The current download is dev541.
 
 ## [Watch native PlayStation TV gameplay with sound](https://thegh0stship.github.io/RenegadeVita/#pstv)
 
@@ -51,7 +51,7 @@ Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physi
 
 ## Get playing
 
-1. Check the [VPK checksum](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk.sha256) and confirm the shader compiler is present at `ur0:/data/libshacccg.suprx`.
+1. Check the [VPK checksum](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk.sha256) and confirm the shader compiler is present at `ur0:/data/libshacccg.suprx`.
 2. Copy your complete PC `Data` folder to `ux0:data/renegade/retail/Data/`. Put both [loose fonts](docs/INSTALLING.md#filesystem-boundary) **one folder above Data**. Stock Steam files work without TT or W3DHub.
 3. Install the VPK in VitaShell. Launch Renegade Vita and choose Single Player. Use **Triangle** to interact, including when a ladder prompt says E.
 
@@ -61,7 +61,7 @@ Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physi
 
 The [engineering review](reports/DEV480_ADVERSARIAL_REVIEW.md) covers save protection and performance. The [M02 follow-up](reports/DEV484_OBJECTIVE_HUD.md) shows what happens when control returns after the scientist sequence.
 
-**Internal alpha, December 31, 2026.** [Dev522](reports/DEV522_RETAIL_FONTS.md) displayed all 15 text styles on PS Vita and PSTV using the two original retail fonts. Long messages now keep their last lines, and changing a button assignment preserves pending [Invert Look](docs/CONTROLS.md#invert-vertical-look) and sensitivity changes. Public dev419 and dev433 still need [both fonts beside Data](docs/INSTALLING.md#filesystem-boundary).
+**Dev541 is a campaign alpha.** It includes the [retail font and menu fixes](reports/DEV522_RETAIL_FONTS.md), updated campaign scripts and the [texture and audio changes](reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md). Copy [both original fonts beside Data](docs/INSTALLING.md#filesystem-boundary). The same VPK detects the console and chooses Vita or PSTV prompts in English.
 
 The port remains in **alpha**. See the [campaign beta checklist](reports/campaign/BETA_READINESS.md) for the latest hardware tests and the [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) for assisted and unassisted pilot results.
 
@@ -69,6 +69,7 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 
 | Build | What we verified |
 | --- | --- |
+| [Dev541 · Current VPK](reports/DEV541_PLAYER.md) | Both consoles ran the release executable with the two loose fonts. The Vita recording shows Single Player and Quit. PSTV loaded an M05 save and returned to the menu through EVA. |
 | [Dev540 · Texture detail, audio and CPU cores](reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md) | The handheld used 40% less texture memory at the start of M04 and 20% less in M09. The shared M04 opening showed no clear FPS change. |
 | [Dev539 · Textures and M09–M11](reports/DEV539_RENDERING_AND_ESCORTS.md) | Fixes incorrect texture layers, reduces peak DDS loading memory and addresses three mission events. The Vita reached both M09 keys. Evacuation, the M10 marker and the M11 ending still need hardware tests. |
 | [Dev538 · Menus and the M08 cliff](reports/DEV538_MENU_AND_CLIFF.md) | Host tests cover Exit and Load before the first gameplay frame. On the Vita, Havoc cleared the bend in 7.5 seconds and reached the research facility. The run ended beyond the great lift. |
@@ -120,7 +121,7 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 | [Dev487 · diagnostic](reports/DEV487_COMBAT_CAMERA.md) | PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. |
 | [Dev486 · diagnostic](reports/DEV486_LEVEL_HELP.md) | The M03 beach on PSTV was clear of M02’s completion message. |
 | [Dev485 · diagnostic](reports/DEV485_MOVIE_PLAYBACK.md) | PSTV finished M02, played the briefing and accepted movement in M03. The test started from a checkpoint. |
-| [Dev484 · diagnostic](reports/DEV484_OBJECTIVE_HUD.md) | On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. The public downloads are unchanged. |
+| [Dev484 · diagnostic](reports/DEV484_OBJECTIVE_HUD.md) | On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. |
 | [Dev481 · diagnostic](reports/DEV481_CINEMATIC_LOADING.md) | On PSTV, the M02 loading screen resolved 77 of 91 animation requests, up from 73. The camera briefly faced a wall before the rooftop objective. |
 | [Dev480 · comparison](reports/DEV480_CAMERA_NORMALS.md) | Reusing camera transforms reduced time spent on fallback draws. The full frame was slightly slower. |
 | [Dev479 · comparison](reports/DEV479_BATCH_COLORS.md) | At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Keep the player default. |
@@ -167,7 +168,7 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 | [Dev443 · internal](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) | PSTV resumed a late tutorial save through Load Game. Control returned as the final objective became active. |
 | [Dev442 · internal](reports/campaign/M08_READINESS.md) | PSTV recovered an M02 cinematic save and completed four stationary M08 death restarts. |
 | [Dev433 · prerelease](docs/releases/A3.5-dev433.md) | PSTV completed M13 unassisted. On handheld, M08 free video memory stabilized after a stationary restart but fell further on moving routes. |
-| [Dev419 · public download](docs/releases/A3.5-dev419.md) | On a physical Vita, Triangle paused startup checks and X continued to the main menu. The saves and existing shader cache were unchanged. |
+| [Dev419 · previous download](docs/releases/A3.5-dev419.md) | On a physical Vita, Triangle paused startup checks and X continued to the main menu. The saves and existing shader cache were unchanged. |
 | [Dev285 · physical Vita](reports/DEV287_STATIC_ALPHA.md) | The menu logo appeared and M02 resumed from a quicksave. Glass, lift floors and gantries disappeared in some views. |
 | [Dev265 · physical Vita](reports/DEV265_PHYSICAL_CAMPAIGN.md) | Reached M02, made a quicksave and returned to LiveArea through Quit. |
 | [Dev269 · campaign test](reports/DEV269_PHYSICAL_CAMPAIGN.md) | Loaded M02 from a quicksave. Frame spikes and intermittent silence persisted. |

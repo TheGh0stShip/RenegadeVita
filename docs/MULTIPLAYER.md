@@ -1,8 +1,8 @@
 # Experimental Multiplayer
 
-The [A3.5-dev433 prerelease](releases/A3.5-dev433.md) reports campaign tests only. Online joins and Practice remain unverified on that package.
+[A3.5-dev541](releases/A3.5-dev541.md) is a campaign alpha. Online joins and Practice remain unverified on this package.
 
-[A3.5-dev419](releases/A3.5-dev419.md) is the public campaign build. Its handheld startup test ended at the main menu. Online play and Practice need separate verification on this build.
+The [prior releases](https://github.com/TheGh0stShip/RenegadeVita/releases) also focused on the single-player campaign.
 The earlier Dev202 Vita3K run entered Practice, showed its original loading screen and
 rendered `Skirmish00.mix` with brief movement input. Earlier native RenCorner
 tests joined live maps, downloaded server packages, and completed a purchase

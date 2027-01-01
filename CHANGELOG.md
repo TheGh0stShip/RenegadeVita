@@ -2,6 +2,13 @@
 
 This changelog records public-facing source, process, and evidence changes. It does not turn a build into a physical acceptance claim.
 
+## [A3.5-dev541](docs/releases/A3.5-dev541.md) · December 31, 2026 · Campaign alpha
+
+- The same [dev541 VPK](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk) runs on PS Vita and PSTV. It includes 1,386 precompiled programs, uses your two original retail fonts and starts with frame profiling off. [Installation and checksum](docs/INSTALLING.md)
+- [Campaign fixes](reports/DEV539_RENDERING_AND_ESCORTS.md) cover the M09 evacuation, M10 radar marker and M11 ending. The engine handles early menu exits and keeps pending Look settings when you change a button.
+- [Texture Detail](reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md) now saves memory on eligible opaque DDS textures. The game starts reading some audio files earlier in the level load.
+- [Hardware checks](reports/DEV541_PLAYER.md) covered menu navigation on Vita and a saved M05 session on PSTV. A complete unassisted campaign still needs testing.
+
 ## Unreleased · December 30, 2026
 
 - [Dev518](reports/DEV518_CAMPAIGN_AND_SHADERS.md) restores M05 and M07 civilian responses and M10 gate lines. It corrects DDS color readback, reduces redundant file operations and saves changes from both Configuration tabs together.

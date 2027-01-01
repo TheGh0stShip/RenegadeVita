@@ -57,6 +57,13 @@ class StaticMeshCacheTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='renegade-lighting-') as folder:
             binary = Path(folder) / 'test'
             (Path(folder) / 'lighting.inc').write_text(helpers)
+            header = RENDERER.with_suffix('.h').read_text()
+            start = header.index('enum StaticMeshPrebuildResult {')
+            enum = header[start:header.index('};', start) + 2]
+            start = source.index('StaticMeshPrebuildResult Prebuild_Static_Mesh(')
+            body = source[start:source.index('\n} // namespace RenegadeVitaRenderer', start)]
+            (Path(folder) / 'prebuild.inc').write_text(
+                enum + '\n#define __vita__ 1\n' + body + '\n#undef __vita__\n')
             subprocess.run(['g++', '-std=c++17', *flags, '-Wall', '-Wextra', '-Werror',
                             '-I' + folder, '-I' + str(ROOT / 'port/renderer/vita'),
                             str(ROOT / 'tools/vita_mesh_lighting_test.cpp'),

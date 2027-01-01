@@ -216,9 +216,11 @@ uint32_t Static_Mesh_Cache_Bytes();
 void Begin_Opaque_Sort_Window();
 void End_Opaque_Sort_Window();
 // Loading-screen pre-staging of one rigid mesh's static cache entry: builds
-// and uploads the same streams its first draw would, without drawing. Only
-// unlit, not-yet-known meshes are staged; anything else is left to the
-// first draw. bytes receives the uploaded size.
+// and uploads the same streams its first draw would, without drawing.
+// The caller supplies the scene's white environment for pre-lit objects
+// and NULL for objects that need lighting computed at draw time.
+// Every replay still checks its materials and lighting. bytes receives
+// the uploaded size.
 enum StaticMeshPrebuildResult {
 	STATIC_MESH_PREBUILD_SKIPPED,
 	STATIC_MESH_PREBUILD_BUILT,

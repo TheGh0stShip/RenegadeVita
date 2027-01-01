@@ -231,7 +231,9 @@ static const float DEVICE_DEAD_ZONE = 0.15f;
 static const float CAMERA_RESPONSE_EXPONENT = 1.35f;
 static const float CAMERA_MOUSE_UNITS_PER_SECOND = 800.0f;
 static const float DEFAULT_CAMERA_SENSITIVITY = 0.50f;
-static const float MAX_INPUT_FRAME_SECONDS = 0.050f;
+// A 15 FPS scene needs 66–67 ms of stick travel per frame. Keep the rate
+// through 10 FPS while bounding the turn from a single long stall.
+static const float MAX_INPUT_FRAME_SECONDS = 0.100f;
 
 // These values are deliberately applied below the original Input action map.
 // They describe only how a velocity-style Vita stick becomes an old mouse

@@ -487,8 +487,8 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwbitpack" -p1 < "$rv_root/port/patches/wwbitpack-a35-read-position.patch"
 
 # Original source projects were authored on case-insensitive filesystems. The
-# staged copy is native ext4, so generate lower-case header aliases after all
-# patches have applied. This is a filesystem compatibility boundary, not a
+# staged copy is native ext4, so generate lower-case header aliases here.
+# Refresh headers patched later before the final sync. This is a filesystem
 # source rewrite; manifests retain their original canonical filenames.
 while IFS= read -r -d '' rv_header; do
 	# Parameter expansion instead of dirname/basename/tr subprocesses for each
@@ -3438,11 +3438,6 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-gamemenu-preferences.patch"
 test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "2f643ed6324b5ddc0f320ff93a2bd7cfd30f8fba3fb6309dc4f5585437dc9afc"
 
-test "$(sha256sum "$rv_stage/commando/dlgconfigperformancetab.cpp" | cut -d' ' -f1)" = "91fdb9950f17a6288354f4575b0b2c8ae799c5ddd8da8b259bc0657caf4bd820"
-patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-retry-scene-preferences.patch"
-test "$(sha256sum "$rv_stage/commando/dlgconfigperformancetab.cpp" | cut -d' ' -f1)" = "a5906395e1b000e41d687cd736eb5e2d69855e40cbcb48d57e49f89fdb1fa5ad"
-
 test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "e64721bcac733f28f684b55bad15610bf9b32447c19593811fd7c261ac95d418"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m06-shared-objective.patch"
@@ -3528,11 +3523,40 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-mesh-ray-stack.patch"
 test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "683e009fa6869916a8c7abb03d8ea69b18d316d28ec9ef81fcb83a401c0e61d2"
 
-# PersistFactory.h is a required mixed-case include alias. Refresh it after
-# all lowercase factory patches so case-sensitive Vita builds cannot select a
-# stale pre-admission template.
+test "$(sha256sum "$rv_stage/combat/scriptzone.cpp" | cut -d' ' -f1)" = "8dbcc96f4803707bced42624b7a9bc0ff2a0b04f14e9b131b3cc8966a618afa2"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-scriptzone-frame-time.patch"
+test "$(sha256sum "$rv_stage/combat/scriptzone.cpp" | cut -d' ' -f1)" = "4dd69bb8ae3270af6eaa1c2e021dab7a0b450021f5cd7135ca9bcabc89813c38"
+
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "897a4d7050ce61dc88bf597bf7a74cdff7ac055b0d9ce4d4cba2e57ba718998e"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-grid-list-bounds.patch"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "26f580ec1a88ed464bca8f50059a5df776091b2ce2972b0cbf9b1fe46e9efdda"
+
+test "$(sha256sum "$rv_stage/ww3d2/hanim.h" | cut -d' ' -f1)" = "1889bb525d4db952339adf57279faed6eecdad866f71480482df0c925df242cd"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-raw-pose-identity.patch"
+test "$(sha256sum "$rv_stage/ww3d2/hanim.h" | cut -d' ' -f1)" = "0d2a654f97c742c7516c8f96ccfd370e84efa828281bff49c0d976f880b29fca"
+
+test "$(sha256sum "$rv_stage/ww3d2/hrawanim.cpp" | cut -d' ' -f1)" = "47b53a7f0fe949a41e422eb213429d96c83df30ef8be9accacc5633042f051e4"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-raw-pose-lifetime.patch"
+test "$(sha256sum "$rv_stage/ww3d2/hrawanim.cpp" | cut -d' ' -f1)" = "5ad6672ad2fbe7a951a9b6a023fd1ae01d7eced73453ebcc368f02a9085e00bc"
+
+test "$(sha256sum "$rv_stage/ww3d2/htree.cpp" | cut -d' ' -f1)" = "1b5df88f2d20ce00dbda0bf3c84e73ef7a73f3d441db611582adb30e5c4c800f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-shared-raw-pose.patch"
+test "$(sha256sum "$rv_stage/ww3d2/htree.cpp" | cut -d' ' -f1)" = "9a7c9ddec9c1e8806348b0bd99aa05a96662f93b5eab8eb0d1014d1af6dca6b9"
+
+# Quoted includes can select an alias in the source directory before any
+# compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/wwsaveload/persistfactory.h" "$rv_stage/wwsaveload/PersistFactory.h"
 cp -- "$rv_stage/wwsaveload/definition.h" "$rv_stage/wwsaveload/Definition.h"
+cp -- "$rv_stage/combat/CNCModeSettings.h" "$rv_stage/combat/cncmodesettings.h"
+cp -- "$rv_stage/scripts/mission00.h" "$rv_stage/scripts/Mission00.h"
+for rv_alias in AudioSaveLoad.H audiosaveload.h audiosaveload.H; do
+	cp -- "$rv_stage/wwaudio/AudioSaveLoad.h" "$rv_stage/wwaudio/$rv_alias"
+done
 if [[ "$rv_incremental_stage" == "1" ]]; then
 	rv_sync_args=()
 	for rv_dir in "${rv_managed_stage_dirs[@]}"; do

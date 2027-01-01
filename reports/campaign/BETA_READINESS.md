@@ -1,5 +1,33 @@
 # Campaign beta readiness · 2026-12-31
 
+## Proposed admission criteria
+
+**Still alpha.** A candidate needs a pass on every campaign row below
+on the same release configuration. Keep the receipts for Vita and
+PSTV separate. For a whole-game beta, Practice and multiplayer also
+need to pass. The [dev545 comparison](../DEV545_CAMPAIGN_PERFORMANCE.md)
+uses developer checkpoints and cannot certify progression.
+
+| Requirement | Evidence needed for a pass | Current gap |
+| --- | --- | --- |
+| Retail content | Every required objective, branch, failure, event, conversation, cinematic, effect and asset maps to retail behavior. Resolve discrepancies with matching evidence. | [Script](SCRIPT_BINDING_CLOSURE.md), [asset](ASSET_CLOSURE.md) and [dialogue](TEXT_AND_CONVERSATION_CLOSURE.md) questions remain. |
+| Play through | Start at the normal menus, complete the tutorial and play M13 through M11 on each device with no grants, jumps or forced wins. Record objectives, difficulty, transitions, ending and credits. Retest alternate difficulties and branches. | No complete unassisted run on one candidate. |
+| Save and recovery | Exercise manual, quick and automatic saves, reload after death and transition, upgrade from the public build and recover from failed writes. Zero lost progress, reproducible crashes, corruption or forced restarts. | Older player saves, late evacuations and repeated transitions need device tests. |
+| Frame pacing | Aim for 60 FPS. Require p95 at most 33.33 ms and p99 at most 50 ms on each fixed gameplay route in three repeated passes. Explain every interval over 100 ms and fix repeatable stalls. Count actual game frames, report loads and movies separately. | M09 and M11 exceed the frame budget. Stationary samples cannot certify combat. |
+| Presentation and controls | Inspect matching captures and listen on-device. Check original detail, lighting, captions, music, speech and sound under load. Check prompts, both stick directions, inversion, menus, touch, physical controller, text entry and supported language assets. | The controls and audio still need ordinary human play on both models. |
+| Lifecycle and memory | Complete a two-hour session on each device with at least ten load or restart cycles, suspend and resume in play and menus, then Quit to LiveArea. No progressive loss of available memory, lost input, persistent audio breakup or unhandled allocation failure. | Short level tests do not establish stability over repeated visits. |
+| Delivery | Green build and repository checks, a matching symbol archive, clean install and upgrade, missing-data guidance, working shaders on a fresh setup and only redistributable files in the player VPK. | Dev545 enables developer checkpoints. Dev541 remains the public alpha. |
+| Practice and multiplayer | Verify bots, teams, purchases, chat, replication, joins, content loading, round changes and reconnects on controlled peers. Document optional provider support separately. | Two processes on one host cover only a subset of these paths. |
+
+Use the same route, camera, difficulty and content for frame comparisons.
+Before reducing detail, compare a cold start with the second visit,
+the first 120 frames and a later combat window. Keep a longer load if
+it eliminates work during play without starving later scenes of memory.
+Review each route independently. An easy corridor cannot offset missed
+frames elsewhere.
+
+## Prior player builds and campaign evidence
+
 [Dev541](../DEV541_PLAYER.md) is the [public campaign alpha](../../docs/releases/A3.5-dev541.md). The handheld menu test and the PSTV M05 load and exit used the player executable. These checks add no mission completions. A full unassisted campaign on hardware, longer restart tests and late-mission performance remain open.
 
 [Dev540](../DEV540_TEXTURES_AUDIO_AND_WEATHER.md) reached the ship lift in M04 and the first key in M09 on the handheld. These partial tests measured performance. Four of twelve mission recordings have passed review. The three short [gameplay clips](https://thegh0stship.github.io/RenegadeVita/#footage) come from earlier runs.
@@ -685,34 +713,22 @@ Test floor re-entry and the second silo lift on Vita. At a 50 ms host
 simulation step Sydney stopped next to stationary Havoc after rally 03b.
 Record whether making room lets her walk off without restarting.
 
-## Proposed admission criteria
+## How to record a pass
 
-- Close every content discrepancy through implementation or independent
-  evidence of retail behavior. Trace objectives, triggers, branches, AI,
-  cinematics, dialogue, effects and alternate failures. Avoid placeholder
-  scripts and silent success. Restore missing surfaces, controls and audio.
-- On one release-configured Vita build complete M13 through M11 with no
-  mission jumps, forced wins or item grants. Record actual difficulty,
-  saves, hashes and transitions. Check alternate branches, difficulties,
-  deaths and checkpoint restores separately. Repeat affected routes after
-  fixes. A single successful run cannot cover all branches.
-- Require zero known reproducible crashes, softlocks, lost progress,
-  corrupted saves or forced restarts. Exercise suspend and resume during
-  play and menus, repeated loads, low storage, cold launch, clean Quit
-  and a long session. Check memory recovery and audio after each transition.
-- Retain the project's 60 FPS goal. As a proposed interim beta floor,
-  aim for 95% of active gameplay frames within 33.3 ms on each fixed
-  combat route, investigate every frame over 100 ms, and clear repeatable
-  stalls, audible underruns and simulation drift. Track median, p95, p99,
-  worst, memory peak and audio counters. Report loading and movies separately.
-  The older dev269 M02 transition route had p95 of 55.59 ms. Remeasure on
+- Record the build and save hashes, retail edition, device, locale,
+  controls, difficulty, route and start and end events. Keep private
+  data, saves and raw traces local. Check alternate failures and retry
+  each affected branch after a fix. Check dialogue choices and verify
+  that every objective can complete or fail as authored.
+- Record median, p95, p99, worst, frames over budget, scene work, peak
+  memory, minimum remaining memory, audio counters and recovery after
+  each transition. Investigate drift and underruns. For example, the
+  dev269 M02 transition had p95 of 55.59 ms. Remeasure that route on
   the candidate before drawing conclusions about current performance.
-- Validate clean install and upgrade with save preservation, version and
-  icon consistency, actionable missing-data errors, a public VPK free of
-  retail data, matching symbols, passing CI and documented known issues.
-  Keep development navigation disabled in the public build. Verify PSTV
-  controls and lifecycle before claiming PSTV support.
-- Track Practice and TT independently. A whole-game beta also needs working
-  bots, purchases, teams, visible chat and text entry, correct replicated
-  health and players, stable joins, package loading, round changes and
+- Test cold start, low storage, save failures and transfers from the
+  last public build. Check version, icon, documented known issues and
+  return to LiveArea. Disable development navigation and capture aids
+  in the player package.
+- Record Practice, direct connections and TT separately. Compare player
+  and health state on each peer after joining, round changes and
   reconnects. Keep public join testing paused during campaign work.

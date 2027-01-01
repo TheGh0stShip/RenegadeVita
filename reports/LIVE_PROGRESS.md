@@ -2,6 +2,14 @@
 
 ## December 31, 2026
 
+Beta review · [██████] 6/6 dev545 engineering checks complete. [The report](DEV545_CAMPAIGN_PERFORMANCE.md) covers source and content review, fixed host comparisons, host tests, ARM packaging, Vita3K installation and paired physical checkpoints. [Campaign beta](campaign/BETA_READINESS.md) remains open. Dev541 stays the public alpha.
+
+Map-specific work is part of the performance gate. Compare time to player control, steady play, stalls, free memory and matched images for each route. Move repeatable preparation into loading when measurements support it. Preserve the original detail, object ordering and simulation. The first host profile covers 1,300 simulation frames per mission and two later M09 windows. The lift and M11 are the first targets for dense object searches.
+
+Nine PSTV and three handheld checkpoint pairs confirmed restoration after both builds. Without recording, the PSTV lift improved from 16.91 to 18.14 FPS. Every measured interval still exceeded 33.33 ms. M03 slowed slightly on the handheld. Check AI sight cost, repeat the slow scenes and resolve the M03 lighting difference. The host matched 519,951 mesh submissions and 145,692 ray records over 6,660 frames. Eight pairs reduced simulation time by a median 0.94% overall. Track the slower M01 and M05 results separately.
+
+All 2,499 tests across 461 modules passed locally with zero skips. The serial run finished with 2,481 tests and nine skips. The 84 address and undefined behavior probes, five thread sanitizer probes and 605 focused tests passed. Dev545 passed 19 identity checks and Vita3K verified seven files without launching. Both build commands now check the test manifest before compiling. Verify both GitHub workflows on the pushed commit.
+
 [Dev544](DEV544_MESH_RAYS.md) · [█████] 5/5 comparison checks complete. The mesh test matched 32,768 cases, the host replay matched 41,486 queries per pass and the ARM package passed verification. Inspected both PSTV scenes. M09 averaged 15.01 FPS and M08 averaged 59.94. No campaign speedup is established. Both runs restored the original executable and 23 tracked files.
 
 [Dev543](DEV543_STATIC_RAYS.md) · [█████] 5/5 comparison checks complete. Six paired host passes agreed on 41,486 queries each. The ARM package, PSTV runs and inspection of the two lift frames are complete. The busy M09 sample averaged 14.89 FPS before and 14.59 after. The simulation ran different numbers of contact checks. Dev541 remains the public build.

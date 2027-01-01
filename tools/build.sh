@@ -111,6 +111,7 @@ echo "Development checkpoint launch enabled: $rv_development_checkpoint (public 
 for rv_command in cmake ninja python3 git patch unzip zip sha256sum grep find tee wc ccache curl tar make convert; do
 	require_command "$rv_command"
 done
+python3 "$rv_root/tools/run_host_tests.py" --check-manifest
 rv_patch_count=$(python3 "$rv_root/tools/renegade_patch_inventory.py" --root "$rv_root" --count)
 echo "Patch inventory preflight: $rv_patch_count registered zero-fuzz patches"
 for rv_sdk_path in \

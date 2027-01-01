@@ -113,8 +113,12 @@ public:
 	virtual bool				Has_Embedded_Sounds (void) const			{ return HasEmbeddedSounds; }
 	virtual void				Set_Has_Embedded_Sounds (bool onoff)	{ HasEmbeddedSounds = onoff; }
 
+	// Only immutable, successfully loaded raw channels have an identity.
+	unsigned Get_Raw_Pose_Identity() const { return RawPoseIdentity; }
+
 protected:
 	bool							HasEmbeddedSounds;
+	unsigned RawPoseIdentity = 0U;
 };
 
 

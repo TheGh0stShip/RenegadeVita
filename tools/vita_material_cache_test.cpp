@@ -87,6 +87,7 @@ bool Has_Loadscreen_Texture_Prefix(const char*) { return false; }
 void Vita_Append_A22_Runtime_Breadcrumb(const char*,const char*,...) {}
 void glMultiTexCoord2f(unsigned unit,float s,float t) { emitted[unit]={s,t,1}; }
 void vglRenegadeTexCoord3f(unsigned unit,float s,float t,float q) { emitted[unit]={s,t,q}; }
+static unsigned world_normal_calls;
 #include "material-production.inc"
 void equal(Vector3 a, Vector3 b) { assert(std::memcmp(&a, &b, sizeof(a)) == 0); }
 // Exercise both production paths. A mapped array write must not mutate GL
@@ -121,6 +122,23 @@ void equal(const MaterialVertexColor &a, const MaterialVertexColor &b) {
     assert(a.lighting==b.lighting && a.light_count==b.light_count);
 }
 int main() {
+    {
+        VertexMaterialClass mat;
+        Matrix3D world;
+        Vector3 normal(1,1,1);
+        LightEnvironmentClass env;
+        env.count = 0;
+        RenderInfoClass info{&env};
+        equal(Evaluate_Original_Material_Vertex_Color(&mat,nullptr,nullptr,0,
+                &normal,world,info,nullptr),
+              Evaluate_Original_Material_Vertex_Color(&mat,nullptr,nullptr,0,
+                nullptr,world,info,nullptr));
+        assert(world_normal_calls == 0);
+        env.count = 1;
+        Evaluate_Original_Material_Vertex_Color(&mat,nullptr,nullptr,0,
+                &normal,world,info,nullptr);
+        assert(world_normal_calls == 1);
+    }
     for (unsigned i = 0; i < 256; ++i) {
         const unsigned pixel = (i << 24) | ((255U-i) << 16) |
                                (((i+71U)&255U) << 8) | (i^0x5aU);

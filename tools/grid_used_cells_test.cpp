@@ -12,6 +12,7 @@
 
 int g_grid_leaf_calls = 0;		// counted in the copy of gridcull.cpp the test builds
 int g_grid_box_tests = 0;		// and there the full tests of an oriented box
+int g_grid_aa_tests = 0;
 
 class Thing : public CullableClass
 {
@@ -27,7 +28,7 @@ public:
 	template <class SHAPE> List Lookup(const SHAPE &shape)
 	{
 		Reset_Collection();
-		g_grid_leaf_calls = g_grid_box_tests = 0;
+		g_grid_leaf_calls = g_grid_box_tests = g_grid_aa_tests = 0;
 		Collect_Objects(shape);
 		return Collected();
 	}
@@ -262,6 +263,51 @@ static void Check_Dense_Lists()
 	fail_rows = false;
 	grow(32);
 	check(64);
+	Require(grid.Lookup(away).empty() && g_grid_leaf_calls > 1 && g_grid_aa_tests == 0,
+		"a gap rejects the occupied list before visiting its rows");
+	Require(grid.Lookup(home).size() == objects.size() && g_grid_aa_tests == 32,
+		"possible overlaps retain the exact original walk");
+	for (int axis=0; axis<3; ++axis) {
+		for (int sign : {-1,1}) {
+			AABoxClass touching = home;
+			touching.Center[axis] += sign * .5f;
+			Compare(grid,touching);
+			Require(g_grid_aa_tests == 32,"touching faces must visit the rows");
+			touching.Center[axis] = std::nextafter(touching.Center[axis],sign * INFINITY);
+			Compare(grid,touching);
+			Require(g_grid_aa_tests == 0,"one representable step beyond contact");
+		}
+	}
+
+	// Widen, then tighten after repeated moves and restores in the same cell.
+	for (unsigned i=0; i<260; ++i) {
+		AABoxClass moved = home;
+		moved.Center[i%3] += (i%2 ? 1.f : -1.f);
+		moved.Extent[(i+1)%3] = 1.5f;
+		Thing *item = objects[i%objects.size()];
+		item->Set_Cull_Box(moved,i%2 != 0);
+		AABoxClass query = moved;
+		query.Center[(i+1)%3] += 1.75f;
+		Compare(grid,query);
+		Require(grid.Lookup(query).size() == 1,"new center and reach must participate immediately");
+		item->Set_Cull_Box(home,i%2 == 0);
+		Compare(grid,query);
+	}
+	// A restored non-finite coordinate must fall back to the scalar test.
+	AABoxClass uncertain = home;
+	uncertain.Center.X = NAN;
+	objects[2]->Set_Cull_Box(uncertain,true);
+	Compare(grid,away);
+	Require(g_grid_aa_tests == 32,"uncertain bounds require a full walk");
+	for (int i=0; i<70; ++i) objects[2]->Set_Cull_Box(home,true);
+	Compare(grid,away);
+	Require(g_grid_aa_tests == 0,"finite bounds recover after a refresh");
+	grow(33);
+	objects.back()->Set_Cull_Box(away);
+	Compare(grid,away);
+	trim(32);
+	Compare(grid,away);
+	Require(g_grid_aa_tests == 0,"removal tightens the list");
 
 	// One ordinary update and one restored box that bypasses Update_Culling.
 	objects[0]->Set_Cull_Box(away);

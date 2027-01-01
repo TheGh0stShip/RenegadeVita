@@ -1,0 +1,13 @@
+--- a/ww3d2/hanim.h
++++ b/ww3d2/hanim.h
+@@ -114,6 +114,10 @@
+ 	virtual void				Set_Has_Embedded_Sounds (bool onoff)	{ HasEmbeddedSounds = onoff; }
+ 
++	// Only immutable, successfully loaded raw channels have an identity.
++	unsigned Get_Raw_Pose_Identity() const { return RawPoseIdentity; }
++
+ protected:
+ 	bool							HasEmbeddedSounds;
++	unsigned RawPoseIdentity = 0U;
+ };
+ 

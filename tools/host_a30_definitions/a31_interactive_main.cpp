@@ -784,8 +784,19 @@ bool Validate_Settings_Close(MenuGameModeClass2 &menu, const char *path)
 		ok = ok && WWMath::Fabs(sound->Get_Sound_Effects_Volume() - 0.53F) < 0.001F &&
 			SurfaceEffectsManager::Get_Mode() == next &&
 			Save_Error_Pending() == (pass == 0) && !DlgMsgBox::Get_Current_Count();
-		if (!pass) ok = ok && !memcmp(State().record.value, committed.value, sizeof(committed.value));
+		// Scene startup and frame updates consult the live choices. A failed
+		// write must leave those choices in effect until the user can retry.
+		ok = ok && State().pending_write == (pass == 0) &&
+			State().record.value[1] == 53 && State().record.value[12] == unsigned(next) &&
+			State().record.value[9] == 12345 && State().record.value[10] == 6789;
 		if (!pass) {
+			RenegadeVitaOptions::Apply_Audio(*sound);
+			RenegadeVitaOptions::Apply_Performance(*COMBAT_SCENE);
+			int stat = 0, dynamic = 0;
+			COMBAT_SCENE->Get_Polygon_Budgets(&stat, &dynamic);
+			ok = ok && stat == 12345 && dynamic == 6789 &&
+				WWMath::Fabs(sound->Get_Sound_Effects_Volume() - 0.53F) < 0.001F &&
+				SurfaceEffectsManager::Get_Mode() == next;
 			// Inspect the file independently without discarding the failed
 			// edit's retry state or resetting either live owner.
 			const auto live = State();

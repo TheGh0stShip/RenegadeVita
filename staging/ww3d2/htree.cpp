@@ -60,6 +60,7 @@
 #include "chunkio.h"
 #include "w3d_file.h"
 #include "wwmemlog.h"
+#include "renegade_pose_samples.h"
 
 namespace {
 // A virtual motion callback can evaluate the base pose while the rest of
@@ -579,6 +580,8 @@ void HTreeClass::Anim_Update(const Matrix3D & root,HAnimClass * motion,float fra
 
 	int num_anim_pivots = motion->Get_Num_Pivots ();
 
+	RenegadeRawPose::Lookup samples(MIN(NumPivots,num_anim_pivots),
+		motion->Get_Raw_Pose_Identity(), frame);
 	for (int piv_idx=1; piv_idx < NumPivots; piv_idx++) {
 		pivot = &Pivot[piv_idx];
 
@@ -587,7 +590,11 @@ void HTreeClass::Anim_Update(const Matrix3D & root,HAnimClass * motion,float fra
 		Matrix3D::Multiply(pivot->Parent->Transform,pivot->BaseTransform,&(pivot->Transform));
 			
 		// Don't update this pivot if the HTree doesn't have animation data for it...
-		if (piv_idx < num_anim_pivots) {
+		if (const RenegadeRawPose::Sample *sample = samples.Read(piv_idx)) {
+			pivot->Transform.Translate(sample->Translation * ScaleFactor);
+			pivot->Transform = pivot->Transform * Build_Matrix3D(sample->Rotation);
+			pivot->IsVisible = sample->Visible;
+		} else if (piv_idx < num_anim_pivots) {
 			
 			// animation
 			Vector3 trans;
@@ -602,6 +609,7 @@ void HTreeClass::Anim_Update(const Matrix3D & root,HAnimClass * motion,float fra
 
 			// visibility
 			pivot->IsVisible = motion->Get_Visibility(piv_idx,frame);
+			samples.Save(piv_idx, trans, q, pivot->IsVisible);
 		}
 
 		if (pivot->IsCaptured) { 
@@ -609,6 +617,7 @@ void HTreeClass::Anim_Update(const Matrix3D & root,HAnimClass * motion,float fra
 			pivot->IsVisible = true;
 		} 
 	}
+	samples.Finish();
 }								
 
 
@@ -642,6 +651,9 @@ void HTreeClass::Blend_Update
 
 	int num_anim_pivots = MIN( motion0->Get_Num_Pivots (), motion1->Get_Num_Pivots () );
 
+	const unsigned second = motion1->Get_Raw_Pose_Identity();
+	RenegadeRawPose::Lookup samples(MIN(NumPivots,num_anim_pivots),
+		second ? motion0->Get_Raw_Pose_Identity() : 0U, frame0, second, frame1, percentage);
 	for (int piv_idx=1; piv_idx < NumPivots; piv_idx++) {
 
 		pivot = &Pivot[piv_idx];
@@ -649,7 +661,11 @@ void HTreeClass::Blend_Update
 		assert(pivot->Parent != NULL);
 		Matrix3D::Multiply(pivot->Parent->Transform,pivot->BaseTransform,&(pivot->Transform));
 
-		if (piv_idx < num_anim_pivots) {
+		if (const RenegadeRawPose::Sample *sample = samples.Read(piv_idx)) {
+			pivot->Transform.Translate(sample->Translation * ScaleFactor);
+			pivot->Transform = pivot->Transform * Build_Matrix3D(sample->Rotation);
+			pivot->IsVisible = sample->Visible;
+		} else if (piv_idx < num_anim_pivots) {
 			// interpolated translation
 			Vector3 trans0;
 			motion0->Get_Translation(trans0,piv_idx,frame0);
@@ -668,6 +684,7 @@ void HTreeClass::Blend_Update
 			pivot->Transform = pivot->Transform * Build_Matrix3D(q);
 
 			pivot->IsVisible = (motion0->Get_Visibility(piv_idx,frame0) || motion1->Get_Visibility(piv_idx,frame1));
+			samples.Save(piv_idx, lerped, q, pivot->IsVisible);
 		}
 
 		if (pivot->IsCaptured) { 
@@ -675,6 +692,7 @@ void HTreeClass::Blend_Update
 			pivot->IsVisible = true;
 		} 
 	}
+	samples.Finish();
 }																							
 
 

@@ -17,7 +17,7 @@ struct Record { unsigned value[Count] = {}; };
 struct Store {
 	Record record;
 	char path[1024] = {};
-	bool retry_performance = false;
+	bool pending_write = false;
 };
 inline Store &State() { static Store state; return state; }
 
@@ -93,6 +93,7 @@ inline bool Save(const Record &record)
 	if (ok) ok = Renegade_Replace_File(temporary, state.path);
 	if (!ok) { remove(temporary); return false; }
 	state.record = record;
+	state.pending_write = false;
 	return true;
 }
 
@@ -122,16 +123,16 @@ public:
 	{
 		Draft() = previous;
 		if (previous) return Submit(next);
-		if (!State().path[0]) return false;
 		Store &state = State();
-		const bool unchanged = memcmp(next.value, state.record.value, sizeof(next.value)) == 0;
-		const bool saved = unchanged || Save(next);
-		// On reopen the live scene already reflects the unsaved edit and
-		// the sliders will appear unchanged. Let that close retry both tabs.
-		state.retry_performance = !saved && (
-			((state.record.value[0] ^ next.value[0]) & (Performance | Shadows)) ||
-			memcmp(next.value + 9, state.record.value + 9, (Count - 9) * sizeof(unsigned)) != 0);
-		return saved;
+		if (state.path[0] && !state.pending_write &&
+				memcmp(next.value, state.record.value, sizeof(next.value)) == 0) return true;
+		if (Save(next)) return true;
+		// The frame loop reads this record on every update. Keep both validated
+		// tabs live and retry the exact values on the next close, even when
+		// neither slider changed. Save still refuses an unusable profile path.
+		state.record = next;
+		state.pending_write = true;
+		return false;
 	}
 };
 

@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 463,
+  "modules": 464,
   "lanes": {
    "pure": 193,
    "retail": 9,
    "artifact": 8,
-   "compiled": 69,
-   "sanitizer": 184,
+   "compiled": 67,
+   "sanitizer": 187,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 457
+   "unittest": 458
   },
   "tags": {
-   "compiles-host-c++": 253,
+   "compiles-host-c++": 254,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,8 +33,8 @@
    "override": 3,
    "pure-python": 193,
    "runs-build-script": 2,
-   "sanitizer": 184,
-   "sanitizer-optional": 13,
+   "sanitizer": 187,
+   "sanitizer-optional": 11,
    "skips-without-retail": 23,
    "tsan": 6,
    "uses-repo-build-dir": 3
@@ -3205,15 +3205,15 @@
    "module": "tools.test_ray_geometry_cull",
    "kind": "unittest",
    "run": "module",
-   "lane": "compiled",
+   "lane": "sanitizer",
    "tags": [
     "compiles-host-c++",
     "needs-upstream",
-    "sanitizer-optional"
+    "sanitizer"
    ],
    "reasons": [
     "compiler: c++",
-    "-fsanitize behind a condition or in an invoked script"
+    "-fsanitize always on"
    ]
   },
   "tools/test_registry_storage.py": {
@@ -3712,6 +3712,20 @@
    "tags": [
     "compiles-host-c++",
     "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_script_zone_timing.py": {
+   "module": "tools.test_script_zone_timing",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
     "sanitizer"
    ],
    "reasons": [
@@ -5345,14 +5359,14 @@
    "module": "tools.test_vita_skin_deform_cache",
    "kind": "unittest",
    "run": "module",
-   "lane": "compiled",
+   "lane": "sanitizer",
    "tags": [
     "compiles-host-c++",
-    "sanitizer-optional"
+    "sanitizer"
    ],
    "reasons": [
     "compiler: c++, g++",
-    "-fsanitize behind a condition or in an invoked script"
+    "-fsanitize always on"
    ]
   },
   "tools/test_vita_skin_submission_contract.py": {

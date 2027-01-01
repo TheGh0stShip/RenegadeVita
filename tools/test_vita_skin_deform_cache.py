@@ -23,6 +23,20 @@ def _function(source, signature):
 
 
 class SkinDeformCacheTests(unittest.TestCase):
+    def test_texture_lookup_only_for_first_eligible_skin_log(self):
+        renderer = RENDERER.read_text()
+        record = renderer.index('"first original deformed skin submission:')
+        start = renderer.rindex('g_statistics.state_changes += 4U;', 0, record)
+        end = renderer.index('#if !RENEGADE_VITA_M00_DEMO', record)
+        with tempfile.TemporaryDirectory(prefix='renegade-skin-log-') as folder:
+            path = Path(folder)
+            (path / 'skin_record.inc').write_text(renderer[renderer.index(';', start) + 1:end])
+            subprocess.run(['g++', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror',
+                            '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
+                            '-I', folder, str(ROOT / 'tools/vita_skin_record_test.cpp'),
+                            '-o', str(path / 'test')], check=True)
+            subprocess.run([path / 'test'], cwd=folder, check=True)
+
     def test_cache_data_model(self):
         flags = ['-O2']
         if os.environ.get('RENEGADE_MESH_SANITIZE', '1') == '1':

@@ -82,6 +82,7 @@ echo "Scope: diagnostic iteration only; retail-content inventory/admission remai
 for rv_command in cmake ninja python3 git unzip sha256sum grep find tee wc ccache curl tar make convert; do
 	require_command "$rv_command"
 done
+python3 "$rv_root/tools/run_host_tests.py" --check-manifest
 python3 "$rv_root/tools/renegade_patch_inventory.py" --root "$rv_root" --count
 python3 "$rv_root/tools/check_m13_script_coverage.py" --root "$rv_root" \
 	> "$rv_root/build/${rv_candidate_label}-fast-m13-script-source-coverage.json"

@@ -208,6 +208,7 @@
 #include "coltest.h"
 #include "camera.h"
 #include "rinfo.h"
+#include "lightenvironment.h"
 #include "mesh.h"
 #include "SoundScene.h"
 #include "wwmath.h"
@@ -5893,6 +5894,7 @@ struct LevelGeometryPrebuildState {
 	RenderInfoClass *render_info;
 	unsigned meshes;
 	unsigned built;
+	unsigned pre_lit;
 	uint64_t bytes;
 	bool budget_full;
 };
@@ -5909,6 +5911,7 @@ static void Prebuild_Level_Render_Object_Meshes(RenderObjClass *object,
 				*state.render_info, bytes);
 		if (result == RenegadeVitaRenderer::STATIC_MESH_PREBUILD_BUILT) {
 			++state.built;
+			if (state.render_info->light_environment != NULL) ++state.pre_lit;
 			state.bytes += bytes;
 		} else if (result == RenegadeVitaRenderer::STATIC_MESH_PREBUILD_BUDGET_FULL) {
 			state.budget_full = true;
@@ -6030,7 +6033,12 @@ static void Prebuild_Level_Static_Geometry(A31VitaLoadingPresenter &presenter, c
 		});
 	CameraClass *camera = NEW_REF(CameraClass, ());
 	RenderInfoClass render_info(*camera);
-	LevelGeometryPrebuildState state = { &render_info, 0U, 0U, 0U, false };
+	// PhysicsSceneClass::Render_Object uses this environment for pre-lit
+	// scenery. Keep the authored vertex colours and the original mesh
+	// materials. Dynamic light queries stay with the normal scene draw.
+	LightEnvironmentClass pre_lit;
+	pre_lit.Reset(Vector3(0,0,0), Vector3(1,1,1));
+	LevelGeometryPrebuildState state = { &render_info, 0U, 0U, 0U, 0U, false };
 	const uint64_t time_limit_us = 3000000ULL;
 	bool memory_floor = false, time_limit = false;
 	unsigned visited = 0U;
@@ -6048,15 +6056,17 @@ static void Prebuild_Level_Static_Geometry(A31VitaLoadingPresenter &presenter, c
 			}
 		}
 		++visited;
+		render_info.light_environment = entry.second->Is_Pre_Lit() ? &pre_lit : NULL;
 		Prebuild_Level_Render_Object_Meshes(entry.second->Peek_Model(), state, 0U);
 		if (state.budget_full) break;
 	}
+	render_info.light_environment = NULL;
 	camera->Release_Ref();
-	A30_Vita_Log("A4 %s static geometry preparation: objects=%u visited=%u meshes=%u built=%u bytes=%llu star=%u budget_full=%u memory_floor=%u time_limit=%u elapsed_us=%llu\n",
+	A30_Vita_Log("A4 %s static geometry preparation: objects=%u visited=%u meshes=%u built=%u bytes=%llu star=%u budget_full=%u memory_floor=%u time_limit=%u elapsed_us=%llu pre_lit=%u\n",
 		label, static_cast<unsigned>(objects.size()), visited, state.meshes, state.built,
 		static_cast<unsigned long long>(state.bytes), star != NULL ? 1U : 0U,
 		state.budget_full ? 1U : 0U, memory_floor ? 1U : 0U, time_limit ? 1U : 0U,
-		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started_us));
+		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started_us), state.pre_lit);
 }
 
 // Loading-time preparation for one loaded level. Runs after the original

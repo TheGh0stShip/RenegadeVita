@@ -160,6 +160,23 @@ class ClosureTests(unittest.TestCase):
         self.assertEqual(old - closure.event_surface([dict(receiver, param_exact=[])]),
                          {('A.cpp', 'A', 'param_exact', 9)})
 
+    def test_receiver_admission_guards_preserve_only_the_accepted_events(self):
+        constants = {'ARRIVED': '8033', 'STATUS': '8037'}
+
+        def exact(body):
+            return closure.receiver_values('{' + body + '}', constants, 'type')['exact']
+        self.assertEqual(exact('if (type != STATUS) return; Follow();'), [8037])
+        self.assertEqual(exact('if (type != ARRIVED && type != 123 &&\n'
+                               '    type != STATUS) { return; } Drop();'), [123, 8033, 8037])
+        for condition in ('type != STATUS || type != ARRIVED', 'type != STATUS && enabled',
+                          'param != STATUS', 'other_type != STATUS', 'type != STATUS && param != 0'):
+            with self.subTest(condition=condition):
+                self.assertEqual(exact('if (' + condition + ') return; Drop();'), [])
+        for body in ('if (type != STATUS) Drop();', 'if (type != STATUS) return;',
+                     '/* if (type != STATUS) return; */ Drop();',
+                     'if (type != STATUS) { Drop(); return; } Next();'):
+            self.assertEqual(exact(body), [])
+
     def test_receiver_only_in_unselected_unit_blocks(self):
         senders = [{'owner': 'A.cpp', 'script': 'S', 'expression': '5', 'value': 5}]
         receivers = [{'owner': 'B.cpp', 'script': 'R', 'exact': [5], 'range': None, 'computed': []}]

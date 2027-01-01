@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "fb1580e8c15ca7fb7ccc7edabb8a6a989f99e893771d3fee057271610676854f",
-  "patch_count": 952,
+  "stage_script_sha256": "4ae3344501525f2e4319621b38c2cda044d0882f56234d8506c3564e3bc4d51c",
+  "patch_count": 956,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4695,11 +4695,6 @@
       "sha256": "daea7c86fb2cfc1e6591f24ad79ce85d3267eebe105544d94db415a7e81888e1"
     },
     {
-      "path": "port/patches/commando-beta-retry-scene-preferences.patch",
-      "stage_directory": "",
-      "sha256": "d32c22f2f0e4156fe3fdf3a582273a3e949e8196647f7ef505f84f02d427b832"
-    },
-    {
       "path": "port/patches/scripts-beta-m06-shared-objective.patch",
       "stage_directory": "",
       "sha256": "82ca6800533d998e3f2d93849ba26a58e8bd6b696f4f59972ea48bed0e1aa23c"
@@ -4763,7 +4758,32 @@
       "path": "port/patches/ww3d2-mesh-ray-stack.patch",
       "stage_directory": "",
       "sha256": "ea2d4de776e25aa0bbedfbad290354ba94e8622434551f373784116a7a26444d"
+    },
+    {
+      "path": "port/patches/combat-scriptzone-frame-time.patch",
+      "stage_directory": "",
+      "sha256": "04029bb50916c1006adff0ef289f0e9a8eed817da11d1f3918b837f86771e6d5"
+    },
+    {
+      "path": "port/patches/wwmath-grid-list-bounds.patch",
+      "stage_directory": "",
+      "sha256": "a65decf9e6d9dc6a1e27774bc79cd7892c0f7dfd3a1de8dbeac25f7be237b48e"
+    },
+    {
+      "path": "port/patches/ww3d2-raw-pose-identity.patch",
+      "stage_directory": "",
+      "sha256": "9ae09377ebe5497b1ec669ab0e0d59f0c331345a28f9abcb379cf6fc195df451"
+    },
+    {
+      "path": "port/patches/ww3d2-raw-pose-lifetime.patch",
+      "stage_directory": "",
+      "sha256": "c34f6990cd260a153e615b0ae845d9f928d868b7408fcfdf66169c0d2fa6825d"
+    },
+    {
+      "path": "port/patches/ww3d2-shared-raw-pose.patch",
+      "stage_directory": "",
+      "sha256": "32872b720082a4af0fda35940fb55eb4dcc1f062edaaddc6e463649a299d9c83"
     }
   ],
-  "registry_sha256": "0f58376551bc11d158e6f9fbf3cd49a97ac1fc41420520f8dfef0d4427341a1e"
+  "registry_sha256": "e88e5ebbb2a14cd653cccc98366653ba759068078ea0e5caf0184ad3e542c199"
 }

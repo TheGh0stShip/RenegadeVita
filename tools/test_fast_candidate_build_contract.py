@@ -7,6 +7,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class FastCandidateBuildContractTests(unittest.TestCase):
+    def test_both_builds_reject_stale_host_tests_before_compilation(self):
+        for name in ("build.sh", "build_fast_candidate.sh"):
+            with self.subTest(name=name):
+                script = (ROOT / "tools" / name).read_text(encoding="utf-8")
+                check = 'python3 "$rv_root/tools/run_host_tests.py" --check-manifest'
+                self.assertIn("\n" + check + "\n", script)
+                self.assertLess(script.index(check), script.index('bash "$rv_root/tools/build_ffmpeg_bink_vita.sh"'))
+                self.assertNotIn("--write-manifest", script)
+
     def test_fast_candidate_build_uses_stable_incremental_tree(self):
         script = (ROOT / "tools/build_fast_candidate.sh").read_text(encoding="utf-8")
         self.assertIn('rv_build=${RENEGADE_FAST_BUILD_DIR:-"$rv_root/build/vita-fast-candidate"}', script)

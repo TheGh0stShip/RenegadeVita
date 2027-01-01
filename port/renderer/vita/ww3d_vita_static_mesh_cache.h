@@ -899,6 +899,24 @@ inline StaticMeshEntry *Static_Mesh_Insert(StaticMeshCacheTable &table,
 	return entry;
 }
 
+// The loading pass and first draw use the same ownership rules. A model
+// can have different lighting on each mesh, even when they share a material.
+// The marker keeps no buffers. Only the instance can replay those colours.
+inline StaticMeshEntry *Static_Mesh_Promote_Lit(StaticMeshCacheTable &table,
+	StaticMeshCacheStatistics &statistics, StaticMeshEntry &marker,
+	const void *instance, uint32_t frame, uint32_t stale_frames)
+{
+	table.Set_State(marker, STATIC_MESH_ENTRY_PER_INSTANCE);
+	++statistics.lit_families;
+	StaticMeshEntry *stale = table.Find(marker.model, marker.user_lighting, instance);
+	if (stale != NULL) {
+		table.Remove(*stale);
+		++statistics.stale_instances;
+	}
+	return Static_Mesh_Insert(table, statistics, marker.model, marker.user_lighting,
+		instance, marker.family, frame, stale_frames);
+}
+
 // Entry state machine for one rigid mesh draw. Returns the entry to replay,
 // or NULL when the immediate path must draw; built reports a fresh upload.
 // The returned pointer is valid until the next insertion.
@@ -1039,20 +1057,8 @@ StaticMeshEntry *Static_Mesh_Cache_Lookup(StaticMeshCacheTable &table,
 		return NULL;
 	}
 	if (uses_lighting && instance == NULL && instance_key != NULL) {
-		// Lit colours depend on each instance's transform and light
-		// environment. The shared entry becomes the family marker and these
-		// streams are cached for the drawing instance instead.
-		table.Set_State(*entry, STATIC_MESH_ENTRY_PER_INSTANCE);
-		family = entry->family;
-		instance = instance_key;
-		++statistics.lit_families;
-		StaticMeshEntry *stale = table.Find(model, user_lighting, instance);
-		if (stale != NULL) {
-			table.Remove(*stale);
-			++statistics.stale_instances;
-		}
-		entry = Static_Mesh_Insert(table, statistics, model, user_lighting, instance,
-			family, frame, stale_frames);
+		entry = Static_Mesh_Promote_Lit(table, statistics, *entry, instance_key,
+			frame, stale_frames);
 		if (entry == NULL) return NULL;
 		ops.Describe(*entry);
 	}

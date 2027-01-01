@@ -60,6 +60,7 @@
 #include "colmath.h"
 #include "colmathinlines.h"
 #include <new>
+#include <cfloat>
 
 // Short lists stay on the original links. Crowded cells keep an optional
 // copy of the boxes in insertion order. Walk backwards to preserve the exact
@@ -71,6 +72,58 @@ struct GridBoxList
 	enum { Threshold = 32, MaxEntries = 4096 };
 	Entry *Rows;
 	unsigned Used, Live, Capacity;
+
+	// One conservative bound over the current rows. Expanding on motion
+	// keeps a moving object immediately visible. A removal, a repack or
+	// a batch of updates makes the next query tighten the bound again.
+	Vector3 Low, High, Reach;
+	unsigned UpdatesUntilRefresh = 0;
+	bool Bounded = false;
+
+	void Include(const AABoxClass &box)
+	{
+		if (!box.Center.Is_Valid() || !box.Extent.Is_Valid()) {
+			Bounded = false;
+			return;
+		}
+		Low.Update_Min(box.Center);
+		High.Update_Max(box.Center);
+		Reach.Update_Max(box.Extent);
+	}
+
+	void Set_Box(unsigned i,const AABoxClass &box)
+	{
+		Rows[i].Box = box;
+		if (!UpdatesUntilRefresh) return;
+		--UpdatesUntilRefresh;
+		if (UpdatesUntilRefresh && Bounded) Include(box);
+	}
+
+	void Refresh()
+	{
+		Low.Set(FLT_MAX,FLT_MAX,FLT_MAX);
+		High.Set(-FLT_MAX,-FLT_MAX,-FLT_MAX);
+		Reach.Set(0,0,0);
+		Bounded = true;
+		for (unsigned i=0; i<Used && Bounded; ++i) {
+			if (Rows[i].Object) Include(Rows[i].Box);
+		}
+		UpdatesUntilRefresh = 64;  // bounds can only widen until the next refresh
+	}
+
+	bool Outside(const AABoxClass &box)
+	{
+		if (!UpdatesUntilRefresh) Refresh();
+		if (!Bounded) return false;
+		// Same extent sum and subtraction order as Overlap_Test. Even
+		// the closest possible center must be too far for the largest
+		// extent. A box which just touches must take the ordinary path.
+		for (int a=0; a<3; ++a) {
+			const float sum = box.Extent[a] + Reach[a];
+			if (sum < Low[a] - box.Center[a] || sum < -(High[a] - box.Center[a])) return true;
+		}
+		return false;
+	}
 
 	GridBoxList() : Rows(NULL), Used(0), Live(0), Capacity(0) {}
 	~GridBoxList() { delete[] Rows; }
@@ -112,6 +165,7 @@ struct GridBoxList
 		}
 		WWASSERT(i == 0);
 		list->Used = list->Live = count;
+		list->UpdatesUntilRefresh = 0;
 	}
 
 	static void Insert(CullableClass *obj, GridLinkClass *link)
@@ -136,7 +190,7 @@ struct GridBoxList
 		link->BoxIndex = list->Used++;
 		++list->Live;
 		list->Rows[link->BoxIndex].Object = obj;
-		list->Rows[link->BoxIndex].Box = obj->Get_Cull_Box();
+		list->Set_Box(link->BoxIndex,obj->Get_Cull_Box());
 	}
 
 	static void Remove(GridLinkClass *link, CullableClass *old_head, CullableClass *head)
@@ -147,6 +201,7 @@ struct GridBoxList
 			return;
 		}
 		list->Rows[link->BoxIndex].Object = NULL;
+		list->UpdatesUntilRefresh = 0;
 		link->Boxes = NULL;
 		--list->Live;
 		while (list->Used && !list->Rows[list->Used - 1].Object) --list->Used;
@@ -172,7 +227,7 @@ const GridListIterator::BoxRow *GridListIterator::Peek_Box_Rows(CullableClass *h
 
 void GridLinkClass::Restore_Cull_Box(const AABoxClass &box)
 {
-	if (Boxes) Boxes->Rows[BoxIndex].Box = box;
+	if (Boxes) Boxes->Set_Box(BoxIndex,box);
 }
 
 
@@ -701,7 +756,7 @@ void GridCullSystemClass::Update_Culling(CullableClass * obj)
 		unlink_object(obj);
 		link_object(obj,address);
 	} else if (link->Boxes) {
-		link->Boxes->Rows[link->BoxIndex].Box = obj->Get_Cull_Box();
+		link->Boxes->Set_Box(link->BoxIndex,obj->Get_Cull_Box());
 	}
 }
 
@@ -1119,6 +1174,9 @@ void GridCullSystemClass::collect_objects_in_leaf(const Vector3 & point,Cullable
 
 void GridCullSystemClass::collect_objects_in_leaf(const AABoxClass & box,CullableClass * head)
 {
+	if (!head) return;
+	GridBoxList *list = GridBoxList::Link(head)->Boxes;
+	if (list && list->Outside(box)) return;
 	GridListIterator::Visit_Boxes(head,[&](CullableClass *obj,const AABoxClass &bounds) {
 		if (CollisionMath::Overlap_Test(box,bounds) != CollisionMath::OUTSIDE)
 			Add_To_Collection(obj);

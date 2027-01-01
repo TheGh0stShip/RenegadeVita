@@ -1,4 +1,337 @@
 {
+  "dev545_campaign_performance_20261231": {
+    "build": "A3.5-dev545",
+    "report": "reports/DEV545_CAMPAIGN_PERFORMANCE.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "selected_translation_units": 637,
+      "staged": 840,
+      "script_commands_linked": 202,
+      "unresolved_bindings": 19,
+      "fixed_windows": 15,
+      "simulation_pairs": 8,
+      "paired_reduction_percent": 0.94,
+      "matched_scene_queries_per_pass": 141207,
+      "submission_comparison_frames": 6660,
+      "matched_mesh_submissions": 519951,
+      "matched_casts": 145692,
+      "zone_cases": 150012,
+      "pose_cases": 24000,
+      "local_tests": 2499,
+      "local_modules": 461,
+      "local_skips": 0,
+      "asan_ubsan": 84,
+      "tsan": 5,
+      "focused": 605
+    },
+    "level_preparation": {
+      "added_requests": 35,
+      "maps": [
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09"
+      ],
+      "prelit": true
+    },
+    "comparison": "dev544 vs dev545 with one event still, detailed scopes disabled, stationary save loads",
+    "vita": {
+      "restored_files_each": 29,
+      "excluded_incomplete_exits": [
+        "dev544 M09 03",
+        "dev545 M09 04"
+      ],
+      "m03": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          37.102,
+          36.688
+        ],
+        "p95_ms": [
+          33.406,
+          33.423
+        ],
+        "exit": "controlled_stop_after_death",
+        "sessions_sha256": [
+          "f9e7d0101d5e25865e704151218fdfdb6f5ca2504d4a05f0a19185bfa5782369",
+          "acc9e4350c2a290b9ad5a06c9fe32f5ebe735aff66fe6730e253c4d7f1d75b7e"
+        ]
+      },
+      "m09": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          18.318,
+          19.207
+        ],
+        "p95_ms": [
+          67.263,
+          64.382
+        ],
+        "exit": "clean",
+        "sessions_sha256": [
+          "f44a835aaa6ce6bb3aba8f3b57a60146c73a9ede3e4230f96fc3e6a53529cf26",
+          "01ad7db875d4870f529c40825f344243ed8bfea4e1dce0b99a079a17aa0f36ac"
+        ]
+      },
+      "m11": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          29.02,
+          29.968
+        ],
+        "p95_ms": [
+          40.305,
+          38.632
+        ],
+        "exit": "controlled_stop_after_death",
+        "sessions_sha256": [
+          "2687335174e1badac4768b663c6ede92bae192b6267ef446944475d2dd397cb8",
+          "6b40378189e8ebb7b0c76c73b59b28f26a5e71dd221bf9b1e36aac3daa38eeb4"
+        ]
+      }
+    },
+    "pstv": {
+      "restored_files_each": 23,
+      "m03": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          36.903,
+          37.437
+        ],
+        "p95_ms": [
+          33.704,
+          33.263
+        ],
+        "exit": "clean",
+        "sessions_sha256": [
+          "eafe29802ea5b953284c020982e2533a926e43bed0f499d85b324243d7a222ca",
+          "04662d59feb0d06bc1368c9375664fcc9e687f9d7fa8015ce2c5a25ec13ed342"
+        ]
+      },
+      "m04": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          59.94,
+          59.925
+        ],
+        "p95_ms": [
+          18.446,
+          18.545
+        ],
+        "exit": "clean",
+        "sessions_sha256": [
+          "46fc631050aaf62b5f9792d44cb63e0930664d15ff7d97ebc530ad2850b83e3f",
+          "beb7095d48547c6c102a56cc9bbc4639944b124705be49f05c79b08065ab6e05"
+        ]
+      },
+      "m05": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          58.26,
+          59.078
+        ],
+        "p95_ms": [
+          19.455,
+          19.057
+        ],
+        "exit": "clean",
+        "sessions_sha256": [
+          "11e4d56d5cb5a7d7dad62e26f921e5bd6442db482dbb7476b01529c5bcc7c6e3",
+          "c3b68fdeefdaef38556c85164182408f71e32b1e1c88588cf47ab3feb33166a5"
+        ]
+      },
+      "m06": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          59.943,
+          59.937
+        ],
+        "p95_ms": [
+          17.348,
+          17.401
+        ],
+        "exit": "clean",
+        "sessions_sha256": [
+          "c6774e3f74d0cb4ebee2d0574e2448fd7989ca809473c24ec779991a0d37ccc2",
+          "92fc8271d7702b0edf47c75d2e2136c4c80a744aeeb60a15e3e7b84947816cae"
+        ]
+      },
+      "m07": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          59.777,
+          59.944
+        ],
+        "p95_ms": [
+          17.506,
+          17.395
+        ],
+        "exit": "clean",
+        "sessions_sha256": [
+          "126f02ba4572f7fa36ff687fcd6fe725c7f213a015d62db38de077873465727d",
+          "29f465c74415bf9c2679e990c27ea31c474f7c701474a1a71e366dfc91383629"
+        ]
+      },
+      "m08": {
+        "frames": [
+          241,
+          720
+        ],
+        "fps": [
+          59.939,
+          59.948
+        ],
+        "p95_ms": [
+          18.677,
+          18.751
+        ],
+        "exit": "controlled_stop_after_death",
+        "sessions_sha256": [
+          "3a4a969c424a22cca34a9124976b379b223c20d897622081bdb3ea0278c1993e",
+          "544e5af11e11d12fc2058ad3d02e16fe8a951c70fd35334caa5a3c88dae7800b"
+        ]
+      },
+      "m09": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          16.86,
+          17.761
+        ],
+        "p95_ms": [
+          74.243,
+          70.465
+        ],
+        "exit": "clean",
+        "sessions_sha256": [
+          "b96af2cefc8ab82d262eba0dacaf43c556d771851332795667f87646ad55d275",
+          "b8bac151af64096d8fb5fbba246fad12e92f07aa4f1c4bd8a50f919b228deaf3"
+        ]
+      },
+      "m10": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          59.941,
+          59.938
+        ],
+        "p95_ms": [
+          16.86,
+          16.843
+        ],
+        "exit": "clean",
+        "sessions_sha256": [
+          "31dfa109307ee989868548af2ea00ae15bfed6a6e5573f572dc7f80013722e02",
+          "e44dbda8b4be6bbfaeb73f21afa514a9abb18f60a4d3cdeef9590b2bdc149074"
+        ]
+      },
+      "m11": {
+        "frames": [
+          121,
+          480
+        ],
+        "fps": [
+          27.881,
+          27.993
+        ],
+        "p95_ms": [
+          41.878,
+          42.037
+        ],
+        "exit": "controlled_stop_after_death",
+        "sessions_sha256": [
+          "2fa09b084a3d94dcaec449a40b6b29e222681168e2fa592a45f6676761e9202f",
+          "e91585a4137a6419a61bb45fd99c6c2db3c9c950a669a439cdab613621d431ef"
+        ]
+      }
+    },
+    "elf_sha256": "f294b4cb636c3d2794ac45ebd3f66b9a20832345f86629556569a5cda977fa50",
+    "self_sha256": "cfbeeabd5dd2c43d42309fbc8a179bda96cd3a20d120fd632faec1ba736f8318",
+    "vpk_sha256": "bc71eaa2b4f68f73fd09182f4f61f3eab81c744b4ab7cc7985a5e2cde5595447",
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "pstv_m09_recorder_off": [
+      {
+        "dev": 544,
+        "session_sha256": "392e62e8cf687ba23db46bc51f9ded67ceb295d5ab88099e6125a1c5f8b7e4d3",
+        "device_csv_verified": true,
+        "frames": [
+          121,
+          480
+        ],
+        "fps": 16.905,
+        "median_p95_p99_max_ms": [
+          58.861,
+          73.583,
+          86.902,
+          89.828
+        ],
+        "late": 360,
+        "heap_high_bytes": 100223544,
+        "vgl_min_free_bytes": 126262816
+      },
+      {
+        "dev": 545,
+        "session_sha256": "361fe6bfa40c3648bf506e7e3abbbc42ed5f5b484792d2f6db8c105b5e0eddc8",
+        "device_csv_verified": true,
+        "frames": [
+          121,
+          480
+        ],
+        "fps": 18.136,
+        "median_p95_p99_max_ms": [
+          54.742,
+          68.225,
+          75.949,
+          79.792
+        ],
+        "late": 360,
+        "heap_high_bytes": 100315816,
+        "vgl_min_free_bytes": 124852032
+      }
+    ],
+    "open": [
+      "M09 lift and M11 frame pacing",
+      "M03 lighting comparison and handheld cost",
+      "M06 animation lookup",
+      "Moving routes and human controls",
+      "Campaign parity, save migration and soak"
+    ]
+  },
   "dev544_mesh_rays_20261231": {
     "build": "A3.5-dev544",
     "report": "reports/DEV544_MESH_RAYS.md",

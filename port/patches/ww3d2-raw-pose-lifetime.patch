@@ -1,0 +1,23 @@
+--- a/ww3d2/hrawanim.cpp
++++ b/ww3d2/hrawanim.cpp
+@@ -56,4 +56,5 @@
+ #include "assetmgr.h"
+ #include "htree.h"
++#include "renegade_pose_samples.h"
+ 
+ 
+@@ -205,6 +206,8 @@
+ void HRawAnimClass::Free(void)
+ {
++	RawPoseIdentity = 0U;
+ 	if (NodeMotion != NULL) {
+ 		delete[] NodeMotion;
++		NodeMotion = NULL;
+ 	}
+ }
+@@ -354,4 +357,5 @@
+ 	}
+ 
++	RawPoseIdentity = RenegadeRawPose::Next_Identity();
+ 	return OK;
+ 

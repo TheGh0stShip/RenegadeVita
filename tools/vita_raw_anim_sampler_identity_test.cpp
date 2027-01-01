@@ -125,9 +125,17 @@ static BitChannelClass *Make_Bits(int frames)
     return channel;
 }
 
-static HRawAnimClass *Make_Animation(int nodes)
+struct FixtureAnimation : HRawAnimClass {
+    void Stamp() {
+#if TEST_RAW_POSE_REUSE
+        RawPoseIdentity = RenegadeRawPose::Next_Identity();
+#endif
+    }
+};
+
+static FixtureAnimation *Make_Animation(int nodes)
 {
-    HRawAnimClass *animation = new HRawAnimClass;
+    FixtureAnimation *animation = new FixtureAnimation;
     animation->NumFrames = 1 + Pick(40);
     animation->NumNodes = nodes;
     animation->NodeMotion = new NodeMotionStruct[nodes];
@@ -139,7 +147,58 @@ static HRawAnimClass *Make_Animation(int nodes)
         if (Pick(5)) motion.Q = Make_Channel(ANIM_CHANNEL_Q, animation->NumFrames);
         if (Pick(5) == 0) motion.Vis = Make_Bits(animation->NumFrames);
     }
+    animation->Stamp();
     return animation;
+}
+
+static void Check_Key_And_Lifetime()
+{
+    using namespace RenegadeRawPose;
+    const unsigned a = Next_Identity(), b = Next_Identity();
+    if (!a || !b || a == b) std::abort();
+    {
+        Lookup write(MinPivots, a, 5.0f, b, 1.5f, 0.25f);
+        if (write.Read(1)) std::abort();
+        for (int i=1; i<MinPivots; ++i) write.Save(i, Vector3(float(i),0,0), Quaternion(1), i==2);
+        write.Finish();
+        Lookup nested(MinPivots, a, 5.0f, b, 1.5f, 0.25f);
+        if (nested.Read(1)) std::abort();
+    }
+    {
+        Lookup hit(MinPivots, a, 5.0f, b, 1.5f, 0.25f);
+        if (!hit.Read(1) || hit.Read(1)->Translation.X != 1.f || hit.Read(1)->Visible ||
+            !hit.Read(2)->Visible || !hit.Read(MinPivots-1) || hit.Read(0) || hit.Read(MinPivots)) std::abort();
+    }
+    // Each adversarial key gets a fresh baseline even after a slot collision.
+    for (int change=0; change<9; ++change) {
+        {
+            Lookup write(MinPivots, a, 5.0f, b, 1.5f, 0.25f);
+            if (!write.Read(1))
+                for (int i=1; i<MinPivots; ++i) write.Save(i, Vector3(0,0,0), Quaternion(1), false);
+            write.Finish();
+        }
+        Lookup miss(change == 0 ? MinPivots+1 : change == 1 ? MaxBones+2 : MinPivots,
+            change == 2 ? 0 : change == 3 ? b : a,
+            change == 4 ? 5.001f : 5.f, change == 5 ? a : b,
+            change == 6 ? 1.6f : 1.5f, change == 7 ? 0.26f : change == 8 ? NAN : 0.25f);
+        if (miss.Read(1)) std::abort();
+    }
+    for (int attempt=0; attempt<2; ++attempt) {
+        Lookup bypass(MinPivots-1, a, 0.f);
+        if (bypass.Read(1)) std::abort();
+        for (int i=1; i<MinPivots-1; ++i) bypass.Save(i, Vector3(0,0,0), Quaternion(1), false);
+        bypass.Finish();
+    }
+    FixtureAnimation *clip = new FixtureAnimation;
+    clip->Stamp();
+    const unsigned old = clip->Get_Raw_Pose_Identity();
+    clip->Free();
+    if (clip->Get_Raw_Pose_Identity()) std::abort();
+    clip->Stamp();
+#if TEST_RAW_POSE_REUSE
+    if (old == clip->Get_Raw_Pose_Identity()) std::abort();
+#endif
+    clip->Release_Ref();
 }
 
 static float Random_Frame(int frames)
@@ -200,10 +259,12 @@ int main(int argc, char **argv)
         Emit(::Build_Matrix3D(Quaternion(q[0], q[1], q[2], q[3])));
     }
 
+    Check_Key_And_Lifetime();
     unsigned long samples = 0;
     for (int round = 0; round < 120; ++round) {
         const int pivots = 2 + Pick(30);
         HTreeClass *tree = Make_Tree(pivots);
+        HTreeClass *other = Make_Tree(pivots);
         HRawAnimClass *a = Make_Animation(1 + Pick(pivots + 2));
         HRawAnimClass *b = Make_Animation(1 + Pick(pivots + 2));
         Matrix3D root(true);
@@ -229,16 +290,30 @@ int main(int argc, char **argv)
                 Emit(tree->Get_Visibility(p));
             }
             const float percentage = Pick(4) == 0 ? static_cast<float>(Pick(2)) : Unit();
+            // Same motion and frame, different hierarchy, root and scale.
+            root.Set_Translation(Vector3(-float(step), 12.f, 1.f));
+            other->ScaleFactor = 0.25f + percentage;
+            other->Anim_Update(root, a, fa);
+            for (int p = 0; p < pivots; ++p) {
+                Emit(other->Get_Transform(p));
+                Emit(other->Get_Visibility(p));
+            }
             tree->Blend_Update(root, a, fa, b, fb, percentage);
             for (int p = 0; p < pivots; ++p) {
                 Emit(tree->Get_Transform(p));
                 Emit(tree->Get_Visibility(p));
+            }
+            other->Blend_Update(root, a, fa, b, fb, percentage);
+            for (int p = 0; p < pivots; ++p) {
+                Emit(other->Get_Transform(p));
+                Emit(other->Get_Visibility(p));
             }
             ++samples;
         }
         a->Release_Ref();
         b->Release_Ref();
         delete tree;
+        delete other;
     }
     std::fclose(g_out);
     std::printf("PASS samples=%lu bytes=%lu\n", samples, g_values);

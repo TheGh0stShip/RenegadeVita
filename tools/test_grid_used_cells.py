@@ -38,7 +38,10 @@ def instrument_box_lists(source):
     for old, new in allocations:
         assert source.count(old) == 1, old
         source = source.replace(old, new)
-    return "bool fail_list = false, fail_rows = false;\n" + source + r"""
+    visit = "if (CollisionMath::Overlap_Test(box,bounds) != CollisionMath::OUTSIDE)"
+    assert source.count(visit) == 1
+    source = source.replace(visit, "++g_grid_aa_tests;\n\t\t" + visit)
+    return "extern int g_grid_aa_tests;\nbool fail_list = false, fail_rows = false;\n" + source + r"""
 bool Check_List(CullableClass *object, unsigned live, unsigned capacity)
 {
     GridLinkClass *link = GridBoxList::Link(object);
@@ -135,6 +138,11 @@ class GridUsedCellsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="ray-header-") as directory:
             header, _ = replay_to_patch(directory, "wwmath", ("colmath.h",), "wwphys-static-ray-boxes.patch")
             self.assertEqual((Path(directory) / "colmath.h").read_bytes(), (STAGE / "wwmath/colmath.h").read_bytes())
+        with tempfile.TemporaryDirectory(prefix="grid-bounds-") as directory:
+            grid, _ = replay_to_patch(directory, "wwmath", ("gridcull.cpp",), "wwmath-grid-list-bounds.patch")
+            self.assertEqual((Path(directory) / "gridcull.cpp").read_bytes(),
+                             (STAGE / "wwmath/gridcull.cpp").read_bytes())
+            header.update(grid)
         for component, names in (("wwmath", (*files, "colmath.h", "colmathfrustum.h")),
                                  ("wwphys", ("physgridcull.cpp",))):
             with tempfile.TemporaryDirectory(prefix="frustum-replay-") as directory:

@@ -7,6 +7,22 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class StageSourcesIncrementalContractTests(unittest.TestCase):
+    def test_quoted_includes_cannot_select_stale_class_definitions(self):
+        stage = ROOT / "staging"
+        groups = {}
+        for path in stage.rglob("*"):
+            if path.is_file() and path.suffix.lower() in {".h", ".hpp", ".inl"}:
+                key = path.relative_to(stage).as_posix().lower()
+                groups.setdefault(key, []).append(path)
+        # AudioSaveLoad.cpp includes the lowercase spelling from its own directory.
+        # A header from compatibility/include cannot override that search result.
+        self.assertIn("wwaudio/audiosaveload.h", groups)
+        for key, aliases in groups.items():
+            if len(aliases) > 1:
+                with self.subTest(header=key):
+                    self.assertEqual(len({p.read_bytes() for p in aliases}), 1,
+                                     sorted(p.name for p in aliases))
+
     def test_final_patch_precedes_content_comparison(self):
         script = (ROOT / "tools" / "stage_sources.sh").read_text(encoding="utf-8")
         self.assertLess(script.rindex('patch --batch'), script.index('tools/sync_staged_tree.py'))

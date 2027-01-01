@@ -503,6 +503,33 @@ int main(int argc, char **argv) {
  }
  assert(syncs == before + 1 && TabEdit::Current().value[1] == 53);
  assert(Save(r));
+ // A full card must leave the old file intact. Each frame and the next
+ // tab edit should keep the unrounded live choices until a retry works.
+ const std::string saved_bytes = bytes(path);
+ const std::string blocked = path + ".tmp";
+ assert(!mkdir(blocked.c_str(), 0700));
+ Record live = r;
+ live.value[1] = 89;
+ live.value[9] = 32123;
+ live.value[11] = 1;
+ live.value[0] |= Shadows;
+ live.value[13] = 2;
+ for (int i = 0; i < 2; ++i) {
+  TabEdit edit;
+  if (!i) assert(TabEdit::Submit(live));
+  assert(!edit.Commit());
+  assert(bytes(path) == saved_bytes);
+  assert(!memcmp(State().record.value, live.value, sizeof(live.value)));
+ }
+ assert(!rmdir(blocked.c_str()));
+ const int retry_start = syncs;
+ for (int i = 0; i < 2; ++i) {
+  TabEdit edit;
+  assert(edit.Commit());
+ }
+ assert(syncs == retry_start + 1);
+ assert(Configure(path.c_str()) && !memcmp(State().record.value, live.value, sizeof(live.value)));
+ assert(Save(r));
  // A record of an earlier build stays readable and holds no shadow choice.
  Record shadows;
  assert(Parse("RVOPT1 3 37 22 50 100 1 0 1 1 12345 6789 0 2\n",shadows));
@@ -551,6 +578,12 @@ int main(int argc, char **argv) {
  FILE *file = fopen(path.c_str(), "wb"); assert(file);
  assert(fwrite("RVOPT1 3\0ignored", 1, 16, file) == 16); fclose(file);
  assert(!Configure(path.c_str()) && State().record.value[0] == 0);
+ const std::string rejected = bytes(path);
+ {
+  TabEdit edit;
+  assert(TabEdit::Submit(live) && !edit.Commit());
+  assert(State().record.value[9] == 32123 && bytes(path) == rejected);
+ }
  puts("Vita user preferences: replacement, malformed/corrupt data, failed writes and exact budgets PASS");
 }
 '''

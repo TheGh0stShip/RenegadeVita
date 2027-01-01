@@ -1,0 +1,69 @@
+--- a/ww3d2/htree.cpp
++++ b/ww3d2/htree.cpp
+@@ -61,4 +61,5 @@
+ #include "w3d_file.h"
+ #include "wwmemlog.h"
++#include "renegade_pose_samples.h"
+ 
+ namespace {
+@@ -580,4 +581,6 @@
+ 	int num_anim_pivots = motion->Get_Num_Pivots ();
+ 
++	RenegadeRawPose::Lookup samples(MIN(NumPivots,num_anim_pivots),
++		motion->Get_Raw_Pose_Identity(), frame);
+ 	for (int piv_idx=1; piv_idx < NumPivots; piv_idx++) {
+ 		pivot = &Pivot[piv_idx];
+@@ -588,5 +591,9 @@
+ 			
+ 		// Don't update this pivot if the HTree doesn't have animation data for it...
+-		if (piv_idx < num_anim_pivots) {
++		if (const RenegadeRawPose::Sample *sample = samples.Read(piv_idx)) {
++			pivot->Transform.Translate(sample->Translation * ScaleFactor);
++			pivot->Transform = pivot->Transform * Build_Matrix3D(sample->Rotation);
++			pivot->IsVisible = sample->Visible;
++		} else if (piv_idx < num_anim_pivots) {
+ 			
+ 			// animation
+@@ -603,4 +610,5 @@
+ 			// visibility
+ 			pivot->IsVisible = motion->Get_Visibility(piv_idx,frame);
++			samples.Save(piv_idx, trans, q, pivot->IsVisible);
+ 		}
+ 
+@@ -610,4 +618,5 @@
+ 		} 
+ 	}
++	samples.Finish();
+ }								
+ 
+@@ -643,4 +652,7 @@
+ 	int num_anim_pivots = MIN( motion0->Get_Num_Pivots (), motion1->Get_Num_Pivots () );
+ 
++	const unsigned second = motion1->Get_Raw_Pose_Identity();
++	RenegadeRawPose::Lookup samples(MIN(NumPivots,num_anim_pivots),
++		second ? motion0->Get_Raw_Pose_Identity() : 0U, frame0, second, frame1, percentage);
+ 	for (int piv_idx=1; piv_idx < NumPivots; piv_idx++) {
+ 
+@@ -650,5 +662,9 @@
+ 		Matrix3D::Multiply(pivot->Parent->Transform,pivot->BaseTransform,&(pivot->Transform));
+ 
+-		if (piv_idx < num_anim_pivots) {
++		if (const RenegadeRawPose::Sample *sample = samples.Read(piv_idx)) {
++			pivot->Transform.Translate(sample->Translation * ScaleFactor);
++			pivot->Transform = pivot->Transform * Build_Matrix3D(sample->Rotation);
++			pivot->IsVisible = sample->Visible;
++		} else if (piv_idx < num_anim_pivots) {
+ 			// interpolated translation
+ 			Vector3 trans0;
+@@ -669,4 +685,5 @@
+ 
+ 			pivot->IsVisible = (motion0->Get_Visibility(piv_idx,frame0) || motion1->Get_Visibility(piv_idx,frame1));
++			samples.Save(piv_idx, lerped, q, pivot->IsVisible);
+ 		}
+ 
+@@ -676,4 +693,5 @@
+ 		} 
+ 	}
++	samples.Finish();
+ }																							
+ 

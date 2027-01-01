@@ -2370,7 +2370,11 @@ MaterialVertexColor Evaluate_Original_Material_Vertex_Color(
 	}
 	Vector3 lit_color =
 		Multiply_Color(ambient.color, ambient_light) + emissive.color;
-	if (light_environment != NULL && normals != NULL) {
+	// The map's pre-lit surfaces have ambient light only. Their vertex
+	// colours never use a transformed normal.
+	const int light_count = light_environment != NULL && normals != NULL ?
+		light_environment->Get_Light_Count() : 0;
+	if (light_count != 0) {
 		Vector3 normal;
 		if (light_directions != NULL && light_directions->has_world_normals) {
 			const Vector3 &source_normal = normals[vertex_index];
@@ -2380,7 +2384,6 @@ MaterialVertexColor Evaluate_Original_Material_Vertex_Color(
 				Normalize_Or_Default(Vector3(components[0], components[1], components[2]),
 					Vector3(0.0f, 0.0f, 1.0f)) : Vector3(0.0f, 0.0f, 1.0f);
 		} else normal = Compute_World_Space_Normal(world_transform, normals[vertex_index]);
-		const int light_count = light_environment->Get_Light_Count();
 		for (int light_index = 0; light_index < light_count && light_index < 4;
 			++light_index) {
 			const Vector3 light_direction = light_directions != NULL ?
@@ -3941,6 +3944,16 @@ bool Build_Static_Mesh_Streams(MeshClass &mesh, MeshModelClass *model,
 	uses_lighting = false;
 	StaticMeshStreamBuilder &builder = g_static_mesh_builder;
 	if (!builder.Begin(static_cast<uint32_t>(vertex_count))) return false;
+	// The transform and the light environment are constant over the entire
+	// build, including its secondary passes. Ambient-only map geometry needs
+	// neither the normal transform nor any normalized directions.
+	MaterialLightDirections directions;
+	const MaterialLightDirections *prepared = NULL;
+	if ((g_render_work_cache_mode & 2U) != 0U && normals != NULL &&
+		render_info.light_environment != NULL && render_info.light_environment->Get_Light_Count() > 0) {
+		Prepare_Material_Light_Directions(render_info, directions, &world_transform);
+		prepared = &directions;
+	}
 	const unsigned *user_lighting = mesh.Get_User_Lighting_Array(false);
 	for (int pass = 0; pass < base_pass_count; ++pass) {
 		const Vector2 *uvs[MeshMatDescClass::MAX_TEX_STAGES] = {
@@ -4046,7 +4059,7 @@ bool Build_Static_Mesh_Streams(MeshClass &mesh, MeshModelClass *model,
 				}
 				const MaterialVertexColor color = Evaluate_Original_Material_Vertex_Color(
 					vertex_material, color1, color2, vertex_index, normals,
-					world_transform, render_info, NULL);
+					world_transform, render_info, prepared);
 				if (color.lighting) uses_lighting = true;
 				vertex->position[0] = vertices[vertex_index].X;
 				vertex->position[1] = vertices[vertex_index].Y;
@@ -6524,26 +6537,26 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 	}
 	Shadow_Load_Transforms(transform_matrices.projection, transform_matrices.modelview);
 	g_statistics.state_changes += 4U;
-	TextureClass *first_texture = texture_for(0, 0, 0);
 	if (!g_logged_first_mesh) {
 		Vita_Append_A22_Runtime_Breadcrumb("mesh-submit",
 			"first original MeshClass submission entry: vertices=%d triangles=%d passes=%d",
 			vertex_count, triangle_count, draw_pass_count);
 	}
+	if (is_skin && !g_logged_first_skin && !Is_Loading_Screen_Diagnostic_Name(mesh.Get_Name())) {
+		const TextureClass *first_texture = texture_for(0, 0, 0);
 		const char *first_texture_name = first_texture != NULL ?
 			first_texture->Get_Texture_Name().Peek_Buffer() : "none";
-		if (is_skin && !g_logged_first_skin &&
-			!Is_Loading_Screen_Diagnostic_Name(mesh.Get_Name()) &&
-			!Is_Loading_Screen_Diagnostic_Name(first_texture_name)) {
+		if (!Is_Loading_Screen_Diagnostic_Name(first_texture_name)) {
 			Vita_Append_A22_Runtime_Breadcrumb("skin-submit",
 				"first original deformed skin submission: mesh=%s vertices=%d triangles=%d passes=%d texture=%s uv=%d dcg=%d world=identity",
 				mesh.Get_Name(), vertex_count, triangle_count, draw_pass_count,
 				first_texture_name,
 				model->Get_UV_Array(0, 0) != NULL ? 1 : 0,
 				model->Get_DCG_Array(0) != NULL ? 1 : 0);
-		g_logged_first_skin = true;
+			g_logged_first_skin = true;
+		}
 	}
-		#if !RENEGADE_VITA_M00_DEMO
+#if !RENEGADE_VITA_M00_DEMO
 	// Rigid unlit meshes replay GPU-resident streams, as the original DX8
 	// mesh renderer did; everything else keeps the per-frame path below.
 	if (!procedural_pass && !is_skin && Submit_Static_Mesh_Cache(mesh, model, render_info, vertices,
@@ -7912,7 +7925,10 @@ StaticMeshPrebuildResult Prebuild_Static_Mesh(MeshClass &mesh, RenderInfoClass &
 	Apply_Original_Texture_Coordinate_State(NULL);
 	for (unsigned stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage)
 		Reset_Texture_Matrix_Stage(stage);
-	if (!built || uses_lighting) return STATIC_MESH_PREBUILD_SKIPPED;
+	// The static pass only knows the environment of pre-lit scenery.
+	// Never guess the sun status or directional lights of other objects.
+	if (!built || (uses_lighting && render_info.light_environment == NULL))
+		return STATIC_MESH_PREBUILD_SKIPPED;
 	const uint32_t staged_bytes = g_static_mesh_builder.Vertices().Count() *
 		STATIC_MESH_VERTEX_STRIDE + g_static_mesh_builder.Indices().Count() * sizeof(uint16_t);
 	if (g_static_mesh_cache.Bytes() + staged_bytes > (STATIC_MESH_CACHE_BUDGET_BYTES / 4U) * 3U)
@@ -7922,6 +7938,13 @@ StaticMeshPrebuildResult Prebuild_Static_Mesh(MeshClass &mesh, RenderInfoClass &
 	StaticMeshEntry *entry = g_static_mesh_cache.Insert(model, user_lighting, NULL, 0U, &failed);
 	if (failed) ++g_static_mesh_statistics.allocation_failures;
 	if (entry == NULL) return STATIC_MESH_PREBUILD_BUDGET_FULL;
+	if (uses_lighting) {
+		entry->last_used_frame = frame;
+		entry = Static_Mesh_Promote_Lit(g_static_mesh_cache, g_static_mesh_statistics,
+			*entry, &mesh, frame, STATIC_MESH_CACHE_STALE_FRAMES);
+		if (entry == NULL) return STATIC_MESH_PREBUILD_BUDGET_FULL;
+		entry->lighting = Capture_Static_Mesh_Lighting(render_info, world_transform);
+	}
 	entry->vertex_count = static_cast<uint32_t>(vertex_count);
 	entry->triangle_count = static_cast<uint32_t>(triangle_count);
 	entry->pass_count = static_cast<uint32_t>(base_pass_count);

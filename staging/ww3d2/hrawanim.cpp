@@ -55,6 +55,7 @@
 #include "chunkio.h"
 #include "assetmgr.h"
 #include "htree.h"
+#include "renegade_pose_samples.h"
 
 
 struct NodeMotionStruct
@@ -204,8 +205,10 @@ HRawAnimClass::~HRawAnimClass(void)
  *=============================================================================================*/
 void HRawAnimClass::Free(void)
 {
+	RawPoseIdentity = 0U;
 	if (NodeMotion != NULL) {
 		delete[] NodeMotion;
+		NodeMotion = NULL;
 	}
 }
 
@@ -353,6 +356,7 @@ int HRawAnimClass::Load_W3D(ChunkLoadClass & cload)
 		cload.Close_Chunk();
 	}
 
+	RawPoseIdentity = RenegadeRawPose::Next_Identity();
 	return OK;
 
 Error:

@@ -71,7 +71,7 @@ private:
 static SelectionSystem combat(0x40000), conversations(0x40700), physics(0x20050),
 	encyclopedia(0x40148), audio(0x30006), map_state(0x40147), commando(0x70000);
 
-static void Save(const char *name, bool sealed, bool finished)
+static void Save(const char *name, bool sealed, bool finished, int audio_parts = 1)
 {
 	FileClass *file = _TheWritingFileFactory->Get_File(name);
 	CHECK(file->Open(FileClass::WRITE));
@@ -93,9 +93,12 @@ static void Save(const char *name, bool sealed, bool finished)
 		csave.End_Chunk();
 		const int marker = 123;
 		for (auto *owner : {&conversations, &physics, &encyclopedia, &audio, &map_state}) {
-			csave.Begin_Chunk(owner->Chunk_ID());
-			csave.Write(&marker, sizeof(marker));
-			csave.End_Chunk();
+			const int count = owner == &audio ? audio_parts : 1;
+			for (int i = 0; i < count; ++i) {
+				csave.Begin_Chunk(owner->Chunk_ID());
+				csave.Write(&marker, sizeof(marker));
+				csave.End_Chunk();
+			}
 		}
 		csave.Begin_Chunk(commando.Chunk_ID());
 		csave.Write(&marker, sizeof(marker));
@@ -158,6 +161,14 @@ int main(int argc, char **argv)
 	RenegadeRootedFileFactoryClass factory(roots);
 	_TheFileFactory = &factory; _TheWritingFileFactory = &factory;
 	const char *const NAME = "data/save/one.sav", *const PATH = "user/save/one.sav";
+	// These have valid envelopes, including a freshly computed seal when
+	// requested. The owner list itself must reject missing or repeated audio.
+	for (bool sealed : {false, true}) {
+		for (int count : {0, 1, 2}) {
+			Save(NAME, sealed, true, count);
+			CHECK(SaveGameManager::Is_Intact(NAME) == (count == 1));
+		}
+	}
 	Save(NAME, true, true);
 	const std::string good = Bytes(PATH);
 	CHECK(good.size() > 65536 && SaveGameManager::Is_Intact(NAME));

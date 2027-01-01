@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev545](DEV545_CAMPAIGN_PERFORMANCE.md) still missed the 30 FPS budget in every measured M09 lift interval on both devices. M11 also exceeds the budget. Verify the M03 flare, the handheld slowdown and the M06 animation lookup. The [beta checklist](campaign/BETA_READINESS.md) also requires moving routes, transitions, save compatibility, long sessions and retail content checks.
+
 [Dev544](DEV544_MESH_RAYS.md) still spent 17.7 ms per frame on AI sight alone at the M09 lift. The main game thread occupied 98.7% of elapsed time. Check repeatable reductions in that work without skipping pose updates or changing collision results. The M08 sample ended before death and provides no evidence about sustained combat.
 
 The [M09 lift comparison](DEV543_STATIC_RAYS.md) reproduced roughly 15 FPS on PSTV with no waypoint input. Moving-object checks in AI sight still cost about 12 ms per frame in the slow stretch. Object contact work also varied between runs. Recheck changes in multiple scenes before claiming a frame rate improvement.

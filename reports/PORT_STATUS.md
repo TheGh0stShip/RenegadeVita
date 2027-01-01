@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev545](DEV545_CAMPAIGN_PERFORMANCE.md) moves 35 asset requests and more pre-lit mesh preparation into loading. It corrects stick rotation on slow frames, script zone timing and settings retries. Nine PSTV and three handheld checkpoint comparisons cover M03–M11. A second M09 PSTV pair with the recorder off measured 16.91 and 18.14 FPS. The handheld M03 result fell from 37.10 to 36.69 FPS. These are stationary samples. [Beta criteria](campaign/BETA_READINESS.md) remain open and dev541 is still the public build.
+
 [Dev544](DEV544_MESH_RAYS.md) reduced the ARM stack frame for early mesh rejection from 264 to 16 bytes. On PSTV, the M09 lift averaged 15.01 FPS versus 14.89 before both ray changes. M08 held near 60 FPS. Neither sample establishes a campaign speedup. Dev541 stays public.
 
 [Dev543](DEV543_STATIC_RAYS.md) reduced the time spent on static ray traversal by a paired median of 1.99% on the host. The PSTV reproduced the M09 slowdown at the laboratory lift without the waypoint driver. The change did not establish an FPS improvement. Both tests exited cleanly and restored all tracked files.

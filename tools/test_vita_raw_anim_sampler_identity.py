@@ -29,6 +29,8 @@ def _build_and_run(directory, variant, label, sanitize):
                "-D_UNIX=1", "-DRENEGADE_HOST_ABI_TEST=1", "-DRENEGADE_VITA_PORT=1",
                f'-DRAW_ANIMATION_SOURCE="{variant / "hrawanim.cpp"}"',
                "-include", str(ROOT / "port/compatibility/include/msvc_compat.h")]
+    if label.startswith("cur-"):
+        command.append("-DTEST_RAW_POSE_REUSE=1")
     if sanitize:
         command += ["-fsanitize=address,undefined", "-fno-sanitize=vptr",
                     "-fno-sanitize-recover=all"]

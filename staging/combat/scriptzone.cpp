@@ -481,9 +481,11 @@ bool	ScriptZoneGameObj::Update_Sweep_Sample( const SmartGameObj * obj )
 		float dist = (pos - sample->Position).Length();
 		float thinnest = 2.0f * WWMath::Min( BoundingBox.Extent.X,
 			WWMath::Min( BoundingBox.Extent.Y, BoundingBox.Extent.Z ) );
+		// WW3D advanced the clock by this step. Think samples before the scene
+		// update, so the previous physics step produced the observed motion.
 		if ( ticks > 0 && sample->FrameTicks > 0 && sample->SyncTime + (unsigned int)ticks == now &&
 			  dist > thinnest &&
-			  dist <= SWEEP_MAX_SPEED * (float)ticks / (float)TICKS_PER_SECOND &&
+			  dist <= SWEEP_MAX_SPEED * (float)sample->FrameTicks / (float)TICKS_PER_SECOND &&
 			  CollisionMath::Overlap_Test( BoundingBox, sample->Position ) == CollisionMath::OUTSIDE &&
 			  CollisionMath::Overlap_Test( BoundingBox, pos ) == CollisionMath::OUTSIDE &&
 			  CollisionMath::Overlap_Test( BoundingBox, LineSegClass( sample->Position, pos ) ) != CollisionMath::OUTSIDE ) {

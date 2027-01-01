@@ -607,10 +607,7 @@ DlgConfigPerformanceTabClass::On_Apply (void)
 	if (InitialSettings.Count() != MAX_EXPERT_OPTIONS) return false;
 	bool changed = false;
 	for (int i = 0; i < MAX_EXPERT_OPTIONS; ++i) changed |= current[i] != InitialSettings[i];
-	if (!changed) {
-		return !COMBAT_SCENE || !RenegadeVitaUserSettings::State().retry_performance ||
-			RenegadeVitaOptions::Save_Performance(*COMBAT_SCENE);
-	}
+	if (!changed) return true;
 #endif
 	SliderCtrlClass *geometry_slider			= (SliderCtrlClass *)Get_Dlg_Item (IDC_GEOMETRY_DETAIL_SLIDER);
 	SliderCtrlClass *char_shadows_slider	= (SliderCtrlClass *)Get_Dlg_Item (IDC_CHAR_SHADOWS_SLIDER);

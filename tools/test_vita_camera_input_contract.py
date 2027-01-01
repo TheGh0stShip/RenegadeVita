@@ -13,6 +13,42 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class VitaCameraInputContractTests(unittest.TestCase):
+    def test_stick_travel_in_busy_scenes_and_single_frame_stalls(self) -> None:
+        source = r"""
+            #include "renegade_vita_input_contract.h"
+            #include <cassert>
+            #include <cmath>
+
+            int main() {
+                using namespace RenegadeVitaInput;
+                const int intervals[] = {16, 17, 33, 48, 50, 51, 64, 67, 82, 94, 100};
+                for (int i = -64; i <= 64; ++i) {
+                    const float stick = i / 64.f;
+                    for (int sign = 0; sign != 2; ++sign) {
+                        double seconds = 0, total = 0;
+                        const double rate = To_Camera_Mouse_Delta(stick, .025f, .75f, sign) * 40.;
+                        for (int ms : intervals) {
+                            const float dt = ms * .001f;
+                            const float delta = To_Camera_Mouse_Delta(stick, dt, .75f, sign);
+                            assert(std::abs(delta - rate * dt) < .00002);
+                            total += delta;
+                            seconds += dt;
+                        }
+                        assert(std::abs(total - seconds * rate) < .0001);
+                        assert(To_Camera_Mouse_Delta(stick, -.1f, .75f, sign) == 0);
+                        assert(To_Camera_Mouse_Delta(stick, .75f, .75f, sign) ==
+                               To_Camera_Mouse_Delta(stick, .100f, .75f, sign));
+                    }
+                }
+            }
+        """
+        with tempfile.TemporaryDirectory(prefix="renegade-stick-rate-") as folder:
+            exe = pathlib.Path(folder) / "rate"
+            subprocess.run(["g++", "-std=c++17", "-O2", "-Wall", "-Werror",
+                            "-I", str(ROOT / "port/platform"), "-x", "c++", "-", "-o", exe],
+                           input=source, text=True, check=True)
+            subprocess.run([exe], cwd=folder, check=True)
+
     def test_combat_view_keeps_vertical_framing_and_square_pixels(self) -> None:
         # Use the three production call sites and the original WW3D view-plane
         # setters. The old camera selftest supplies its own aspect ratio.

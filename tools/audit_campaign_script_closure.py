@@ -167,6 +167,19 @@ def brace_body(code, open_index):
     return len(code)
 
 
+def admitted_event_values(code, type_name):
+    """An early return for everything except a literal list admits those values."""
+    # Only accept a pure conjunction on the same argument. A negative test
+    # alone, a mixed condition or a return at the end proves no such path.
+    reject = re.compile(re.escape(type_name) + r'\s*!=\s*([A-Za-z_]\w*|-?\d+)')
+    guards = re.finditer(r'\bif\s*\(([^(){};]+)\)\s*'
+                         r'(?:return\s*;|\{\s*return\s*;\s*\})\s*(?=[^}\s])', code)
+    for guard in guards:
+        terms = [reject.fullmatch(term.strip()) for term in guard[1].split('&&')]
+        if all(terms):
+            yield from (term[1] for term in terms)
+
+
 def receiver_values(body, constants, type_name):
     """Values compared against the Custom() type argument inside one body."""
     code = masked(body, strings=True)
@@ -191,6 +204,12 @@ def receiver_values(body, constants, type_name):
         value = resolve(match[1])
         if value is None:
             computed.append(match[1])
+        else:
+            exact.add(value)
+    for expression in admitted_event_values(code, type_name):
+        value = resolve(expression)
+        if value is None:
+            computed.append(expression)
         else:
             exact.add(value)
     for match in re.finditer(r'\bcase\s+([^:;]+?)\s*:', code):
@@ -246,7 +265,10 @@ def scan_events(directory, registrations):
             end = brace_body(code, match.end() - 1)
             info = receiver_values(own[match.end() - 1:end], constants, match[1])
             info['param_exact'] = receiver_values(own[match.end() - 1:end], constants, match[2])['exact']
-            for token in re.findall(r'(?:==|\bcase)\s*([A-Za-z_]\w*)', code[match.end() - 1:end]):
+            body = code[match.end() - 1:end]
+            tokens = re.findall(r'(?:==|\bcase)\s*([A-Za-z_]\w*)', body)
+            tokens.extend(admitted_event_values(body, match[1]))
+            for token in tokens:
                 if token in constants:
                     names_used[token][path.name].add(int(constants[token]))
             receivers.append({'owner': path.name, 'script': owner_of(match.start()), **info})

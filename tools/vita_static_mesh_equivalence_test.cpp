@@ -60,8 +60,17 @@ struct Vector3 {
 	Vector3(float x = 0.0f, float y = 0.0f, float z = 0.0f) : X(x), Y(y), Z(z) {}
 };
 struct Matrix3D { float offset; };
-struct RenderInfoClass { int id; };
-struct MaterialLightDirections {};
+struct LightEnvironmentClass {
+	int count;
+	int Get_Light_Count() const { return count; }
+};
+struct RenderInfoClass {
+	int id;
+	const LightEnvironmentClass *light_environment;
+};
+struct MaterialLightDirections { bool prepared = false; };
+static bool expect_prepared = false;
+static unsigned preparations = 0;
 struct Name { const char *Peek_Buffer() const { return "fixture"; } };
 struct TextureMapperClass { DWORD mode; DWORD flags; };
 using TriIndex = std::array<uint16_t, 3>;
@@ -248,7 +257,8 @@ MaterialVertexColor Evaluate_Original_Material_Vertex_Color(
 	unsigned vertex_index, const Vector3 *normals, const Matrix3D &world_transform,
 	const RenderInfoClass &render_info, const MaterialLightDirections *light_directions)
 {
-	CHECK(light_directions == nullptr);
+	CHECK((light_directions != nullptr) == expect_prepared);
+	CHECK(!light_directions || light_directions->prepared);
 	CHECK(world_transform.offset == kWorldOffset);
 	CHECK(render_info.id == kRenderInfoId);
 	CHECK(normals == g_fixture->normals.data());
@@ -475,10 +485,13 @@ static bool g_logged_first_material_lighting = false;
 template <class... Args> void Vita_Append_A22_Runtime_Breadcrumb(Args...) {}
 bool Is_Loading_Screen_Diagnostic_Name(const char *) { return false; }
 bool Begin_Material_Color_Pass(int) { return false; }
-void Prepare_Material_Light_Directions(const RenderInfoClass &, MaterialLightDirections &,
-	const Matrix3D * = nullptr)
+void Prepare_Material_Light_Directions(const RenderInfoClass &info, MaterialLightDirections &value,
+	const Matrix3D *world = nullptr)
 {
-	CHECK(false && "material color caching is disabled in this fixture");
+	CHECK(expect_prepared && info.light_environment && info.light_environment->Get_Light_Count());
+	CHECK(world && world->offset == kWorldOffset);
+	value.prepared = true;
+	++preparations;
 }
 
 // Production's uncached path: the original evaluator without prepared lights.
@@ -900,7 +913,8 @@ static void Check_Fixture(const Fixture &f, bool report, Totals &totals)
 	g_fixture = &f;
 	MeshModelClass model = {&f};
 	MeshClass mesh = {&f};
-	RenderInfoClass render_info = {kRenderInfoId};
+	const LightEnvironmentClass lights = {f.expect_uses_lighting ? 2 : 0};
+	RenderInfoClass render_info = {kRenderInfoId, &lights};
 	const Matrix3D world = {kWorldOffset};
 	const Reference reference = Walk_Reference(f, render_info, world);
 	CHECK(reference.eligible == f.expect_eligible);
@@ -910,9 +924,15 @@ static void Check_Fixture(const Fixture &f, bool report, Totals &totals)
 	Reset_Recorders();
 	// Seeded with the wrong answer: the builder must always write it.
 	bool uses_lighting = !reference.uses_lighting;
+	g_render_work_cache_mode = report ? 0U : 2U;
+	expect_prepared = !report && lights.count > 0 && f.normals.data();
+	preparations = 0;
 	const bool built = Build_Static_Mesh_Streams(mesh, &model, render_info, f.positions.data(),
 		f.normals.data(), f.triangles.data(), f.vertex_count,
 		static_cast<int>(f.triangles.size()), f.pass_count, world, uses_lighting);
+	CHECK(preparations == unsigned(expect_prepared));
+	expect_prepared = false;
+	g_render_work_cache_mode = 0U;
 	const StaticMeshStreamBuilder &builder = g_static_mesh_builder;
 	// An eligibility verdict is never reported as a storage failure.
 	CHECK(!builder.Failed());

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev544",
+  "milestone": "A3.5-dev545",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -711,7 +711,7 @@
     "port/platform/renegade_movie_subtitles.cpp"
   ],
   "sdk_framebuffer_helper_files": 1,
-  "compatibility_headers": 90,
+  "compatibility_headers": 91,
   "compatibility_header_paths": [
     "port/compatibility/include/DialogControl.h",
     "port/compatibility/include/GameMode.h",
@@ -774,6 +774,7 @@
     "port/compatibility/include/renegade_name_index.h",
     "port/compatibility/include/renegade_optional_network_modes.h",
     "port/compatibility/include/renegade_path_clock.h",
+    "port/compatibility/include/renegade_pose_samples.h",
     "port/compatibility/include/renegade_practice_sight.h",
     "port/compatibility/include/renegade_script_call_defaults.h",
     "port/compatibility/include/renegade_script_pointer_exchange.h",
@@ -804,8 +805,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 952,
-  "mechanically_patched_upstream_files": 1222,
+  "patch_count": 956,
+  "mechanically_patched_upstream_files": 1226,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1522,6 +1523,7 @@
     "patch-target/combat-conversation-category-ownership.patch/combat/conversationmgr.cpp",
     "patch-target/combat-inventory-empty-save.patch/combat/weapons.cpp",
     "patch-target/combat-m05-gunner-head.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-scriptzone-frame-time.patch/combat/scriptzone.cpp",
     "patch-target/combat-weather-particle-order.patch/combat/WeatherMgr.cpp",
     "patch-target/combat-weather-particle-order.patch/combat/WeatherMgr.h",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
@@ -1627,7 +1629,6 @@
     "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrols.cpp",
     "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrols.h",
     "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrolslisttab.cpp",
-    "patch-target/commando-beta-retry-scene-preferences.patch/commando/dlgconfigperformancetab.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.h",
     "patch-target/controls-a50-profile-recovery.patch/commando/dlgcontrols.cpp",
@@ -1872,6 +1873,9 @@
     "patch-target/ww3d2-dds-level-layout.patch/ww3d2/ddsfile.cpp",
     "patch-target/ww3d2-mesh-ray-stack.patch/ww3d2/mesh.cpp",
     "patch-target/ww3d2-packed-bitmap-pixels.patch/ww3d2/bitmaphandler.h",
+    "patch-target/ww3d2-raw-pose-identity.patch/ww3d2/hanim.h",
+    "patch-target/ww3d2-raw-pose-lifetime.patch/ww3d2/hrawanim.cpp",
+    "patch-target/ww3d2-shared-raw-pose.patch/ww3d2/htree.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.h",
     "patch-target/wwaudio-a35-load-profile.patch/wwaudio/SoundBuffer.cpp",
@@ -1966,6 +1970,7 @@
     "patch-target/wwmath-grid-frustum-rejection.patch/wwmath/gridcull.cpp",
     "patch-target/wwmath-grid-frustum-rejection.patch/wwmath/gridcull.h",
     "patch-target/wwmath-grid-frustum-rejection.patch/wwphys/physgridcull.cpp",
+    "patch-target/wwmath-grid-list-bounds.patch/wwmath/gridcull.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.cpp",
@@ -11449,15 +11454,6 @@
       ]
     },
     {
-      "path": "port/patches/commando-beta-retry-scene-preferences.patch",
-      "stage_directory": "",
-      "sha256": "d32c22f2f0e4156fe3fdf3a582273a3e949e8196647f7ef505f84f02d427b832",
-      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
-      "upstream_targets": [
-        "commando/dlgconfigperformancetab.cpp"
-      ]
-    },
-    {
       "path": "port/patches/scripts-beta-m06-shared-objective.patch",
       "stage_directory": "",
       "sha256": "82ca6800533d998e3f2d93849ba26a58e8bd6b696f4f59972ea48bed0e1aa23c",
@@ -11583,6 +11579,51 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ww3d2/mesh.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-scriptzone-frame-time.patch",
+      "stage_directory": "",
+      "sha256": "04029bb50916c1006adff0ef289f0e9a8eed817da11d1f3918b837f86771e6d5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptzone.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-grid-list-bounds.patch",
+      "stage_directory": "",
+      "sha256": "a65decf9e6d9dc6a1e27774bc79cd7892c0f7dfd3a1de8dbeac25f7be237b48e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/gridcull.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-raw-pose-identity.patch",
+      "stage_directory": "",
+      "sha256": "9ae09377ebe5497b1ec669ab0e0d59f0c331345a28f9abcb379cf6fc195df451",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/hanim.h"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-raw-pose-lifetime.patch",
+      "stage_directory": "",
+      "sha256": "c34f6990cd260a153e615b0ae845d9f928d868b7408fcfdf66169c0d2fa6825d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/hrawanim.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-shared-raw-pose.patch",
+      "stage_directory": "",
+      "sha256": "32872b720082a4af0fda35940fb55eb4dcc1f062edaaddc6e463649a299d9c83",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/htree.cpp"
       ]
     }
   ],

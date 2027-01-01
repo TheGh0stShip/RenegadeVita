@@ -96,6 +96,8 @@ assert "25.04 fps with recording and 25.15 fps without it" in page and "15 fps" 
 assert 'src="playback.js?v=539"' in page
 assert 'href="#footage"' in page and 'href="#vita-m09"' in page
 assert "waypoints" in page and "59.94 frames per second" in page
+assert "CONTROLS.md#how-the-game-picks-the-prompts" in page
+assert "DEV540_TEXTURES_AUDIO_AND_WEATHER.md" in page and "Dev540 · Internal" in page
 for clip, video_digest, poster_digest in (
     ("vita-m08-dev538", "fda7c6e009b1c2ba6fdf58238e1b8e05ba485fc608484a0dfd3ce47a37500c8b",
      "f9c534b3a1316d4a1b109b912d734704e44ed9fd7b4e7c59824f299f7542c705"),

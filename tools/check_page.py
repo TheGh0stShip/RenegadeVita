@@ -25,17 +25,22 @@ root = Path(__file__).resolve().parents[1]
 page = (root / "index.html").read_text(encoding="utf-8")
 parser = Links()
 parser.feed(page)
-assert "Main download · A3.5-dev419" in page
-assert "Playtest dev433" in page and "Dev518 · Internal" in page
+assert "Main download · A3.5-dev541 · 6.48 MiB" in page
+assert 'id="download" class="button" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk"' in page
+assert 'id="digest" data-size="6790694" data-build="dev541">966d26372fd0f5bd2dbdc36fef52f53d85b5551743d02785f726a31a83b98a0b</code>' in page
+assert "https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk.sha256" in page
+assert "A3.5-dev541/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip" in page
+assert "dev541, dev433 or dev419" in (root / "verify.js").read_text(encoding="utf-8")
+assert "Dev541 · Main download" in page and "Dev518 · Internal" in page
 assert "Dev519 · Internal" in page and "DEV519_LOOK_AND_OBJECTIVES.md" in page
 assert "Dev520 · Internal" in page and "DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance" in page
 assert "DEV522_RETAIL_FONTS.md#handheld-captures" in page and "All 15 text styles on Vita and PSTV" in page
-assert "Dev419 and dev433 still need both font files beside Data." in page
+assert "For dev541 and the older public builds, put both font files beside Data." in page
 assert "16 matched PSTV runs" in page and "36.56 FPS" in page and "25.98 FPS" in page
 assert "invert-look" in parser.ids
 assert "Look/Mouse → Invert Mouse Look" in page and "Look → Invert Look" in page
 look = page.split('<div id="invert-look">', 1)[1].split("</div>", 1)[0]
-older, newer = look.split("<strong>Dev433</strong>")
+older, newer = look.split("<strong>Dev541 and dev433</strong>")
 assert "Tap the checkbox on Vita" in older and "touchpointer.html" in older
 assert "Cross" not in older and "Cross" in newer
 assert "Right three times" in newer and "Up four times" in newer
@@ -49,20 +54,20 @@ assert "A3.5-dev433/RenegadeVita-A3.5-dev433.vpk" in page
 assert "RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip" in page and "docs/SHADERS.md" in page
 assert "1,386 precompiled" in page and "18 starter" in page
 assert "physical-test-report.yml" in page and "01-startup.yml" in page
-assert {"feedback", "shaders", "digest433", "prerelease"} <= parser.ids
+assert {"feedback", "shaders", "digest", "digest419", "digest433", "prerelease", "release-notes"} <= parser.ids
 assert "A3.5-dev419/RenegadeVita-A3.5-dev419.vpk" in page
 assert "df064075743681c1718083cec72a644cd15eeabc58f06bdd6a7fa837a876a24f" in page
 assert "Dev265 · Physical Vita" in page
 assert "Armored Assault (M02)" in page
 assert "DEV265_PHYSICAL_CAMPAIGN.md" in page
 assert 'data-size="6401638" data-build="dev419"' in page
-assert 'Dev285 · Physical Vita' in page and 'Dev419 · Public VPK' in page
-assert 'DEV287_STATIC_ALPHA.md' in page and 'verify.js?v=518' in page
+assert 'Dev285 · Physical Vita' in page and 'Dev419 · Previous VPK' in page
+assert 'DEV287_STATIC_ALPHA.md' in page and 'verify.js?v=541' in page
 assert "Dev207 download" not in page
 assert "108 numbered builds plus A3.1" in page
 assert "HISTORICAL_SCREENSHOT_TIMELINE.md" in page
 assert "/issues/1" in page
-for build in (205, 206, 207, 265, 287, 419, 433):
+for build in (205, 206, 207, 265, 287, 419, 433, 541):
     assert f"releases/tag/A3.5-dev{build}" in page
 assert "Dev204 LiveArea in Vita3K" in page
 assert "Historical Dev87" in page

@@ -18,7 +18,7 @@ if (window.crypto?.subtle && window.File && File.prototype.arrayBuffer) {
     if (!file) return;
     const candidates = packages.filter(entry => entry.size === file.size);
     if (!candidates.length) {
-      result.textContent = 'Size mismatch. Choose the original dev419 or dev433 VPK from GitHub.';
+      result.textContent = 'Size mismatch. Choose an original dev541, dev433 or dev419 VPK from GitHub.';
       return;
     }
     result.textContent = 'Checking file…';

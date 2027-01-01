@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101416">
-<meta name="description" content="Playtest Command &amp; Conquer: Renegade on PS Vita and PSTV. Download dev419 or the dev433 prerelease with precompiled shaders, verify your VPK and report bugs.">
+<meta name="description" content="Download Renegade Vita A3.5-dev541 for PS Vita and PSTV. Verify your VPK, install your PC game files, watch native campaign gameplay and report bugs.">
 <title>Renegade Vita • PS Vita and PSTV download &amp; setup</title>
 <link rel="canonical" href="https://thegh0stship.github.io/RenegadeVita/">
 <meta property="og:title" content="Renegade Vita • Native PS Vita &amp; PSTV port">
@@ -13,7 +13,7 @@
 <link rel="icon" href="dev204-icon.png">
 <link rel="stylesheet" href="site.css?v=539">
 <script defer src="playback.js?v=539"></script>
-<script defer src="verify.js?v=518"></script>
+<script defer src="verify.js?v=541"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,9 +29,9 @@
 <p class="eyebrow"><i></i> Native ARM &nbsp; / &nbsp; PS Vita + PSTV</p>
 <h1>Renegade <span>Vita</span></h1>
 <p class="lead">Command &amp; Conquer: Renegade on the original EA/Westwood engine. Play the campaign on Vita or PSTV and help me find the bugs I’ve missed.</p>
-<div class="actions"><a id="download" class="button" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg> Download dev419</a><a href="#install">Setup guide ↓</a></div>
-<p class="meta">Main download · A3.5-dev419 · 6.11 MiB</p>
-<p class="playtest"><a id="prerelease" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-A3.5-dev433.vpk">Playtest dev433 ↓</a> <span>Prerelease · 6.53 MiB</span></p>
+<div class="actions"><a id="download" class="button" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg> Download dev541</a><a href="#install">Setup guide ↓</a></div>
+<p class="meta">Main download · A3.5-dev541 · 6.48 MiB</p>
+<p class="playtest"><a id="release-notes" href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev541">What changed in dev541 ↗</a> <span>Campaign alpha</span></p>
 <p class="meta">Bring your own PC game files. Back up saves first.</p>
 </div>
 <figure class="feature"><a href="#footage" aria-label="Watch campaign gameplay on PS Vita with audio"><img src="vita-m08-dev538.jpg" width="864" height="488" alt="Havoc approaching the canyon on a physical PS Vita"><span class="play">▶ &nbsp; Watch Vita gameplay</span></a><figcaption>PS Vita &nbsp; / &nbsp; M08 &nbsp; / &nbsp; Dev538</figcaption></figure>
@@ -42,7 +42,7 @@
 <div class="split">
 <div><ol class="steps">
 <li><h3>Back up your saves</h3><p>Keep your existing package and copy <code>ux0:data/renegade/user/</code> somewhere safe before updating. The full port and the <a href="https://github.com/TheGh0stShip/Renegade-Vita-Demo">tutorial demo</a> need different data sets.</p></li>
-<li><h3>Copy your retail files</h3><p>Copy the complete <strong>Data</strong> folder, including Movies, unchanged. For both public downloads, place the two loose fonts beside Data. Stock Steam files work without TT or W3DHub.</p>
+<li><h3>Copy your retail files</h3><p>Copy the complete <strong>Data</strong> folder, including Movies, unchanged. Place the two loose fonts beside Data. Stock Steam files work without TT or W3DHub.</p>
 <pre>ux0:data/renegade/retail/
 ├── 54251___.TTF
 ├── ARI_____.TTF
@@ -50,23 +50,28 @@
     ├── Movies/
     └── … all original files</pre></li>
 <li><h3>Install with VitaShell</h3><p>Confirm <code>ur0:/data/libshacccg.suprx</code> is present. Copy the verified VPK to your device, install it and let startup finish. Open Single Player.</p></li></ol>
-<p id="shaders"><strong>Shaders are included.</strong> Dev419 has 18 starter shaders. Dev433 has all 1,386 precompiled fixed-function programs. You can skip the ZIP on both systems. Keep the compiler installed.</p>
-<p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/SHADERS.md">Shader guide</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip">Optional developer cache ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip.sha256">SHA-256</a></p>
+<p id="shaders"><strong>Shaders are included.</strong> Dev541 has 1,386 precompiled fixed-function programs. Keep the compiler installed. You can skip the developer ZIP on both Vita and PSTV.</p>
+<p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/SHADERS.md">Shader guide</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip">Optional developer cache ZIP</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip.sha256">SHA-256</a></p>
 <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/INSTALLING.md">Full instructions and CD edition notes ↗</a></div>
 <aside class="panel"><p class="eyebrow">Package check</p><h3>Verify your download</h3>
-<p>Choose a dev419 or dev433 VPK. The checker identifies the build and verifies its SHA-256 here on your device. Your file stays local.</p>
+<p>Choose a dev541, dev433 or dev419 VPK. The checker identifies the build and verifies its SHA-256 here on your device. Your file stays local.</p>
 <div id="checker" hidden><label for="package">Select the downloaded VPK</label><input id="package" type="file" accept=".vpk"><output for="package" id="result" aria-live="polite"></output></div>
-<p class="meta">Dev419 · main download</p>
-<code id="digest" data-size="6401638" data-build="dev419">df064075743681c1718083cec72a644cd15eeabc58f06bdd6a7fa837a876a24f</code>
+<p class="meta">Dev541 · main download</p>
+<code id="digest" data-size="6790694" data-build="dev541">966d26372fd0f5bd2dbdc36fef52f53d85b5551743d02785f726a31a83b98a0b</code>
+<p><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk.sha256">Checksum file</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev541">Release notes</a></p>
+<details><summary>Older downloads and checksums</summary>
+<p class="meta"><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk">Dev419 ↓</a> · 6.11 MiB · 18 starter shaders</p>
+<code id="digest419" data-size="6401638" data-build="dev419">df064075743681c1718083cec72a644cd15eeabc58f06bdd6a7fa837a876a24f</code>
 <p><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk.sha256">Checksum file</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev419">Release notes</a></p>
-<p class="meta">Dev433 · playtest prerelease</p>
+<p class="meta"><a id="prerelease" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-A3.5-dev433.vpk">Dev433 ↓</a> · Prerelease · 6.53 MiB</p>
 <code id="digest433" data-size="6852339" data-build="dev433">22249c63e78ea58188a1defac529b649638b00deb3646d6793e91e1c1c1c0a91</code>
 <p><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-A3.5-dev433.vpk.sha256">Checksum file</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433">Prerelease notes</a></p>
+</details>
 <p class="meta">Title ID &nbsp; RNEGA3101 &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev287">Older release</a></p>
 </aside></div></section>
 <section class="wrap block" id="controls"><p class="eyebrow">02 &nbsp; / &nbsp; Field guide</p><h2>Controls</h2>
-<p>Both downloads detect your console automatically. On a Vita, use rear touch to change the camera. On PSTV, press <strong>R3</strong> to change the camera or hold <strong>L3</strong> to crouch.</p>
-<p><strong>Dev433</strong> also adapts English prompts to your controls. You’ll see L and R on Vita, L1 and R1 on PSTV. Dev419 can still show PC instructions. <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CONTROLS.md#how-the-game-picks-the-prompts">How the button labels work ↗</a></p>
+<p>One VPK detects your console automatically. On a Vita, use rear touch to change the camera. On PSTV, press <strong>R3</strong> to change the camera or hold <strong>L3</strong> to crouch.</p>
+<p><strong>Dev541 and dev433</strong> adapt English prompts to your controls. You’ll see L and R on Vita, L1 and R1 on PSTV. Dev419 can still show PC instructions. <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CONTROLS.md#how-the-game-picks-the-prompts">How the button labels work ↗</a></p>
 <div class="bindings"><div><kbd>Left stick</kbd><span>Move and strafe</span></div>
 <div><kbd>Right stick</kbd><span>Look around</span></div>
 <div><kbd>R / L</kbd><span>Primary / secondary fire</span></div>
@@ -82,10 +87,10 @@
 <p>Open <strong>Options → Controls</strong>. The setting is on the fourth tab.</p>
 <ul>
 <li><strong>Dev419</strong> &nbsp; <strong>Look/Mouse → Invert Mouse Look</strong>. Tap the checkbox on Vita. On PSTV, use the <a href="https://manuals.playstation.net/document/en/pstv/game/touchpointer.html">touch pointer</a> if available, or use dev433 for button controls.</li>
-<li><strong>Dev433</strong> &nbsp; <strong>Look → Invert Look</strong>. From the first tab, tap <strong>Right three times</strong>, then <strong>Up four times</strong>. Press <strong>Cross</strong> to toggle the box.</li>
+<li><strong>Dev541 and dev433</strong> &nbsp; <strong>Look → Invert Look</strong>. From the first tab, tap <strong>Right three times</strong>, then <strong>Up four times</strong>. Press <strong>Cross</strong> to toggle the box.</li>
 </ul>
 <p>Press <strong>Circle</strong> to save. Checked means pushing up looks down.</p>
-<p>On dev433 for PSTV, press <strong>Down four times</strong> and <strong>Cross twice</strong> from a fresh main menu to open Controls. <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV519_LOOK_AND_OBJECTIVES.md#right-stick-direction">I checked that the setting survives a restart.</a></p>
+<p>On PSTV, press <strong>Down four times</strong> and <strong>Cross twice</strong> from a fresh main menu to open Controls. <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV519_LOOK_AND_OBJECTIVES.md#right-stick-direction">I checked that the setting survives a restart on dev433.</a></p>
 </div>
 <p>Seeing “Press E” at a ladder? Press <strong>Triangle</strong> and use the left stick. &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CONTROLS.md">All controls ↗</a></p></section>
 <section class="wrap block" id="progress"><p class="eyebrow">03 &nbsp; / &nbsp; Hardware reports</p><h2>What works today</h2>
@@ -93,9 +98,10 @@
 <p><strong>How far have you got?</strong> I’m looking for reports from ordinary play on both systems. Try a route you’d normally take, load a save or talk to someone twice. If something goes wrong, a landmark and the last thing you did are enough. Please keep saves and game files private.</p>
 <p><a href="https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml">Report a gameplay problem ↗</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=01-startup.yml">Game won’t start ↗</a></p>
 <div class="history">
-<article><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433">Dev433 · Prerelease ↗</a><h3>Playtest build</h3><p>A PSTV finished M13 unassisted. Some levels load more slowly. Repeated M08 restarts left less graphics memory on a handheld. Watch for missing speech and delayed saves.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev541">Dev541 · Main download ↗</a><h3>Campaign updates for Vita and PSTV</h3><p>Dev541 fixes mission triggers, loads audio earlier and applies Texture Detail to more world surfaces. Start on High or try Low under Configuration → Performance → Expert Mode to save memory.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433">Dev433 · Prerelease ↗</a><h3>Earlier playtest</h3><p>A PSTV finished M13 unassisted. Some levels load more slowly. Repeated M08 restarts left less graphics memory on a handheld. Watch for missing speech and delayed saves.</p></article>
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV502_CAMPAIGN_TIMING.md">Hardware testing ↗</a><h3>Further into the campaign</h3><p>Separate M03–M11 saves loaded on PSTV. A <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV506_HARDWARE.md">late M11 checkpoint</a> reached the ending. A full, unassisted campaign on hardware is still unverified.</p></article>
-<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV522_RETAIL_FONTS.md#handheld-captures">Dev522 · Internal ↗</a><h3>All 15 text styles on Vita and PSTV</h3><p>I loaded the same M05 save on both systems and checked the menus, HUD and EVA. The local VPK includes both original fonts. Dev419 and dev433 still need both font files beside Data.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV522_RETAIL_FONTS.md#handheld-captures">Dev522 · Internal ↗</a><h3>All 15 text styles on Vita and PSTV</h3><p>I loaded the same M05 save on both systems and checked the menus, HUD and EVA. For dev541 and the older public builds, put both font files beside Data.</p></article>
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md">Dev540 · Internal ↗</a><h3>Less texture memory on Vita</h3><p>At level start, textures used 40% less memory on the ship and 20% less in the lab. The ship opening ran at about the same speed. The lab lift still slows down. <a href="#vita-m09">Watch M09 on dev539</a> or check the <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/FULL_PORT_ISSUE_REVIEW.md">open campaign checks</a>.</p></article>
 </div>
 <p>In <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance">16 matched PSTV runs</a>, dev520 averaged 36.56 FPS while moving in M03 and 25.98 FPS in M11. M11 still drops below 30 FPS regularly. The <a href="#pstv">PSTV recording</a> shows dev483. Both builds are internal.</p>
@@ -105,11 +111,11 @@
 <p>On PlayStation TV, <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV485_MOVIE_PLAYBACK.md">dev485 finished M02 from a checkpoint</a>. The <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV490_SOUND_LOADING.md">dev490 player build</a> repeated that route, played the full briefing, saved on the beach and accepted movement in M03. Both tests used timed controller input.</p>
 <p>In <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV491_ANALOG_CONTROLS.md">dev491</a>, equal forward and sideways input now moves the player diagonally at 45° on PSTV. In four <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV493_WEATHER_PARTICLES.md">timing tests at the M02 dam</a>, faster snow updates and drawing brought the fixed view from 23.7 to 24.3 FPS.</p>
 <p>On the <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV494_DAM_WALK.md">M02 dam walk</a>, the dev494 player build averaged <strong>26.57 FPS</strong>, up from 25.52 on dev491. Across 21 full seconds, dev494 delivered 23 to 35 frames per second. Only three seconds reached 30 FPS. Each build ran the route once on the same PSTV. From a later checkpoint, dev494 finished M02, played the briefing and saved on the M03 beach. The video below shows dev483.</p>
-<p>On dev419, press Triangle to pause the startup checks for a photo. Press X to continue or close.</p>
+<p>For startup diagnostics, press Triangle to pause the startup checks for a photo. Press X to continue or close.</p>
 <div class="history">
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV265_PHYSICAL_CAMPAIGN.md">Dev265 · Physical Vita ↗</a><h3>Through M01</h3><p>The tester completed M13 and M01, reached M02 and made a quicksave. Expect speech and combat hitches, vehicle audio gaps and a missing waterfall effect.</p></article>
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV287_STATIC_ALPHA.md">Dev285 · Physical Vita ↗</a><h3>Inside M02</h3><p>The logo appeared, a quicksave loaded and two saves were written. The engine averaged 36.32 FPS through frame 39,480. Combat hitches, audio gaps and invisible surfaces remained.</p></article>
-<article><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev419">Dev419 · Public VPK ↗</a><h3>Startup on PS Vita</h3><p>After a 50-second pause the game reached the menu. All 18 shaders were already cached. First-launch performance and campaign completion remain unverified.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev419">Dev419 · Previous VPK ↗</a><h3>Startup on PS Vita</h3><p>After a 50-second pause the game reached the menu. All 18 shaders were already cached. First-launch performance and campaign completion remain unverified.</p></article>
 </div>
 <p>Earlier tests included an <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV269_PHYSICAL_CAMPAIGN.md">M02 reload on dev269</a> and <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV282_PHYSICAL_STARTUP.md">startup and Quit on dev282</a>.</p></details>
 <p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CURRENT_STATUS.md">Detailed evidence</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose">Report a problem</a></p>

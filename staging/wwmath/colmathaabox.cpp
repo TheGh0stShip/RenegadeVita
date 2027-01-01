@@ -147,6 +147,17 @@ CollisionMath::OverlapType CollisionMath::Overlap_Test(const AABoxClass & box,co
  *=============================================================================================*/
 CollisionMath::OverlapType CollisionMath::Overlap_Test(const AABoxClass & box,const LineSegClass & line)
 {
+	return Segment_Box<true>(box,line);
+}
+
+bool CollisionMath::Segment_Outside(const AABoxClass & box,const LineSegClass & line)
+{
+	return Segment_Box<false>(box,line) == OUTSIDE;
+}
+
+template<bool ClassifyInside>
+inline CollisionMath::OverlapType CollisionMath::Segment_Box(const AABoxClass & box,const LineSegClass & line)
+{
 #if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
 	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_SEGMENT_BOX)) {
 		static_assert(sizeof(AABoxClass) == 6 * sizeof(float),"box layout");
@@ -158,7 +169,12 @@ CollisionMath::OverlapType CollisionMath::Overlap_Test(const AABoxClass & box,co
 	// If both endpoints are in, return INSIDE
 	// If either was inside, return OVERLAPPED
 	int inside_point_count = 0;
-	if (CollisionMath::Overlap_Test(box,line.Get_P0()) == INSIDE) inside_point_count++;
+	if (CollisionMath::Overlap_Test(box,line.Get_P0()) == INSIDE) {
+		// A tree walk only needs to know whether to reject this branch.
+		// Once the start is inside, the end cannot change that decision.
+		if (!ClassifyInside) return OVERLAPPED;
+		++inside_point_count;
+	}
 	if (CollisionMath::Overlap_Test(box,line.Get_P1()) == INSIDE) inside_point_count++;
 	
 	if (inside_point_count == 2) {

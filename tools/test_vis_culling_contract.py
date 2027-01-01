@@ -37,7 +37,7 @@ GRID_LEAF_SHA256 = (
 # test_nearest_first_ray exercises traversal order, ties and pose updates.
 RAY_WALK_SHA256 = (
     "9db6bb72d3a05f687b0e6144d8bc13cdaccfea029dd1042ad586941d6d61e3f0",
-    "47f042b009bf777a2273e93bf410215c1e75c8828fad3f775fa5aa563f03a666",
+    "47a3dacd7a158db3c58204e215d01f1bfd4d2ec1eed841dbbd76ad2725edfc4d",
 )
 RAY_CHANGES = {"physgridcull.cpp": (
     # A row steps over its empty cells: same cells with objects, same order.

@@ -11,6 +11,7 @@
 #include "a31_player_binding.h"
 #include "a31_capture_telemetry.h"
 #include "../../developer/console_bench.h"
+#include "../../developer/frame_load.h"
 #include "../../developer/run_recorder.h"
 #include "a31_demo_ending.h"
 #include "a35_campaign_flight_recorder.h"
@@ -1691,6 +1692,10 @@ public:
 
 	void Release()
 	{
+		if (UsbLoading) {
+			USB_Loading_Display_Stop();
+			UsbLoading = false;
+		}
 		Commando_Destroy_Original_Loading_Screen(Screen);
 		Screen = NULL;
 		BackdropReady = false;
@@ -1741,7 +1746,10 @@ public:
 			selected_model.Get_Length() != 0 ?
 				static_cast<const char *>(selected_model) : "none",
 			BackdropReady ? 1 : 0);
-		return Screen != NULL && BackdropReady;
+		if (Screen == NULL || !BackdropReady) return false;
+		if (!multiplayer_client && !skirmish_practice && !UsbLoading)
+			UsbLoading = USB_Loading_Display_Start();
+		return true;
 	}
 
 	void *Peek_Screen() const
@@ -1833,6 +1841,7 @@ public:
 private:
 	void *Screen;
 	bool BackdropReady;
+	bool UsbLoading = false;
 	int LastMirroredLoadProgress;
 	RenegadeVitaLoadingPace Pace;
 };

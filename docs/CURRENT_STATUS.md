@@ -10,7 +10,7 @@ Updated December 31, 2026 · [Install A3.5-dev541](INSTALLING.md) · [Controls](
 
 The campaign remains in alpha. Start with the [dev541 test results and known issues](releases/A3.5-dev541.md), then see [hardware gameplay](https://thegh0stship.github.io/RenegadeVita/#footage). A full unassisted playthrough on hardware remains unverified.
 
-[Dev541 on hardware](../reports/DEV541_PLAYER.md) loaded an M05 save and returned through EVA on both consoles. The [handheld screenshots](HISTORICAL_SCREENSHOT_TIMELINE.md) follow Load Game through the first objective. The Vita quit cleanly in the initial menu test. After M05 the final Quit dialog stayed open during a remote button test. The [USB recordings](../reports/USB_STREAMING_20261231.md) also went dark intermittently during loading.
+[Dev541 on hardware](../reports/DEV541_PLAYER.md) loaded an M05 save and returned through EVA on both consoles. The [handheld screenshots](HISTORICAL_SCREENSHOT_TIMELINE.md) follow Load Game through the first objective. The Vita stayed at Quit once after M05 and quit cleanly on a repeat. The [USB recordings](../reports/USB_STREAMING_20261231.md#m05-briefing-on-usb) went dark intermittently during loading. A check on the handheld screen itself is still open.
 
 The latest fixes cover [M09–M11](../reports/DEV539_RENDERING_AND_ESCORTS.md), [texture memory and sound loading](../reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md). In the earlier dev540 comparison, Low reduced level-start texture memory by about 40% on M04 and 20% on M09. The M04 opening showed no clear FPS gain.
 

@@ -1,4 +1,50 @@
 {
+  "dev543_static_rays_20261231": {
+    "build": "A3.5-dev543",
+    "report": "reports/DEV543_STATIC_RAYS.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "host": {
+      "fixed_windows": 15,
+      "paired_passes": 6,
+      "matched_queries_per_pair": 41486,
+      "static_calls_per_pass": 35856,
+      "median_paired_time_reduction_percent": 1.99,
+      "focused_tests": 29
+    },
+    "pstv_m09_lift": {
+      "frames": [121, 480],
+      "baseline": "A3.5-dev542",
+      "baseline_fps": 14.89,
+      "candidate_fps": 14.59,
+      "reduced_diagnostics": false,
+      "waypoints_active": false,
+      "query_counts_equal": false,
+      "both_clean_exit": true,
+      "restored_files_each": 23,
+      "fps_gain_demonstrated": false
+    },
+    "elf_sha256": "b321e06c733b222b048e4ad4838eca11222521c7849d33750c84f7c96a80cd8f",
+    "self_sha256": "1ecbc04ca8b7421ab70f3d6a2b0ecf910811654dfe03d46df986798dcaf0008f",
+    "vpk_sha256": "75a69e73f6c2690338ad1bf33b1dc9241dc82ebf24d4547f2c48e4b447b823a2",
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false
+  },
+  "dev542_usb_loading_20261231": {
+    "build": "A3.5-dev542",
+    "report": "reports/USB_STREAMING_20261231.md",
+    "public_release": false,
+    "experiment_enabled_by_default": false,
+    "experiment_tested_on_device": false,
+    "physical_acceptance": false,
+    "elf_sha256": "537bf0677efeef5582288b79e827729c1a637b3a9c9702538e34f6f9322ecfab",
+    "self_sha256": "93a0b56b56ba6cf4c1ef8b65b864543161903bc34350f8dcb9ff94f099072465",
+    "vpk_sha256": "04f5c2f77864f187a7c3f1e267d98c692353b8b95798aa46bd71508f0cad2039",
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false
+  },
   "dev541_player_20261231": {
     "build": "A3.5-dev541",
     "report": "reports/DEV541_PLAYER.md",
@@ -94,12 +140,30 @@
       "restored_files": 29,
       "video_frames": 16314,
       "usb_frames_per_second": 59.939,
-      "mid_briefing_dark_intervals": 18,
+      "briefing_dark_intervals_at_least_85ms": 19,
+      "briefing_dark_seconds": 6.759,
       "startup_shader_blocks": 30,
       "level_shader_links": 2,
       "runtime_compilations": 0,
       "session_sha256": "c27274f063ed3519f91c93406490fa4f292c813ea2bd344cdbf8ab35542dce08",
       "recording_sha256": "17f844313427b8152841b390c3759270c312dda3d67248d9fee83ecb0f163285"
+    },
+    "handheld_dev541_player06": {
+      "mission": "M05",
+      "loaded_from_save": true,
+      "game_frames": 1305,
+      "mission_complete": false,
+      "clean_exit": true,
+      "restored_files": 29,
+      "load_io_mask": 3,
+      "first_frame_ms": 21346,
+      "briefing_dark_intervals_at_least_85ms": 11,
+      "briefing_dark_seconds": 4.369,
+      "video_frames": 11381,
+      "startup_shader_blocks": 30,
+      "runtime_compilations": 0,
+      "session_sha256": "2a931a536d87d0405310d768cd32112b670f1c4a0dfdea6a0abf84d7507ee2ee",
+      "recording_sha256": "ecd88f7702b870d8cc1217e91bbcb702d76d89b3d379d1487c237d676da454a3"
     }
   },
   "dev540_textures_audio_and_weather_20261231": {

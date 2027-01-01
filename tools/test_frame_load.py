@@ -48,8 +48,14 @@ extern "C" int sceGxmNotificationWait(const SceGxmNotification *);
 """,
     "psp2/display.h": """
 #pragma once
-struct SceDisplayFrameBuf { void *base; };
-enum SceDisplaySetBufSync { SCE_DISPLAY_SETBUF_NEXTFRAME = 1 };
+struct SceDisplayFrameBuf {
+    unsigned size = sizeof(SceDisplayFrameBuf);
+    void *base = nullptr;
+    unsigned pitch = 960, pixelformat = 0, width = 960, height = 544;
+};
+enum SceDisplaySetBufSync { SCE_DISPLAY_SETBUF_IMMEDIATE, SCE_DISPLAY_SETBUF_NEXTFRAME };
+enum { SCE_DISPLAY_PIXELFORMAT_A8B8G8R8 = 0 };
+extern "C" int sceDisplayGetFrameBuf(SceDisplayFrameBuf *, SceDisplaySetBufSync);
 extern "C" int sceDisplayGetVcount(void);
 """,
 }
@@ -91,12 +97,15 @@ static std::map<int, SceKernelThreadEntry> g_entries;
 static int g_next_thread = 100;
 static thread_local int g_self = 1;
 static bool g_deleted[4000];
+static std::atomic<unsigned> g_ticks{0}, g_sets{0};
+static std::atomic<int> g_set_result{7}, g_display_change{0};
+static std::atomic<void *> g_display{nullptr};
 extern "C" { uint8_t gxm_display_buffer_count = 3; }
 
 extern "C" {
 uint64_t sceKernelGetProcessTimeWide(void) { return g_now.load(); }
 SceUID sceKernelGetThreadId(void) { return g_self; }
-int sceKernelDelayThread(unsigned) { std::this_thread::sleep_for(std::chrono::microseconds(100)); return 0; }
+int sceKernelDelayThread(unsigned) { ++g_ticks; std::this_thread::sleep_for(std::chrono::microseconds(100)); return 0; }
 int sceKernelStartThread(SceUID id, SceSize bytes, void *argument)
 {
 	SceKernelThreadEntry entry = g_entries.at(id);
@@ -142,7 +151,21 @@ int __real_sceGxmDisplayQueueAddEntry(SceGxmSyncObject *a, SceGxmSyncObject *b, 
 	g_now += g_queue_block;
 	return 0;
 }
-int __real_sceDisplaySetFrameBuf(const SceDisplayFrameBuf *, SceDisplaySetBufSync) { return 7; }
+int __real_sceDisplaySetFrameBuf(const SceDisplayFrameBuf *frame, SceDisplaySetBufSync sync)
+{
+	CHECK(sync == SCE_DISPLAY_SETBUF_NEXTFRAME);
+	++g_sets;
+	if (g_set_result == 0) g_display = frame ? frame->base : nullptr;
+	return g_set_result;
+}
+int sceDisplayGetFrameBuf(SceDisplayFrameBuf *frame, SceDisplaySetBufSync sync)
+{
+	CHECK(frame->size == sizeof(*frame));
+	frame->base = g_display.load();
+	if (g_display_change == 1 && sync == SCE_DISPLAY_SETBUF_IMMEDIATE) frame->base = nullptr;
+	if (g_display_change == 2 && sync == SCE_DISPLAY_SETBUF_NEXTFRAME) ++frame->pitch;
+	return g_display_change == 3 ? -1 : 0;
+}
 int __real_sceDisplayWaitVblankStartMulti(unsigned) { return 9; }
 SceUID __real_sceKernelCreateThread(const char *, SceKernelThreadEntry entry, int, SceSize, SceUInt, int, const SceKernelThreadOptParam *)
 {
@@ -224,9 +247,11 @@ static void Swap(uint64_t at, uint64_t blocked, unsigned vblanks)
 static void Callback(uint64_t begin, uint64_t end)
 {
 	const uint64_t back = g_now.exchange(begin);
-	SceDisplayFrameBuf text = {(void *)0x999};
+	SceDisplayFrameBuf text;
+	text.base = (void *)0x999;
 	CHECK(__wrap_sceDisplaySetFrameBuf(&text, SCE_DISPLAY_SETBUF_NEXTFRAME) == 7);	// not from the queue
-	SceDisplayFrameBuf buffer = {g_buffers[g_callback++ % 3]};
+	SceDisplayFrameBuf buffer;
+	buffer.base = g_buffers[g_callback++ % 3];
 	CHECK(__wrap_sceDisplaySetFrameBuf(&buffer, SCE_DISPLAY_SETBUF_NEXTFRAME) == 7);
 	g_now = end;
 	CHECK(__wrap_sceDisplayWaitVblankStartMulti(1) == 9);
@@ -256,8 +281,70 @@ static void Policy()
 	CHECK(!Parse_Switch("RVFL1 1", 7, "RVFL1", on) && !Parse_Switch("RVFL1 1\n", 9, "RVFL1", on));
 }
 
+// Keep the fake clock fixed across at least two complete worker iterations.
+static void Advance(unsigned us, unsigned expected)
+{
+	g_now += us;
+	const unsigned target = g_ticks + 3;
+	while (g_ticks < target) std::this_thread::yield();
+	CHECK(g_sets == expected);
+}
+
+static void Loading()
+{
+	SceDisplayFrameBuf frame;
+	frame.base = g_buffers[0];
+	const auto next = SCE_DISPLAY_SETBUF_NEXTFRAME;
+	g_set_result = 0;
+	CHECK(__wrap_sceDisplaySetFrameBuf(&frame, next) == 0);
+	CHECK(USB_Loading_Display_Start());
+	CHECK(!USB_Loading_Display_Start());
+	Advance(500000, 1); // previous menu image never repeated
+	CHECK(__wrap_sceDisplaySetFrameBuf(&frame, next) == 0);
+	Advance(124999, 2);
+	Advance(1, 3);
+	Advance(125000, 4);
+	frame.base = g_buffers[1];
+	CHECK(__wrap_sceDisplaySetFrameBuf(&frame, next) == 0);
+	Advance(125000, 6);
+	CHECK(g_display == g_buffers[1]);
+	for (int change = 1; change <= 3; ++change) {
+		CHECK(__wrap_sceDisplaySetFrameBuf(&frame, next) == 0);
+		g_display_change = change;
+		Advance(300000, 6 + change);
+		g_display_change = 0;
+		Advance(300000, 6 + change); // no further attempt until a real flip
+	}
+	CHECK(__wrap_sceDisplaySetFrameBuf(&frame, next) == 0);
+	CHECK(__wrap_sceDisplaySetFrameBuf(nullptr, next) == 0);
+	Advance(300000, 11);
+	CHECK(__wrap_sceDisplaySetFrameBuf(&frame, next) == 0);
+	g_set_result = -5;
+	CHECK(__wrap_sceDisplaySetFrameBuf(&frame, next) == -5);
+	Advance(300000, 13);
+	USB_Loading_Display_Stop();
+	USB_Loading_Display_Stop();
+	CHECK(Field(Last("A4 USB loading:"), "repeats") == 3);
+	CHECK(Field(Last("A4 USB loading:"), "skipped") == 3);
+	CHECK(USB_Loading_Display_Start());
+	Advance(300000, 13);
+	g_set_result = 0;
+	CHECK(__wrap_sceDisplaySetFrameBuf(&frame, next) == 0);
+	g_set_result = -1;
+	Advance(125000, 15);
+	Advance(250000, 15); // failed repeat invalidates the picture
+	USB_Loading_Display_Stop();
+	CHECK(Field(Last("A4 USB loading:"), "skipped") == 1);
+	CHECK(g_entry == 0 && g_callback == 0 && g_ends.empty());
+}
+
 int main(int argc, char **argv)
 {
+	if (argc > 1 && !strcmp(argv[1], "loading")) {
+		Loading();
+		return 0;
+	}
+	CHECK(!USB_Loading_Display_Start());
 	const bool reversed = argc > 1 && !strcmp(argv[1], "reversed");
 	const bool off = argc > 1 && !strcmp(argv[1], "off");
 	Policy();
@@ -414,6 +501,8 @@ class FrameLoad(unittest.TestCase):
                 (config / "display-queue-order-v1.flag").write_text("RVDQ1 1\n")
             if mode == "off":
                 (config / "frame-load-v1.flag").write_text("RVFL1 0\n")
+            if mode == "loading":
+                (config / "usb-loading-v1.flag").write_text("RVUL1 1\n")
             binary = folder / "frame_load"
             subprocess.run([*self.flags, "-I", str(folder), str(folder / "frame_load.cpp"),
                             str(self.common / "harness.o"), "-o", str(binary)], check=True)
@@ -421,6 +510,12 @@ class FrameLoad(unittest.TestCase):
                 return subprocess.run([str(binary), mode], capture_output=True, text=True, timeout=timeout)
             except subprocess.TimeoutExpired:
                 return None
+
+    def test_usb_loading_without_frame_profiling(self):
+        result = self.build_and_run("loading", timeout=8)
+        self.assertIsNotNone(result, "loading worker did not stop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.count("A4 USB loading:"), 2)
 
     def test_numbers_order_and_threads(self):
         for mode in ("default", "reversed", "off"):

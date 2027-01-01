@@ -37,9 +37,15 @@ void Frame_Load_Worker_Ready(const char *role);
 // Lines about threads that started since the last call: name, core mask,
 // priority and FPSCR at the start.
 void Frame_Load_Log_New_Threads();
+// Only for recording single-player loading screens over USB. A successful
+// start must be paired with a stop before releasing the loading screen.
+bool USB_Loading_Display_Start();
+void USB_Loading_Display_Stop();
 #else
 inline void Frame_Load_Start() {}
 inline void Frame_Load_Presented(uint32_t, uint32_t) {}
 inline void Frame_Load_Profile_Fields(char *text, size_t capacity) { if (capacity != 0U) text[0] = 0; }
 inline void Frame_Load_Log_New_Threads() {}
+inline bool USB_Loading_Display_Start() { return false; }
+inline void USB_Loading_Display_Stop() {}
 #endif

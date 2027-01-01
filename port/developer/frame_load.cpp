@@ -10,6 +10,7 @@
 #include <psp2/kernel/threadmgr.h>
 
 #include <atomic>
+#include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -159,6 +160,57 @@ bool Read_Switch(const char *path, const char *head, bool fallback)
 	fclose(file);
 	return ok ? value : fallback;
 }
+
+// VitaStream can switch to the system screen after 15 refreshes without an
+// application flip. During a long synchronous load, keep the original picture
+// on that feed. No pixel reads, GPU work, queue entries or game frame counts.
+struct LoadingDisplay {
+	pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+	pthread_t thread;
+	std::atomic<bool> active{false};
+	SceDisplayFrameBuf last = {};
+	uint64_t next_us = 0;
+	unsigned flips = 0, repeats = 0, skipped = 0;
+
+	bool Matches(SceDisplaySetBufSync sync) const
+	{
+		SceDisplayFrameBuf current = {};
+		current.size = sizeof(current);
+		return sceDisplayGetFrameBuf(&current, sync) == 0 &&
+			current.base == last.base && current.pitch == last.pitch &&
+			current.width == last.width && current.height == last.height &&
+			current.pixelformat == last.pixelformat;
+	}
+
+	void Refresh()
+	{
+		// The real display callback takes this same lock across its flip.
+		// Never overwrite a pending change, even during a fade or teardown.
+		const uint64_t now = Now();
+		if (!last.base || now < next_us) return;
+		if (Matches(SCE_DISPLAY_SETBUF_IMMEDIATE) && Matches(SCE_DISPLAY_SETBUF_NEXTFRAME) &&
+			__real_sceDisplaySetFrameBuf(&last, SCE_DISPLAY_SETBUF_NEXTFRAME) == 0) {
+			++repeats;
+			next_us = now + 125000U;
+		} else {
+			last.base = NULL;
+			++skipped;
+		}
+	}
+
+	static void *Run(void *arg)
+	{
+		LoadingDisplay &display = *static_cast<LoadingDisplay *>(arg);
+		while (display.active.load(std::memory_order_acquire)) {
+			sceKernelDelayThread(25000U);
+			pthread_mutex_lock(&display.lock);
+			if (display.active.load(std::memory_order_relaxed)) display.Refresh();
+			pthread_mutex_unlock(&display.lock);
+		}
+		return NULL;
+	}
+};
+LoadingDisplay g_loading;
 
 // A display buffer is free when the display callback that replaced it is over.
 // With vitaGL's order an entry frees its own buffer instead, one callback
@@ -410,7 +462,52 @@ extern "C" int __wrap_sceDisplaySetFrameBuf(const SceDisplayFrameBuf *buffer, Sc
 		if (g_in_callback.load(std::memory_order_relaxed)) Finish_Callback();
 		g_in_callback.store(true, std::memory_order_relaxed);
 	}
-	return __real_sceDisplaySetFrameBuf(buffer, sync);
+	if (!g_loading.active.load(std::memory_order_acquire))
+		return __real_sceDisplaySetFrameBuf(buffer, sync);
+	pthread_mutex_lock(&g_loading.lock);
+	const int result = __real_sceDisplaySetFrameBuf(buffer, sync);
+	g_loading.last.base = NULL;
+	if (g_loading.active.load(std::memory_order_relaxed) && result == 0 &&
+		sync == SCE_DISPLAY_SETBUF_NEXTFRAME && buffer && buffer->size == sizeof(*buffer) &&
+		buffer->base && buffer->width == 960U && buffer->height == 544U &&
+		buffer->pitch >= buffer->width && buffer->pixelformat == SCE_DISPLAY_PIXELFORMAT_A8B8G8R8) {
+		g_loading.last = *buffer;
+		g_loading.next_us = Now() + 125000U;
+		++g_loading.flips;
+	}
+	pthread_mutex_unlock(&g_loading.lock);
+	return result;
+}
+
+bool USB_Loading_Display_Start()
+{
+	// Called only by the game thread, independently of GPU profiling.
+	if (g_loading.active.load() ||
+		!Read_Switch("ux0:data/renegade/user/config/usb-loading-v1.flag", "RVUL1", false)) return false;
+	pthread_attr_t attr;
+	if (pthread_attr_init(&attr) != 0) return false;
+	pthread_mutex_lock(&g_loading.lock);
+	g_loading.last.base = NULL;
+	g_loading.flips = g_loading.repeats = g_loading.skipped = 0;
+	g_loading.active.store(true, std::memory_order_release);
+	const bool started = pthread_attr_setstacksize(&attr, 64U * 1024U) == 0 &&
+		pthread_create(&g_loading.thread, &attr, LoadingDisplay::Run, &g_loading) == 0;
+	if (!started) g_loading.active.store(false, std::memory_order_release);
+	pthread_mutex_unlock(&g_loading.lock);
+	pthread_attr_destroy(&attr);
+	return started;
+}
+
+void USB_Loading_Display_Stop()
+{
+	pthread_mutex_lock(&g_loading.lock);
+	const bool running = g_loading.active.exchange(false);
+	g_loading.last.base = NULL;
+	pthread_mutex_unlock(&g_loading.lock);
+	if (!running) return;
+	pthread_join(g_loading.thread, NULL);
+	A30_Vita_Log("A4 USB loading: flips=%u repeats=%u skipped=%u\n",
+		g_loading.flips, g_loading.repeats, g_loading.skipped);
 }
 
 extern "C" int __wrap_sceDisplayWaitVblankStartMulti(unsigned int count)

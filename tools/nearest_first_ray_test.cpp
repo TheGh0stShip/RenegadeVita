@@ -73,6 +73,17 @@ struct PhysAABTreeCullClass {
 
 #include "ray_search_under_test.inc"
 
+// Keep the original full classifier and back-before-front recursion as the
+// reference. A traversal can return the right distance but lose a tied object.
+static bool Reference(SceneClass *scene, AABTreeNodeClass *node, PhysRayCollisionTestClass &ray)
+{
+	if (ray.Cull(node->Box)) return false;
+	bool hit = Cast_Node_Objects(scene, node, ray);
+	if (node->Back) hit |= Reference(scene, node->Back, ray);
+	if (node->Front) hit |= Reference(scene, node->Front, ray);
+	return hit;
+}
+
 static std::mt19937 random_bits(20011);
 static float Range(float low, float high) { return std::uniform_real_distribution<float>(low, high)(random_bits); }
 static int Pick(int count) { return std::uniform_int_distribution<int>(0, count - 1)(random_bits); }
@@ -165,7 +176,7 @@ static void Fill(Level &level)
 
 struct Answer { float fraction; Vector3 normal; PhysClass *object; bool hit; std::vector<int> visits; size_t triangles; };
 
-static Answer Cast(Level &level, const LineSegClass &line, bool nearest_first)
+static Answer Cast(Level &level, const LineSegClass &line, bool nearest_first, bool reference = false)
 {
 	SceneClass scene;
 	PhysAABTreeCullClass tree;
@@ -177,13 +188,34 @@ static Answer Cast(Level &level, const LineSegClass &line, bool nearest_first)
 	for (auto &object : level.objects) object->visits = 0;
 	g_triangles = 0;
 	Answer answer;
-	answer.hit = tree.Cast_Ray_Recursive(level.root, raytest);
+	answer.hit = reference ? Reference(&scene, level.root, raytest) : tree.Cast_Ray_Recursive(level.root, raytest);
 	answer.fraction = result.Fraction;
 	answer.normal = result.Fraction < 1.0f ? result.Normal : Vector3(0, 0, 0);
 	answer.object = raytest.CollidedPhysObj;
 	for (auto &object : level.objects) answer.visits.push_back(object->visits);
 	answer.triangles = g_triangles;
 	return answer;
+}
+
+static void Check_Single_Children()
+{
+	SceneClass scene;
+	PhysAABTreeCullClass tree{&scene};
+	AABTreeNodeClass parent, child, leaf;
+	parent.Back = &child;
+	child.Front = &leaf;
+	const Vector3 center(0, 0, 0);
+	parent.Box = child.Box = leaf.Box = AABoxClass(center, Vector3(2, 2, 2));
+	PhysClass first, last;
+	parent.Object = &first;
+	leaf.Object = &last;
+	first.sphere = last.sphere = SphereClass(center, 2);
+	first.points = last.points = Floor(-1, -1, 0, 2, 0);
+	LineSegClass line(Vector3(0, 0, 1), Vector3(0, 0, -4));
+	CastResultStruct result;
+	PhysRayCollisionTestClass ray(line, &result, 0, COLLISION_TYPE_PROJECTILE);
+	CHECK(tree.Cast_Ray_Recursive(&parent, ray));
+	CHECK(first.visits == 1 && last.visits == 1);
 }
 
 // A settled query skips plain meshes but still refreshes animated poses.
@@ -249,6 +281,7 @@ static void Check_Box_Sweeps()
 			}
 			result.Fraction = k % 2 ? 1.0f : 0.25f;
 			CHECK(ray.Cull_Box(box) == ray.Cull(box));
+			CHECK(CollisionMath::Segment_Outside(box, line) == ray.Cull(box));
 		}
 	}
 }
@@ -256,6 +289,7 @@ static void Check_Box_Sweeps()
 int main()
 {
 	Check_Box_Sweeps();
+	Check_Single_Children();
 	for (bool nearest_first : {false, true})
 		for (bool settled : {false, true}) Check_Settled_Poses(nearest_first, settled);
 	size_t rays = 0, hits = 0, level_rays = 0, original = 0, nearer = 0, ties = 0;
@@ -274,6 +308,11 @@ int main()
 			}
 			const LineSegClass line(from, to);
 			const Answer a = Cast(level, line, false), b = Cast(level, line, true);
+			const Answer ref = Cast(level, line, false, true);
+			CHECK(a.hit == ref.hit && a.object == ref.object);
+			CHECK(std::memcmp(&a.fraction, &ref.fraction, sizeof(float)) == 0);
+			CHECK(std::memcmp(&a.normal, &ref.normal, sizeof(Vector3)) == 0);
+			CHECK(a.visits == ref.visits && a.triangles == ref.triangles);
 			CHECK(std::memcmp(&a.fraction, &b.fraction, sizeof(float)) == 0);
 			CHECK(std::memcmp(&a.normal, &b.normal, sizeof(Vector3)) == 0);
 			CHECK(a.object == b.object);

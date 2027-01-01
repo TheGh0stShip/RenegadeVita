@@ -3515,6 +3515,14 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/commando/dlgcontrols.h" | cut -d' ' -f1)" = "0ac49c7ecfe88055174bf0bcdcb8d6d951546a21cd37abe36e33c128be04111e"
 test "$(sha256sum "$rv_stage/commando/dlgcontrols.cpp" | cut -d' ' -f1)" = "3c5d507cf4777da8fb3f16dfe4fbbbb12ef66059e5788c9484042a9fb63522b0"
 test "$(sha256sum "$rv_stage/commando/dlgcontrolslisttab.cpp" | cut -d' ' -f1)" = "f57d3f94df6d7136fb35548abc4e0e22d03d77baae94891a08ddaf9a0e0ba151"
+test "$(sha256sum "$rv_stage/wwmath/colmath.h" | cut -d' ' -f1)" = "e2d1e1eb9059f454360480d315e5b9ddcfa7164816d02941196e286f089133c6"
+test "$(sha256sum "$rv_stage/wwmath/colmathaabox.cpp" | cut -d' ' -f1)" = "96404fd26dcd550ee2b62d20bfd8df482a7ff62672f269e84c62881ee12b2f59"
+test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "e0bc2737d5d3bbeb6dcf62e3749bba66c0eba9c8bb5f8eda01373fb577b9b2d9"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-static-ray-boxes.patch"
+test "$(sha256sum "$rv_stage/wwmath/colmath.h" | cut -d' ' -f1)" = "e04ae585655455bd8b7d425ce9fe02a67addecde29ef8632fda0431b04c961b0"
+test "$(sha256sum "$rv_stage/wwmath/colmathaabox.cpp" | cut -d' ' -f1)" = "3ff11241faa22de8ad1dfa5c3260cb1b836ddccecf3de7ef252b36375ad9607f"
+test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "8ba753a657f381120096496186c96e39d1cfda0a96983f384c73b87b29bdecd7"
 
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a

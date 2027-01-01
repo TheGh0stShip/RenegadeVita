@@ -1,0 +1,67 @@
+Keep the original segment test for both classifications. Reject-only tree queries can stop at the first contained endpoint.
+
+--- a/wwmath/colmath.h
++++ b/wwmath/colmath.h
+@@ -144,4 +144,5 @@
+ 	static OverlapType	Overlap_Test(const AABoxClass & box,const Vector3 & point);
+ 	static OverlapType	Overlap_Test(const AABoxClass & box,const LineSegClass & line);
++	static bool			Segment_Outside(const AABoxClass & box,const LineSegClass & line);
+ 	static OverlapType	Overlap_Test(const AABoxClass & box,const TriClass & tri);
+ 	static OverlapType	Overlap_Test(const AABoxClass & box,const AABoxClass & box2);
+@@ -234,4 +235,7 @@
+ 
+ private:
++
++	template<bool ClassifyInside>
++	static OverlapType Segment_Box(const AABoxClass & box,const LineSegClass & line);
+ 
+ 	static OverlapType eval_overlap_mask(int mask);
+--- a/wwmath/colmathaabox.cpp
++++ b/wwmath/colmathaabox.cpp
+@@ -148,4 +148,15 @@
+ CollisionMath::OverlapType CollisionMath::Overlap_Test(const AABoxClass & box,const LineSegClass & line)
+ {
++	return Segment_Box<true>(box,line);
++}
++
++bool CollisionMath::Segment_Outside(const AABoxClass & box,const LineSegClass & line)
++{
++	return Segment_Box<false>(box,line) == OUTSIDE;
++}
++
++template<bool ClassifyInside>
++inline CollisionMath::OverlapType CollisionMath::Segment_Box(const AABoxClass & box,const LineSegClass & line)
++{
+ #if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+ 	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_SEGMENT_BOX)) {
+@@ -159,5 +170,10 @@
+ 	// If either was inside, return OVERLAPPED
+ 	int inside_point_count = 0;
+-	if (CollisionMath::Overlap_Test(box,line.Get_P0()) == INSIDE) inside_point_count++;
++	if (CollisionMath::Overlap_Test(box,line.Get_P0()) == INSIDE) {
++		// A tree walk only needs to know whether to reject this branch.
++		// Once the start is inside, the end cannot change that decision.
++		if (!ClassifyInside) return OVERLAPPED;
++		++inside_point_count;
++	}
+ 	if (CollisionMath::Overlap_Test(box,line.Get_P1()) == INSIDE) inside_point_count++;
+ 	
+--- a/wwphys/physaabtreecull.cpp
++++ b/wwphys/physaabtreecull.cpp
+@@ -172,8 +172,12 @@
+ 		return !raytest.Cull_Box(node->Box) && Cast_Weather_Node(Scene,node,raytest);
+ 	}
+-	if (raytest.Cull(node->Box)) return false;
+-	bool res = Cast_Node_Objects(Scene,node,raytest);
+-	if (node->Back) res |= Cast_Ray_Recursive(node->Back,raytest);
+-	if (node->Front) res |= Cast_Ray_Recursive(node->Front,raytest);
++	// Preserve object, back, front order, including ties and pose refreshes.
++	// Only descend recursively when a sibling remains to be visited.
++	bool res = false;
++	while (node && !CollisionMath::Segment_Outside(node->Box,raytest.Ray)) {
++		res |= Cast_Node_Objects(Scene,node,raytest);
++		if (node->Front && node->Back) res |= Cast_Ray_Recursive(node->Back,raytest);
++		node = node->Front ? node->Front : node->Back;
++	}
+ 	return res;
+ }

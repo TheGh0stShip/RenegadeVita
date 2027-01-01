@@ -130,6 +130,11 @@ class GridUsedCellsTests(unittest.TestCase):
             replay_to_patch(directory, "wwmath", files, "wwmath-grid-box-lists.patch")
             old = {name: (Path(directory) / name).read_bytes() for name in files}
         patch = "wwmath-grid-frustum-rejection.patch"
+        # The later ray patch also touches colmath.h. Verify both sides of
+        # that change so the grid replay still checks its exact output.
+        with tempfile.TemporaryDirectory(prefix="ray-header-") as directory:
+            header, _ = replay_to_patch(directory, "wwmath", ("colmath.h",), "wwphys-static-ray-boxes.patch")
+            self.assertEqual((Path(directory) / "colmath.h").read_bytes(), (STAGE / "wwmath/colmath.h").read_bytes())
         for component, names in (("wwmath", (*files, "colmath.h", "colmathfrustum.h")),
                                  ("wwphys", ("physgridcull.cpp",))):
             with tempfile.TemporaryDirectory(prefix="frustum-replay-") as directory:
@@ -137,8 +142,8 @@ class GridUsedCellsTests(unittest.TestCase):
                 for name in names:
                     if name in old:
                         self.assertEqual(before[name].encode("latin-1"), old[name])
-                    self.assertEqual((Path(directory) / name).read_bytes(),
-                                     (STAGE / component / name).read_bytes())
+                    expected = header[name].encode("latin-1") if name in header else (STAGE / component / name).read_bytes()
+                    self.assertEqual((Path(directory) / name).read_bytes(), expected)
 
     def test_same_objects_in_the_same_order(self):
         with tempfile.TemporaryDirectory(prefix="renegade-grid-") as directory:

@@ -2,6 +2,10 @@
 
 ## December 31, 2026
 
+[Dev543](DEV543_STATIC_RAYS.md) · [█████] 5/5 comparison checks complete. Six paired host passes agreed on 41,486 queries each. The ARM package, PSTV runs and inspection of the two lift frames are complete. The busy M09 sample averaged 14.89 FPS before and 14.59 after. The simulation ran different numbers of contact checks. Dev541 remains the public build.
+
+[Dev542](USB_STREAMING_20261231.md) · The optional USB loading experiment passed host tests and package verification. Vita3K installed all seven files without a launch. The experiment remains off during performance testing.
+
 [USB capture](USB_STREAMING_20261231.md) · [████░░░░░░░░] 4/12 mission videos passed review. All four passed another full decode. The PC checker rejected eight damaged samples. Dev540 crossed the M03 pool and later stalled at waypoint 25. Dev541 loaded M05 on Vita and returned through EVA. The test stopped the title at Quit and verified restoration of the executable and 29 tracked files. The [gallery](../docs/HISTORICAL_SCREENSHOT_TIMELINE.md) now includes the M03 crossing and four M05 frames. Check the intermittent dark loading frames and final Quit with physical input.
 
 [Dev541](DEV541_PLAYER.md) · [████░░░░░░░░] 4/12 mission videos passed review. The [public VPK](../docs/releases/A3.5-dev541.md) passed all 19 identity checks. The handheld reached Single Player and quit. PSTV loaded M05 and returned through EVA. Both original executables and all 52 tracked files were restored. Next, test longer sessions, reloads and late missions on the player build.

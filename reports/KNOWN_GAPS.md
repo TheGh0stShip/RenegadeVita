@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev541](DEV541_PLAYER.md) loaded M05 and unpacked all 30 shader blocks on both existing installs. The [handheld follow-up](USB_STREAMING_20261231.md) showed dark intervals during loading on USB. The final Quit dialog stayed open after two remote taps. Verify both on the device display with physical input. Fresh retail setups, repeated restarts, M09 evacuation through reload and an unassisted campaign remain open. The [dev540 performance results](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) are from separate tests.
+The [M09 lift comparison](DEV543_STATIC_RAYS.md) reproduced roughly 15 FPS on PSTV with no waypoint input. Moving-object checks in AI sight still cost about 12 ms per frame in the slow stretch. Object contact work also varied between runs. Recheck changes in multiple scenes before claiming a frame rate improvement.
+
+[Dev541](DEV541_PLAYER.md) loaded M05 and unpacked all 30 shader blocks on both existing installs. The [handheld follow-up](USB_STREAMING_20261231.md) showed dark intervals during loading on USB. Quit stayed open after two remote taps on run 05 and worked on the first press on run 06. Check both on the device display with physical input. The optional dev542 loading change remains untested on hardware. Fresh retail setups, repeated restarts, M09 evacuation through reload and an unassisted campaign remain open.
 
 [Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) still needs a matched M04 upper-deck replay and M09 evacuation and reload checks. The handheld route reversed at SHP_LIFT2 on M04 and repeated the same corner before the second key on M09. The M09 lift near the laboratory is a repeatable CPU slowdown. Separate the cost of waypoint input from normal player input before estimating a player benefit.
 

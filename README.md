@@ -69,7 +69,7 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 
 | Build | What we verified |
 | --- | --- |
-| [Dev541 · Current VPK](reports/DEV541_PLAYER.md) | Both consoles loaded an M05 save and returned to the menu through EVA. [See the Vita screenshots](docs/HISTORICAL_SCREENSHOT_TIMELINE.md). The handheld follow-up needed a manual stop at the final Quit dialog. |
+| [Dev541 · Current VPK](reports/DEV541_PLAYER.md) | Both consoles loaded an M05 save and returned to the menu through EVA. The handheld stayed at Quit once and exited cleanly on a repeat. [See the Vita screenshots](docs/HISTORICAL_SCREENSHOT_TIMELINE.md). |
 | [Dev540 · Texture detail, audio and CPU cores](reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md) | The handheld used 40% less texture memory at the start of M04 and 20% less in M09. The shared M04 opening showed no clear FPS change. |
 | [Dev539 · Textures and M09–M11](reports/DEV539_RENDERING_AND_ESCORTS.md) | Fixes incorrect texture layers, reduces peak DDS loading memory and addresses three mission events. The Vita reached both M09 keys. Evacuation, the M10 marker and the M11 ending still need hardware tests. |
 | [Dev538 · Menus and the M08 cliff](reports/DEV538_MENU_AND_CLIFF.md) | Host tests cover Exit and Load before the first gameplay frame. On the Vita, Havoc cleared the bend in 7.5 seconds and reached the research facility. The run ended beyond the great lift. |

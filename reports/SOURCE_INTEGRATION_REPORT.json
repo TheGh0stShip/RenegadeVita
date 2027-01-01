@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev541",
+  "milestone": "A3.5-dev543",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 950,
-  "mechanically_patched_upstream_files": 1218,
+  "patch_count": 951,
+  "mechanically_patched_upstream_files": 1221,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -2005,6 +2005,9 @@
     "patch-target/wwphys-static-lookup.patch/wwphys/phys.h",
     "patch-target/wwphys-static-lookup.patch/wwphys/pscene.cpp",
     "patch-target/wwphys-static-lookup.patch/wwphys/staticphys.cpp",
+    "patch-target/wwphys-static-ray-boxes.patch/wwmath/colmath.h",
+    "patch-target/wwphys-static-ray-boxes.patch/wwmath/colmathaabox.cpp",
+    "patch-target/wwphys-static-ray-boxes.patch/wwphys/physaabtreecull.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/combat/WeatherMgr.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/phys.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/phys.h",
@@ -11559,6 +11562,17 @@
         "commando/dlgcontrols.h",
         "commando/dlgcontrols.cpp",
         "commando/dlgcontrolslisttab.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-static-ray-boxes.patch",
+      "stage_directory": "",
+      "sha256": "f375ab09312dd7ffa3650211e734bdda7b36f96ab781d4404c8afbcd20033fae",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/colmath.h",
+        "wwmath/colmathaabox.cpp",
+        "wwphys/physaabtreecull.cpp"
       ]
     }
   ],

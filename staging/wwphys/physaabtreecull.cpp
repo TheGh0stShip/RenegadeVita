@@ -171,10 +171,14 @@ bool PhysAABTreeCullClass::Cast_Ray_Recursive
 	if (raytest.NearestFirst) {
 		return !raytest.Cull_Box(node->Box) && Cast_Weather_Node(Scene,node,raytest);
 	}
-	if (raytest.Cull(node->Box)) return false;
-	bool res = Cast_Node_Objects(Scene,node,raytest);
-	if (node->Back) res |= Cast_Ray_Recursive(node->Back,raytest);
-	if (node->Front) res |= Cast_Ray_Recursive(node->Front,raytest);
+	// Preserve object, back, front order, including ties and pose refreshes.
+	// Only descend recursively when a sibling remains to be visited.
+	bool res = false;
+	while (node && !CollisionMath::Segment_Outside(node->Box,raytest.Ray)) {
+		res |= Cast_Node_Objects(Scene,node,raytest);
+		if (node->Front && node->Back) res |= Cast_Ray_Recursive(node->Back,raytest);
+		node = node->Front ? node->Front : node->Back;
+	}
 	return res;
 }
 

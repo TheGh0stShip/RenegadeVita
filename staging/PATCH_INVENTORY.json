@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "9f4dacb0d9c44bef2041819e825c9a29ade4c9d2f2c5790b3633499c2a6a32d2",
-  "patch_count": 950,
+  "stage_script_sha256": "8cf7b64e36f62141aed85fd52560d91c4e65eeddf355e1596b5a6da41bf9f5fb",
+  "patch_count": 951,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4753,7 +4753,12 @@
       "path": "port/patches/commando-beta-rebind-settings.patch",
       "stage_directory": "",
       "sha256": "7846cfe1d1fcc88f6ae2403c322eec84cabe7ec438537ad4988d4311c4bf0668"
+    },
+    {
+      "path": "port/patches/wwphys-static-ray-boxes.patch",
+      "stage_directory": "",
+      "sha256": "f375ab09312dd7ffa3650211e734bdda7b36f96ab781d4404c8afbcd20033fae"
     }
   ],
-  "registry_sha256": "a23bb47d989cc3b2c8ec7040d3844252339d5d21fd17fe372c49b76e95f8e1f4"
+  "registry_sha256": "4158ec08def346629283e8b66ec6edb21b5a5bac810bb3704ef55ee825e074e2"
 }

@@ -27,8 +27,9 @@ In the first test on each console, the game identified the device, completed bot
 | PS Vita | Four button presses. The 83-second USB recording shows the main menu, Single Player, the return to the main menu, Quit confirmation and LiveArea. It contains stereo 48 kHz audio. | Restored the original executable, verified 29 tracked files and removed the two temporary loose fonts. |
 | PlayStation TV | Fourteen button presses. Single Player → Load Game opened a temporary M05 save in slot 02. The engine returned control, ran 767 frames and opened EVA. Exit returned to the original menu, then Quit ended the title. | Removed the temporary save, restored the original executable and verified 23 tracked files. Existing retail fonts stayed in place. |
 | PS Vita · [follow-up 05](USB_STREAMING_20261231.md#m05--deadly-reunion) | Loaded slot 02, ran 2,162 game frames and returned through EVA. The final Quit dialog remained open after two remote Cross taps. The test stopped the title. | Verified the original executable and 29 tracked files. Removed the temporary save, loose fonts and FPS flag. |
+| PS Vita · [follow-up 06](USB_STREAMING_20261231.md#m05-briefing-on-usb) | Loaded the same save, ran 1,305 frames and returned through EVA. One remote Cross press at the final dialog quit cleanly. | Verified the original executable and 29 tracked files. Removed the temporary save, loose fonts, FPS flag and loading override. |
 
-The handheld USB feed went dark intermittently during M05 loading in both follow-ups that reached gameplay. Check the device screen directly during a repeat and try the final confirmation with a physical button.
+All three M05 recordings had intermittent dark frames during loading. More frequent redraws in run 06 added about two seconds to loading and left the longest gap unchanged. A direct view of the handheld screen and a test with physical buttons are still needed.
 
 The PSTV check used no movement route. Its frame times cannot predict gameplay performance. The final mixer counters show 6,734 buffers written with no failed or starved writes. One entry in the shared resource list failed preparation and 15 sound prefetches were unavailable. The log alone cannot establish complete audio or visual fidelity. The [earlier performance comparisons](DEV540_TEXTURES_AUDIO_AND_WEATHER.md#handheld-comparisons) used separate development builds and saved settings.
 
@@ -38,7 +39,7 @@ One external handheld test record incorrectly labels its admission step as PSTV.
 
 The executable contains the same 84,344-byte compressed table and [1,386 programs](../docs/SHADERS.md) as dev433. The separately downloadable ZIP matches the tagged export byte for byte. On both systems the renderer loaded 39 frequently used programs and linked 83 combinations. PSTV unpacked all 30 blocks during M05 loading. The M05 summary recorded two additional links, no disk loads and no compilations. No new cache keys needed importing.
 
-The initial handheld run covered the opening set only. Handheld runs 04 and 05 unpacked all 30 blocks. Run 05 recorded two M05 links, no disk loads and no compilations. No new shader keys were found.
+The initial handheld run covered the opening set only. Handheld runs 04–06 unpacked all 30 blocks. Runs 05 and 06 each recorded two M05 links, no disk loads and no compilations. No new shader keys were found.
 
 | Private session log | SHA-256 |
 | --- | --- |

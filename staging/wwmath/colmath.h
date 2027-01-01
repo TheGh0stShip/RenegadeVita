@@ -143,6 +143,7 @@ public:
 	// AABox functions. Where is operand B with respect to the AABox
 	static OverlapType	Overlap_Test(const AABoxClass & box,const Vector3 & point);
 	static OverlapType	Overlap_Test(const AABoxClass & box,const LineSegClass & line);
+	static bool			Segment_Outside(const AABoxClass & box,const LineSegClass & line);
 	static OverlapType	Overlap_Test(const AABoxClass & box,const TriClass & tri);
 	static OverlapType	Overlap_Test(const AABoxClass & box,const AABoxClass & box2);
 	static OverlapType	Overlap_Test(const AABoxClass & box,const OBBoxClass & obbox);
@@ -233,6 +234,9 @@ public:
 	static const ColmathStatsStruct &	Get_Current_Stats(void)		{ return Stats; }
 
 private:
+
+	template<bool ClassifyInside>
+	static OverlapType Segment_Box(const AABoxClass & box,const LineSegClass & line);
 
 	static OverlapType eval_overlap_mask(int mask);
 	static OverlapType eval_overlap_collision(const CastResultStruct & res);

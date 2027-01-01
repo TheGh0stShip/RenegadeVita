@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev541](DEV541_PLAYER.md) is the [current campaign alpha](../docs/releases/A3.5-dev541.md). The player VPK includes 1,386 compiled programs and expects loose retail fonts. All seven Vita3K installation hashes matched. Both consoles loaded an M05 save and returned through EVA. The initial tests quit cleanly. The [Vita follow-up](USB_STREAMING_20261231.md) required a stop at the final Quit dialog. Campaign acceptance remains open.
+[Dev543](DEV543_STATIC_RAYS.md) reduced the time spent on static ray traversal by a paired median of 1.99% on the host. The PSTV reproduced the M09 slowdown at the laboratory lift without the waypoint driver. The change did not establish an FPS improvement. Both tests exited cleanly and restored all tracked files.
+
+[Dev541](DEV541_PLAYER.md) is the [current campaign alpha](../docs/releases/A3.5-dev541.md). The player VPK includes 1,386 compiled programs and expects loose retail fonts. All seven Vita3K installation hashes matched. Both consoles loaded an M05 save and returned through EVA. [Handheld run 05](USB_STREAMING_20261231.md) required a stop at the final Quit dialog. Run 06 quit cleanly on the first confirmation. Campaign acceptance remains open.
 
 [Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) reduced level-start texture memory by 11.67 MB on M04 and 10.79 MB on M09 on the handheld. Both openings used every prefetched sound. Time to first frame changed by less than 0.13 seconds in each sample. The M04 opening showed no clear frame-rate change. The game, mixer and readers reported separate CPU cores. Neither partial run cleared a new mission.
 

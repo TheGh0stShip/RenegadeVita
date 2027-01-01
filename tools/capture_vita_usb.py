@@ -16,6 +16,11 @@ import tempfile
 import threading
 
 
+# A VitaStream picture normally arrives every 17 or 33 ms and an AAC block
+# every 21 ms. Allow initial device skew, codec padding and ordinary jitter.
+MAX_TIMESTAMP_GAP_MS = 200
+
+
 def inputs(listing):
     """Match the named USB endpoints, never DirectShow's first available device."""
     found = {"video": [], "audio": []}
@@ -142,18 +147,41 @@ def measure(command, timeout, *, recorded=False):
     peaks = [side["peak_dbfs"] for side in channels.values()]
     v = timings(points["video"])
     a = timings(points["audio"])
+    start = round((v["first_s"] - a["first_s"]) * 1000, 3)
+    end = round((v["last_s"] - a["last_s"]) * 1000, 3)
+    problems = warnings(log)
+    for edge, delta in (("First", start), ("Last", end)):
+        if abs(delta) > MAX_TIMESTAMP_GAP_MS:
+            problems.append(f"{edge} video and audio timestamps differ by {abs(delta):.3f} ms")
+    # Matching endpoints can hide an interruption in the middle. Look at
+    # timestamps, so a still screen or an intentional pause in sound is OK.
+    for track, stats in (("audio", a), ("video", v)):
+        if stats["worst_ms"] > MAX_TIMESTAMP_GAP_MS:
+            times = points[track]
+            index = max(range(1, len(times)), key=lambda i: times[i] - times[i - 1])
+            problems.append(f"{track} timestamp gap of {stats['worst_ms']:.3f} ms "
+                            f"after {times[index - 1]:.3f} s")
     return {"video": v, "audio_blocks": a, "different_decoded_frames": len(pictures),
             "audio_channels": channels,
             "audio_above_noise_floor": all(peak is not None and peak > -65 for peak in peaks),
-            "capture_warnings": warnings(log),
+            "capture_warnings": problems,
             "audio_peak_db": max((peak for peak in peaks if peak is not None), default=None),
-            "start_delta_ms": round((v["first_s"] - a["first_s"]) * 1000, 3),
-            "last_pts_delta_ms": round((v["last_s"] - a["last_s"]) * 1000, 3)}
+            "start_delta_ms": start, "last_pts_delta_ms": end}
 
 
 def warnings(log):
     return [line for line in log.splitlines()
             if re.search(r"\bdrop(?:ped|ping|s)?\b|overrun|discontinui|non.monoton|corrupt", line, re.I)]
+
+
+def check_duration(report, seconds):
+    # Both pins can stop early together and still agree to the millisecond.
+    for label, key in (("video", "video"), ("audio", "audio_blocks")):
+        track = report[key]
+        span = track["last_s"] - track["first_s"]
+        if round((seconds - span) * 1000, 3) > MAX_TIMESTAMP_GAP_MS:
+            report["capture_warnings"].append(
+                f"Requested {seconds} s but {label} timestamps span only {span:.3f} s")
 
 
 def decode(path, ffmpeg):
@@ -336,6 +364,7 @@ def main(argv=None):
     if args.measure:
         command = input_args(args.ffmpeg, pair, args.size, args.rate, args.seconds)
         report = measure(command, args.seconds + 10)
+        check_duration(report, args.seconds)
         print(json.dumps(report, indent=2))
         if report["capture_warnings"]:
             raise ValueError("Check the reported USB input warnings")
@@ -359,6 +388,7 @@ def main(argv=None):
     report["usb_video"] = timings(raw["video"])
     report["different_usb_frames"] = len(pictures)
     report["capture_warnings"].extend(warnings(log))
+    check_duration(report, args.seconds)
     print(json.dumps(report, indent=2))
     if args.preview:
         verify_playback(playback)

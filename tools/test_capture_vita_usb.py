@@ -78,15 +78,20 @@ class VitaUsbTest(unittest.TestCase):
 
     def test_measured_raw_video_is_independent_of_compression(self):
         listing = subprocess.CompletedProcess([], 1, stderr=LIST)
-        for last_hash, peak, count, problem in [
-                ("1111", True, 2, "did not change"),
-                ("2222", False, 2, "near-silent"),
-                ("2222", True, 1, "counts differ"),
-                ("2222", True, 2, None)]:
-            raw = f"#tb 0: 1/90000\n0, 0, 0, 1500, 100, 1111\n0, 1500, 1500, 1500, 100, {last_hash}\n"
-            decoded = {"video": {"count": count}, "different_decoded_frames": 2,
+        for last_hash, peak, count, seconds, problem in [
+                ("1111", True, 120, 2, "did not change"),
+                ("2222", False, 120, 2, "near-silent"),
+                ("2222", True, 119, 2, "counts differ"),
+                ("2222", True, 120, 20, "reported input errors"),
+                ("2222", True, 120, 2, None)]:
+            raw = "#tb 0: 1/90000\n" + "".join(
+                f"0, {i*1500}, {i*1500}, 1500, 100, {last_hash if i else '1111'}\n"
+                for i in range(120))
+            decoded = {"video": {"count": count, "first_s": 0.06, "last_s": 1.983},
+                       "audio_blocks": {"first_s": 0, "last_s": 1.984},
+                       "different_decoded_frames": 2,
                        "audio_above_noise_floor": peak, "capture_warnings": []}
-            args = ["--record", "dummy.mp4", "--ffmpeg", "ffmpeg"]
+            args = ["--record", "dummy.mp4", "--ffmpeg", "ffmpeg", "--seconds", str(seconds)]
             output = io.StringIO()
             with patch.object(usb.subprocess, "run", return_value=listing), \
                     patch.object(usb, "record", return_value=(raw, "", None)), \
@@ -99,6 +104,23 @@ class VitaUsbTest(unittest.TestCase):
                     usb.main(args)
                 self.assertEqual(json.loads(output.getvalue())["different_usb_frames"],
                                  1 if last_hash == "1111" else 2)
+                if seconds == 20:
+                    self.assertIn("Requested 20 s", output.getvalue())
+
+    def test_measure_rejects_an_early_end_even_if_both_tracks_match(self):
+        listing = subprocess.CompletedProcess([], 1, stderr=LIST)
+        for last, passes in ((9.8, True), (9.799, False)):
+            track = {"first_s": 0, "last_s": last}
+            report = {"video": track, "audio_blocks": track, "capture_warnings": []}
+            with patch.object(usb.subprocess, "run", return_value=listing), \
+                    patch.object(usb, "measure", return_value=report), redirect_stdout(io.StringIO()):
+                if passes:
+                    usb.main(["--measure", "--seconds", "10"])
+                    self.assertEqual(report["capture_warnings"], [])
+                else:
+                    with self.assertRaisesRegex(ValueError, "input warnings"):
+                        usb.main(["--measure", "--seconds", "10"])
+                    self.assertEqual(len(report["capture_warnings"]), 2)
 
     def test_live_stream_keeps_stereo_and_does_not_open_a_socket(self):
         listing = subprocess.CompletedProcess([], 1, stderr=LIST)
@@ -185,6 +207,7 @@ Audio: aac (LC), 48000 Hz, stereo
         self.assertTrue(report["audio_above_noise_floor"])
         self.assertEqual(report["start_delta_ms"], 20)
         self.assertEqual(report["last_pts_delta_ms"], 18.667)
+        self.assertEqual(report["capture_warnings"], [])
         with patch.object(usb.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, stderr=data)):
             with self.assertRaises(ValueError):
                 usb.decode(Path("fixture.mp4"), "ffmpeg")
@@ -200,6 +223,33 @@ Audio: aac (LC), 48000 Hz, stereo
             self.assertIsNone(result["audio_channels"][channel]["peak_dbfs"])
             self.assertFalse(result["audio_above_noise_floor"])
             self.assertGreater(result["audio_peak_db"], -65)
+
+    def test_check_rejects_missing_packets_even_when_both_channels_have_sound(self):
+        data = "Video: h264 (High)\nAudio: aac (LC), 48000 Hz, stereo\n" + LEVELS
+        for stream, label in ((0, "video"), (1, "audio")):
+            for missing, warning in [
+                    (range(12), "first"),
+                    (range(38, 50), "last"),
+                    (range(14, 26), label)]:
+                with self.subTest(track=label, warning=warning):
+                    rows = ["#tb 0: 1/1000", "#tb 1: 1/1000"]
+                    for i in range(50):
+                        for track in (0, 1):
+                            if track == stream and i in missing:
+                                continue
+                            rows.append(f"{track}, {i*20}, {i*20}, 20, 4096, {i:08x}")
+                    done = subprocess.CompletedProcess([], 0, stdout="\n".join(rows), stderr=data)
+                    output = io.StringIO()
+                    with patch.object(usb.subprocess, "run", return_value=done), redirect_stdout(output):
+                        with self.assertRaises(ValueError):
+                            usb.main(["--check", "fixture.mp4"])
+                    report = json.loads(output.getvalue())
+                    self.assertTrue(report["audio_above_noise_floor"])
+                    self.assertIn(warning, " ".join(report["capture_warnings"]).lower())
+                    if warning == label:
+                        self.assertEqual(report["start_delta_ms"], 0)
+                        self.assertEqual(report["last_pts_delta_ms"], 0)
+                        self.assertIn("0.260 s", report["capture_warnings"][0])
 
     def test_incomplete_or_mixed_stereo_reports_are_rejected(self):
         for data in ("", LEVELS.split("Channel: 2")[0], LEVELS.replace("Channel: 2", "Channel: 1"),

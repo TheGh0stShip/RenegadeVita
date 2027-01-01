@@ -78,7 +78,14 @@ python tools/capture_vita_usb.py --check C:\temp\M05.mp4
   peak and RMS levels in dBFS. A null level means digital silence.
   `--record` and `--check` flag the clip if either channel peaks at or
   below −65 dBFS. This checks for a missing channel over the whole clip.
-  Listen separately for short dropouts and for dialogue timing.
+- `--measure`, `--record` and `--check` report a warning and exit with an
+  error if the audio and video start or end timestamps differ by more
+  than 200 ms. They also report gaps over 200 ms within either track.
+  Look in `capture_warnings` for the time just before the largest gap.
+  For a timed measurement or recording, the receiver also flags a track
+  that falls more than 200 ms short of the requested length.
+  These checks detect missing samples. Listen for shorter dropouts,
+  silence encoded as valid audio and dialogue that sounds out of sync.
 - `--record` compares incoming and decoded frame counts and checks for
   changes before compression. One still USB
   image produced 50 distinct decoded checksums in a seven-second test.

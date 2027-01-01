@@ -1,10 +1,24 @@
 import json
 import hashlib
 import unittest
-from tools.consolidate_sweep_gaps import consolidate
+from pathlib import Path
+from tools.consolidate_sweep_gaps import SWEEPS, SUPPLEMENTS, consolidate, markdown
 
 
 class ConsolidationTest(unittest.TestCase):
+    def test_published_register_matches_every_inventory(self):
+        reports = Path(__file__).resolve().parents[1] / 'reports'
+        source = reports / 'generated' / 'sweeps'
+        # Reconcile parent identities before trusting the published totals.
+        result = consolidate((key, (source / (key + '.json')).read_bytes())
+                             for key in SWEEPS + SUPPLEMENTS)
+        for path, text in ((source / 'gaps.json', json.dumps(result, indent=2) + '\n'),
+                           (reports / 'FULL_PORT_GAP_REGISTER.md', markdown(result))):
+            with self.subTest(path=path.name):
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                                 hashlib.sha256(text.encode('utf-8')).hexdigest(),
+                                 'Regenerate with python3 -m tools.consolidate_sweep_gaps')
+
     def test_camera_binding_partition(self):
         value = {'total': 1, 'counts': {'unknown': 1}, 'binding_count': 15,
                  'rows': [{'status': 'unknown', 'map': 'M09.mix', 'binding_count': 15}]}

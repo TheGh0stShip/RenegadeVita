@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev544](DEV544_MESH_RAYS.md) still spent 17.7 ms per frame on AI sight alone at the M09 lift. The main game thread occupied 98.7% of elapsed time. Check repeatable reductions in that work without skipping pose updates or changing collision results. The M08 sample ended before death and provides no evidence about sustained combat.
+
 The [M09 lift comparison](DEV543_STATIC_RAYS.md) reproduced roughly 15 FPS on PSTV with no waypoint input. Moving-object checks in AI sight still cost about 12 ms per frame in the slow stretch. Object contact work also varied between runs. Recheck changes in multiple scenes before claiming a frame rate improvement.
 
 [Dev541](DEV541_PLAYER.md) loaded M05 and unpacked all 30 shader blocks on both existing installs. The [handheld follow-up](USB_STREAMING_20261231.md) showed dark intervals during loading on USB. Quit stayed open after two remote taps on run 05 and worked on the first press on run 06. Check both on the device display with physical input. The optional dev542 loading change remains untested on hardware. Fresh retail setups, repeated restarts, M09 evacuation through reload and an unassisted campaign remain open.

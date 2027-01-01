@@ -1,4 +1,38 @@
 {
+  "dev544_mesh_rays_20261231": {
+    "build": "A3.5-dev544",
+    "report": "reports/DEV544_MESH_RAYS.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "host": {
+      "mesh_cases": 32768,
+      "fixed_windows": 15,
+      "queries_per_pass": 41486,
+      "grid_pairs": 6,
+      "grid_paired_time_reduction_percent": 2.16,
+      "simulation_pairs_per_series": 8,
+      "simulation_reduction_percent_compiler_active": 1.23,
+      "simulation_reduction_percent_compiler_idle": 0.46,
+      "main_suite_rerun_passed": 611,
+      "focused_tests": 31
+    },
+    "arm_early_rejection_stack_bytes": [264, 16],
+    "pstv": {
+      "baseline": "A3.5-dev542",
+      "m09": {"frames": [121, 480], "baseline_fps": 14.89, "candidate_fps": 15.01, "exit": "clean"},
+      "m08": {"frames": [241, 720], "baseline_fps": 59.95, "candidate_fps": 59.94, "exit": "controlled_stop_after_death"},
+      "restored_files_each": 23,
+      "fps_gain_demonstrated": false,
+      "shader_logs_checked_dev542_to_dev544": 7,
+      "new_shader_keys": 0
+    },
+    "elf_sha256": "4369170056252095a604bcb5a00afbf9b693267bc98363e9a549282cb5673e24",
+    "self_sha256": "085ccfef6129006bd5547a083f610d41116190d7ab09dcb71ae571568ba73f64",
+    "vpk_sha256": "fa3252e7e034c8058a57cddfc5f910615c4e1265d142c720359fd71083d00368",
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false
+  },
   "dev543_static_rays_20261231": {
     "build": "A3.5-dev543",
     "report": "reports/DEV543_STATIC_RAYS.md",

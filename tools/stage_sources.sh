@@ -3523,6 +3523,10 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/wwmath/colmath.h" | cut -d' ' -f1)" = "e04ae585655455bd8b7d425ce9fe02a67addecde29ef8632fda0431b04c961b0"
 test "$(sha256sum "$rv_stage/wwmath/colmathaabox.cpp" | cut -d' ' -f1)" = "3ff11241faa22de8ad1dfa5c3260cb1b836ddccecf3de7ef252b36375ad9607f"
 test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "8ba753a657f381120096496186c96e39d1cfda0a96983f384c73b87b29bdecd7"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "a7760c64ab16689c85eef35c8f00b34372cb26e1ca0ac6df222ef0c98306d08d"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-mesh-ray-stack.patch"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "683e009fa6869916a8c7abb03d8ea69b18d316d28ec9ef81fcb83a401c0e61d2"
 
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a

@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev544](DEV544_MESH_RAYS.md) reduced the ARM stack frame for early mesh rejection from 264 to 16 bytes. On PSTV, the M09 lift averaged 15.01 FPS versus 14.89 before both ray changes. M08 held near 60 FPS. Neither sample establishes a campaign speedup. Dev541 stays public.
+
 [Dev543](DEV543_STATIC_RAYS.md) reduced the time spent on static ray traversal by a paired median of 1.99% on the host. The PSTV reproduced the M09 slowdown at the laboratory lift without the waypoint driver. The change did not establish an FPS improvement. Both tests exited cleanly and restored all tracked files.
 
 [Dev541](DEV541_PLAYER.md) is the [current campaign alpha](../docs/releases/A3.5-dev541.md). The player VPK includes 1,386 compiled programs and expects loose retail fonts. All seven Vita3K installation hashes matched. Both consoles loaded an M05 save and returned through EVA. [Handheld run 05](USB_STREAMING_20261231.md) required a stop at the final Quit dialog. Run 06 quit cleanly on the first confirmation. Campaign acceptance remains open.

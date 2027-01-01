@@ -1197,6 +1197,9 @@ WW3DErrorType MeshClass::Load_W3D(ChunkLoadClass & cload)
 }
 
 
+static bool Cast_Mesh_Geometry(MeshClass *mesh,MeshModelClass *Model,
+	const Matrix3D &validated_world,RayCollisionTestClass &raytest);
+
 /***********************************************************************************************
  * MeshClass::Cast_Ray -- compute a ray intersection with this mesh                            *
  *                                                                                             *
@@ -1227,13 +1230,19 @@ bool MeshClass::Cast_Ray(RayCollisionTestClass & raytest)
 			!Model->Get_Flag(MeshModelClass::ALIGNED) &&
 			!Model->Get_Flag(MeshModelClass::ORIENTED)	)
 	{
-		SphereClass sphere;
-		Model->Get_Bounding_Sphere(&sphere);
 		Vector3 center;
-		Matrix3D::Transform_Vector(validated_world,sphere.Center,&center);
-		if (raytest.Cull_Geometry(center,sphere.Radius * 1.001f + 0.02f)) return false;
+		Matrix3D::Transform_Vector(validated_world,Model->BoundSphereCenter,&center);
+		if (raytest.Cull_Geometry(center,Model->BoundSphereRadius * 1.001f + 0.02f)) return false;
 	}
 
+	return Cast_Mesh_Geometry(this,Model,validated_world,raytest);
+}
+
+// Only the meshes which survived the world-space sphere test need space
+// for two transforms and the ray in model coordinates.
+static __attribute__((noinline)) bool Cast_Mesh_Geometry(MeshClass *mesh,MeshModelClass *Model,
+	const Matrix3D &validated_world,RayCollisionTestClass &raytest)
+{
 	Matrix3D world_to_obj;
 	Matrix3D world=validated_world;
 
@@ -1257,7 +1266,7 @@ bool MeshClass::Cast_Ray(RayCollisionTestClass & raytest)
 	
 	// transform result back into original coordinate system
 	if (hit) {
-		raytest.CollidedRenderObj = this;
+		raytest.CollidedRenderObj = mesh;
 		Matrix3D::Rotate_Vector(world,raytest.Result->Normal, &(raytest.Result->Normal));
 		if (raytest.Result->ComputeContactPoint) {
 			Matrix3D::Transform_Vector(world,raytest.Result->ContactPoint, &(raytest.Result->ContactPoint));

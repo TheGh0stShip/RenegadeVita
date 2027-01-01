@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev544](DEV544_MESH_RAYS.md) · [█████] 5/5 comparison checks complete. The mesh test matched 32,768 cases, the host replay matched 41,486 queries per pass and the ARM package passed verification. Inspected both PSTV scenes. M09 averaged 15.01 FPS and M08 averaged 59.94. No campaign speedup is established. Both runs restored the original executable and 23 tracked files.
+
 [Dev543](DEV543_STATIC_RAYS.md) · [█████] 5/5 comparison checks complete. Six paired host passes agreed on 41,486 queries each. The ARM package, PSTV runs and inspection of the two lift frames are complete. The busy M09 sample averaged 14.89 FPS before and 14.59 after. The simulation ran different numbers of contact checks. Dev541 remains the public build.
 
 [Dev542](USB_STREAMING_20261231.md) · The optional USB loading experiment passed host tests and package verification. Vita3K installed all seven files without a launch. The experiment remains off during performance testing.

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "8cf7b64e36f62141aed85fd52560d91c4e65eeddf355e1596b5a6da41bf9f5fb",
-  "patch_count": 951,
+  "stage_script_sha256": "fb1580e8c15ca7fb7ccc7edabb8a6a989f99e893771d3fee057271610676854f",
+  "patch_count": 952,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4758,7 +4758,12 @@
       "path": "port/patches/wwphys-static-ray-boxes.patch",
       "stage_directory": "",
       "sha256": "f375ab09312dd7ffa3650211e734bdda7b36f96ab781d4404c8afbcd20033fae"
+    },
+    {
+      "path": "port/patches/ww3d2-mesh-ray-stack.patch",
+      "stage_directory": "",
+      "sha256": "ea2d4de776e25aa0bbedfbad290354ba94e8622434551f373784116a7a26444d"
     }
   ],
-  "registry_sha256": "4158ec08def346629283e8b66ec6edb21b5a5bac810bb3704ef55ee825e074e2"
+  "registry_sha256": "0f58376551bc11d158e6f9fbf3cd49a97ac1fc41420520f8dfef0d4427341a1e"
 }

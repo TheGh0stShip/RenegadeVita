@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev543",
+  "milestone": "A3.5-dev544",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 951,
-  "mechanically_patched_upstream_files": 1221,
+  "patch_count": 952,
+  "mechanically_patched_upstream_files": 1222,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1870,6 +1870,7 @@
     "patch-target/ww3d2-beta-transport-hierarchy.patch/ww3d2/hrawanim.cpp",
     "patch-target/ww3d2-dds-block-rows.patch/ww3d2/ddsfile.cpp",
     "patch-target/ww3d2-dds-level-layout.patch/ww3d2/ddsfile.cpp",
+    "patch-target/ww3d2-mesh-ray-stack.patch/ww3d2/mesh.cpp",
     "patch-target/ww3d2-packed-bitmap-pixels.patch/ww3d2/bitmaphandler.h",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.h",
@@ -11573,6 +11574,15 @@
         "wwmath/colmath.h",
         "wwmath/colmathaabox.cpp",
         "wwphys/physaabtreecull.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-mesh-ray-stack.patch",
+      "stage_directory": "",
+      "sha256": "ea2d4de776e25aa0bbedfbad290354ba94e8622434551f373784116a7a26444d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/mesh.cpp"
       ]
     }
   ],

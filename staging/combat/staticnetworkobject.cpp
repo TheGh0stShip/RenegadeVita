@@ -46,6 +46,17 @@
 #include "vistable.h"
 #include "networkobjectmgr.h"
 #include "apppackettypes.h"
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "vita/a30_vita_runtime.h"
+
+static void Trace_Door_Transition(const char *stage, int id, int state, bool applied)
+{
+	static unsigned samples = 0;
+	if (samples >= 72U || (state != STATE_OPENING_DOOR && state != STATE_CLOSING_DOOR)) return;
+	++samples;
+	A30_Vita_Log("A4 door: stage=%s id=%d state=%d applied=%d\n", stage, id, state, int(applied));
+}
+#endif
 
 
 ////////////////////////////////////////////////////////////////
@@ -466,6 +477,9 @@ DoorNetworkObjectClass::Import_Rare (BitStreamClass &packet)
 			//	Set the new state
 			//
 			bool success = door->Set_State (DoorState);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			Trace_Door_Transition("import", Get_Network_ID(), DoorState, success);
+#endif
 			if (!success) {
 				WWDEBUG_SAY(("DoorNetworkObjectClass::Import_Rare -- Door state changed failed to apply\n"));
 			}
@@ -494,6 +508,9 @@ DoorNetworkObjectClass::Export_Rare (BitStreamClass &packet)
 	//	Send the state
 	//
 	packet.Add (DoorState, BITPACK_DOOR_STATE);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	Trace_Door_Transition("export", Get_Network_ID(), DoorState, true);
+#endif
 	return ;
 }
 

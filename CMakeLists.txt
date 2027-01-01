@@ -69,6 +69,8 @@ set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   port/platform/vita/renegade_vita_kernels.cpp
   staging/ww3d2/assetmgr.cpp
   staging/combat/hud.cpp
+  staging/combat/basecontroller.cpp
+  staging/combat/staticnetworkobject.cpp
   staging/commando/sctextobj.cpp
   staging/wwaudio/WWAudio.cpp
   staging/commando/nicenum.cpp

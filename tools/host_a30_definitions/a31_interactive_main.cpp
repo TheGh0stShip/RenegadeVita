@@ -191,6 +191,7 @@ void Campaign_Pilot_Survey_Walk(const char *spec, unsigned milliseconds);
 #include "a35_level_first_use.h"
 #include "a31_play_loads.h"
 #include "a31_shared_files.h"
+#include "lan_scene_probe.h"
 #include "first_use_list_probe.h"
 #include "a35_recorded_first_use.h"
 
@@ -1858,12 +1859,14 @@ static int Run_Session(int argc, char **argv)
 	const bool remote_client = tt_world || remote_admission || (argc == 8 && (strcmp(argv[6], "REMOTE_CLIENT_SMOKE") == 0 ||
 		strcmp(argv[6], "REMOTE_CLIENT_PURCHASE_SMOKE") == 0));
 	const bool remote_smoke = remote_server || remote_client;
+	const bool local_scene = argc == 8 && getenv("A31_HOST_LOCAL_SCENE") &&
+		(!strcmp(argv[6], "REMOTE_SERVER_SMOKE") || !strcmp(argv[6], "REMOTE_CLIENT_SMOKE"));
 	const bool harvester_lifetime = argc == 7 && strcmp(argv[6], "HARVESTER_LIFETIME_SMOKE") == 0;
 	const bool tt_soldier_smoke = argc == 7 && strcmp(argv[6], "TT_SOLDIER_STATE_SMOKE") == 0;
 	const bool tt_vehicle_smoke = argc == 7 && strcmp(argv[6], "TT_VEHICLE_STATE_SMOKE") == 0;
 	unsigned remote_port = 0;
 	bool tt_client_request = false;
-	if (remote_purchase && strchr(argv[7], ':')) return 2; // Isolated loopback experiment only.
+	if ((remote_purchase || local_scene) && strchr(argv[7], ':')) return 2; // Isolated loopback experiment only.
 	RenegadeNetworkProvider::Endpoint remote_endpoint;
 	remote_endpoint.Address = INADDR_LOOPBACK;
 	if (remote_admission || (remote_client && strchr(argv[7], ':') != NULL)) {
@@ -2872,12 +2875,13 @@ static int Run_Session(int argc, char **argv)
 					!remote_join.Complete_World_Load(1, 0))) { passed = false; break; }
 				Print(remote_server ? "remote_server_ready" : "remote_client_world_loaded", true);
 				const bool local_soak = remote_purchase && getenv("A31_HOST_LOCAL_PURCHASE_SOAK");
-				const unsigned required_frames = (tt_soak || local_soak) ? 3600U : 60U;
+				const unsigned required_frames = (tt_soak || local_soak) ? 3600U : local_scene ? 1260U : 60U;
 				const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds((tt_soak || local_soak) ? 180 : 60);
 				int previous_rx = -1;
 				bool received_player = false;
 				unsigned verified_frames = 0;
 				RemotePurchaseProbe purchase_probe;
+				LanSceneProbe scene_probe;
 				bool sent_chat = false, received_chat = false, received_broadcast = false;
 				bool received_team = false;
 				while (std::chrono::steady_clock::now() < deadline) {
@@ -2887,6 +2891,7 @@ static int Run_Session(int argc, char **argv)
 					if (remote_client) {
 						received_player = remote_join.Poll() == A31ClientConnect::InGame;
 						if (received_player) ++verified_frames;
+						if (local_scene && received_player) scene_probe.Tick(false, COMBAT_STAR);
 						// Purchase fixtures are restricted to the local two-process world.
 						if (remote_purchase && received_player && !sent_chat) {
 							WideStringClass text(L"LocalChat348");
@@ -2922,6 +2927,7 @@ static int Run_Session(int argc, char **argv)
 					} else {
 						cPlayer *player = cPlayerManager::Find_Player(L"PS Vita");
 						if (player && player->Get_GameObj()) received_player = true;
+						if (local_scene && player) scene_probe.Tick(true, player->Get_GameObj());
 						if (remote_purchase && player && player->Get_GameObj() && !sent_chat) {
 							// A public message has no individual recipient. Slot zero
 							// on this dedicated server has no corresponding player.
@@ -2935,6 +2941,7 @@ static int Run_Session(int argc, char **argv)
 				}
 				passed = received_player && (remote_server ? cPlayerManager::Count() == 0 :
 					verified_frames >= required_frames) && (!remote_purchase || purchase_probe.Passed());
+				if (local_scene) passed = scene_probe.Passed(remote_server) && passed;
 				if (remote_client) Print_Number("remote_verified_simulation_frames", verified_frames);
 				if (remote_purchase && remote_client) {
 					Print("remote_public_chat_echo", received_chat);

@@ -1,6 +1,6 @@
 # Campaign beta readiness · 2027-01-01
 
-[Dev550](../DEV550_LAN_JOIN.md) recorded a shared score and six map changes on a PS TV host and handheld client. A TT 4.8 PC joined Walls. Verify door animation, terminal detail, result layout and damage announcements. Rejoin and unmodified PC checks remain open. No full pairing has passed.
+[Dev552](../DEV552_LAN_GAMEPLAY.md) confirmed the Field door opening on the handheld, a PS TV crossing on Field and Walls, and an uncropped Nod result screen on both. Both consoles hosted and the PS TV rejoined. Verify a handheld walkthrough, GDI results and physical attack audio. [Dev550](../DEV550_LAN_JOIN.md) had one TT 4.8 PC join. No full pairing has passed.
 
 [Dev548](../DEV548_MESH_BOUNDS.md) still misses the frame budget in the
 M09 lift on PSTV and in M11 on the handheld. Keep grouping disabled.

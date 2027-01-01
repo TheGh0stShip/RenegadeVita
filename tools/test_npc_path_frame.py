@@ -22,6 +22,9 @@ class NpcPathFrameTests(unittest.TestCase):
 #define RENEGADE_FRAME_PROFILE(name) do {} while (0)
 std::string events;
 bool toggle = false;
+bool multiplayer = false;
+#define IS_MULTIPLAY multiplayer
+struct NetworkObjectMgrClass { static void Think() { events += 'O'; } };
 enum { INPUT_FUNCTION_MENU_TOGGLE };
 struct Vector3 { int marker; };
 struct Camera { Vector3 Get_Position() { return {73}; } } camera;
@@ -66,6 +69,10 @@ void A31_Interactive_Run_Simulation_Frame() @FRAME_BODY@
 int main() {
     A31_Interactive_Run_Simulation_Frame();
     assert(events == "TIPCNSR");
+    events.clear(); multiplayer = true;
+    A31_Interactive_Run_Simulation_Frame();
+    assert(events == "TIPCNSOR");
+    multiplayer = false;
     events.clear(); mode.active = false;
     A31_Interactive_Run_Simulation_Frame();
     assert(events == "TIN");

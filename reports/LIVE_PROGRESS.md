@@ -1,6 +1,8 @@
 # Live engineering progress
 
 
+[Dev552](DEV552_LAN_GAMEPLAY.md) · [██████] 6/6 door checks complete. The handheld showed the Field door opening on USB. The PS TV crossed the Walls refinery threshold in both directions. All 11 door updates matched. Both builds exited cleanly and both devices were restored. The corrected build passed 2,510 tests, 89 sanitizer probes and 19 + 7 artifact checks. Next, test original AI players in LAN and Practice, then audit shared campaign state. Attack alerts still need live audio evidence.
+
 [Dev550](DEV550_LAN_JOIN.md) · [██████] 6/6 LAN join checks complete. The handheld joined the PS TV. Both showed the same 28–0 score and bound players after six map changes. A TT 4.8 PC joined Walls. Both consoles passed restoration. The supervisor ended both titles at the test limit. All six full pairing checks remain open. Next, trace the closed door, reduced detail, cropped results and missing damage alerts.
 
 [Dev549](DEV549_LAN_DISCOVERY.md) · [██████] 6/6 discovery and exit checks complete. Both consoles found an adapter, opened discovery sockets and exchanged announcements. The PSTV hosted Field, the Vita displayed the game and the PSTV returned to the browser. Both consoles exited cleanly and passed restoration. The handheld did not load the map. The PC game exited at startup. Next, service pending LAN clients in the original menu, then check both host directions.

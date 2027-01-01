@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5b92b1ba80fc7726bc89b2124c0460357161ff574a11f45845e6e53549bc3a46",
-  "patch_count": 971,
+  "stage_script_sha256": "02f4d8d1626f84682399fd7366d1035cc24c9f4ad250c517c1e2ddd75aa3cb3b",
+  "patch_count": 974,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4858,7 +4858,22 @@
       "path": "port/patches/commando-lan-connect.patch",
       "stage_directory": "",
       "sha256": "fe4ac296863ae9b83f9e0b881bbc69ead14781a983ee7e9d5794990988acc160"
+    },
+    {
+      "path": "port/patches/combat-lan-doors.patch",
+      "stage_directory": "",
+      "sha256": "86d5a4eb1b818d1956e9534a7777ac792943b7b2b6cbb40f124752604705fa42"
+    },
+    {
+      "path": "port/patches/combat-lan-damage-announcements.patch",
+      "stage_directory": "",
+      "sha256": "0b7e97410ba1c7c1c164c9d0e2387bb4543a0536007479cd5e09f1bcc4fcde89"
+    },
+    {
+      "path": "port/patches/commando-lan-results.patch",
+      "stage_directory": "",
+      "sha256": "16127483a4f910f9fbf1e83f4fa328e9cf3d4de8e9e61172804f275aa85794b7"
     }
   ],
-  "registry_sha256": "1ed1a73c8fb9c8239c487acff31f96c176b3e52476ebf7a5121e9b85934fbaf5"
+  "registry_sha256": "29adf15fc713a522740811f097d639dc592ab2a218dcb896e71c9ab8f3577624"
 }

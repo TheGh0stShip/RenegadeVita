@@ -2,7 +2,7 @@
 
 ## January 1, 2027
 
-[Dev550](DEV550_LAN_JOIN.md) joined the PS TV host and handheld over LAN. Verify door animation, terminal and door textures, results layout and base warnings. Repeat with swapped hosts and test rejoining, duplicate names, refusals and round changes. A TT 4.8 PC joined a match. The unmodified retail PC has yet to play.
+[Dev552](DEV552_LAN_GAMEPLAY.md) confirmed door animation on the handheld and PS TV, a PS TV walkthrough and the Nod results layout. Check a full handheld walkthrough, GDI results, additional terminals and both spoken attack warnings. Each console has hosted LAN. Test more rejoin, refusal and duplicate name cases. A TT 4.8 PC joined dev550. Stock PC startup and both PC host directions are unresolved. Bot settings and a co-op campaign remain open.
 
 The M09 lift and M11 still miss the frame budget. Verify moving scenes at comparable graphics settings. Check M11 screen images and the M03 lighting difference against retail. Check button prompts and controller mapping on both consoles.
 

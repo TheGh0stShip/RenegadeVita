@@ -1,4 +1,81 @@
 {
+  "dev552_lan_gameplay_20270101": {
+    "build": "A3.5-dev552",
+    "report": "reports/DEV552_LAN_GAMEPLAY.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 464,
+      "tests_run": 2510,
+      "asan_ubsan": 84,
+      "tsan": 5
+    },
+    "arm": {
+      "elf_sha256": "762a8188b213f45b8ebc4bf7311a36a873c9b66bba9f0837b137bd385a919a19",
+      "eboot_sha256": "7b67c79fa09f3ca9c60d7f87c875df31203250f422c4b031b9769dfdca810ac0",
+      "vpk_sha256": "762e3aef41651103353cbfe02055def995c62f26fc885c2286b2cc7fae5a588f",
+      "vpk_bytes": 6967957,
+      "identity_checks": 19,
+      "vita3k_checks": 7,
+      "shader_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903"
+    },
+    "physical": {
+      "dev551_handheld": {
+        "sha256": "29716e12e82bb8644727a1580f4626fa67d99f20b07c181ad900e395fb3f1a0f",
+        "clean_exit": true,
+        "physical_files_verified": 29,
+        "round_reloads": 3,
+        "joins": 0,
+        "control_releases": 18
+      },
+      "dev551_pstv": {
+        "sha256": "b9dc1bf91f9447b389e9fb87e817605ae546883d660f60fe54f828030f831865",
+        "clean_exit": true,
+        "physical_files_verified": 23,
+        "round_reloads": 2,
+        "joins": 2,
+        "control_releases": 38
+      },
+      "dev552_handheld": {
+        "sha256": "ed4e37bb8fe50e348fae318486d2d608e607b20600c15088e9aa7e32683d9f97",
+        "clean_exit": true,
+        "physical_files_verified": 29,
+        "round_reloads": 1,
+        "joins": 1,
+        "control_releases": 62
+      },
+      "dev552_pstv": {
+        "sha256": "902c7d28b929deb456b179589717cc1af6e390c3543fb043ceacd35a613a7c41",
+        "clean_exit": true,
+        "physical_files_verified": 23,
+        "round_reloads": 1,
+        "joins": 0,
+        "control_releases": 25
+      }
+    },
+    "lan": {
+      "physical_roles": [
+        "PS Vita hosted Field and Walls (551)",
+        "PS TV hosted Field and Walls (552)"
+      ],
+      "verified_door_exports_and_imports": 11,
+      "ps_tv_rejoin": true,
+      "results_visible": [
+        "Nod"
+      ],
+      "attack_alerts": "host replay only",
+      "stock_pc": "startup failed",
+      "bot_configuration": false,
+      "campaign_coop": false
+    },
+    "dev551": {
+      "vpk_sha256": "f87d5fce9319397c8d15ac29c5998eedb1a5e3e2f4ddec73ff4680ea0d3e2481",
+      "eboot_sha256": "47b0c14c9fe5682f82d0b5c437fec1d26e026dff150a01af3d334f8119e02bc6",
+      "checkpoint_define_contract": "failed on dev551 and corrected in dev552"
+    }
+  },
   "dev550_lan_join_20270101": {
     "build": "A3.5-dev550",
     "report": "reports/DEV550_LAN_JOIN.md",

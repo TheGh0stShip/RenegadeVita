@@ -365,9 +365,15 @@ static void Make_Opaque_DXT1(unsigned w, unsigned h, unsigned levels) {
 
 static void Check_Texture_Detail() {
 	for (const char *name : {"IF_RENLOGO.TGA","ui\\IF_MenuParts9.tga","IF_ScanLine2.tga",
-		"ui/Hud_WinScreen.dds","dsp_metdrums.tga","data:DSP_METDRUMS.DDS"})
+		"ui/Hud_WinScreen.dds","dsp_metdrums.tga","data:DSP_METDRUMS.DDS",
+		"buildings/nod_tridoor1.tga","Mp\\HND_DOOR.DDS","OB_E_DOOR.tga",
+		"AGD_pct_master.dds","atr_pct_master.tga","bar_pct_master.tga",
+		"com_pct_master.dds","hnd_pct_master.dds","OBL_PCT_MASTER.TGA",
+		"data:pwr_pct_master.tga","ref_pct_master.dds","wep_pct_master.dds"})
 		assert(Loader::DDS_Keep_Full_Detail(name));
-	for (const char *name : {"cliff.tga","if_dir/ground.dds","dsp_metdrums2.tga"})
+	for (const char *name : {"cliff.tga","if_dir/ground.dds","dsp_metdrums2.tga",
+		"mod_pct_master.dds","pwr_pct_master_detail.tga","nod_tridoor1.dds.bak",
+		"hnd_door2.dds","nod_tridoor1/ground.dds","hnd_door","ob_e_door.tga.dds"})
 		assert(!Loader::DDS_Keep_Full_Detail(name));
 	for (unsigned f : {D3DFMT_DXT1, D3DFMT_DXT3, D3DFMT_DXT5}) {
 		for (bool linear : {false,true}) for (unsigned setting : {0U,1U,2U}) {
@@ -448,7 +454,8 @@ static void Check_Texture_Detail() {
 			}
 		}
 	}
-	for (const char *name : {"if_renlogo.dds","HUD_full.dds","dsp_metdrums.dds"}) {
+	for (const char *name : {"if_renlogo.dds","HUD_full.dds","dsp_metdrums.dds",
+		"pwr_pct_master.dds","hnd_door.dds","nod_tridoor1.dds","wep_pct_master.dds"}) {
 		calls = {}; calls.native_disabled = true; Make_Opaque_DXT1(64,64,7);
 		Archive::expected_dds = name;
 		auto *t = Loader::Load_DDS_Texture(name,TextureClass::MIP_LEVELS_ALL,nullptr,2);

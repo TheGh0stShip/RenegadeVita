@@ -12,6 +12,7 @@
 #include "lightenvironment.h"
 #include "debug.h"
 #include "cnetwork.h"
+#include "networkobjectmgr.h"
 #include "gamemode.h"
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 #include "a4_frontend_lifecycle_boundary.h"
@@ -1015,6 +1016,12 @@ void A31_Interactive_Run_Simulation_Frame()
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 	DialogMgrClass::On_Frame_Update();
 #endif
+	// mainloop.cpp polls static animation changes after Combat and WWUI.
+	// Door and elevator wrappers queue transitions for the next packet pass.
+	if (IS_MULTIPLAY) {
+		RENEGADE_FRAME_PROFILE("Vita Sim Network Objects");
+		NetworkObjectMgrClass::Think();
+	}
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 	const uint64_t combat_end_us = sceKernelGetProcessTimeWide();
 	for (unsigned kind = 0U; kind < 6U; ++kind) {

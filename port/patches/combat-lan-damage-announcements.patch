@@ -1,0 +1,148 @@
+--- a/combat/basecontroller.cpp
++++ b/combat/basecontroller.cpp
+@@ -59,2 +59,5 @@
+ #include "CNCModeSettings.h"
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++#include "vita/a30_vita_runtime.h"
++#endif
+ 
+@@ -158,2 +161,7 @@
+ 
++	// The interval limits repeats, including after a map change. No
++	// category has been announced yet in this round.
++	AnnouncedAlliedBldgDamageTime = AnnouncedEnemyBldgDamageTime = -1.0f;
++	AnnouncedAlliedVehicleDamageTime = AnnouncedEnemyVehicleDamageTime = -1.0f;
++
+ 	//
+@@ -211,2 +219,11 @@
+ ////////////////////////////////////////////////////////////////
++static void Announce_Damage(BaseControllerClass &base, int report, int interval, float &last)
++{
++	if (!report || interval <= 0) return;
++	const float seconds = TimeManager::Get_Total_Seconds();
++	if (last >= 0.0f && seconds >= last && seconds - last < interval) return;
++	last = seconds;
++	base.Play_Announcement(report);
++}
++
+ void BaseControllerClass::On_Building_Damaged(BuildingGameObj* building)
+@@ -214,28 +231,9 @@
+ 	const BuildingGameObjDef& def = building->Get_Definition();
+-
+-	// Annouce the damage report if we haven't done so recently.
+-	if (AnnounceInterval > 0) {
+-		if (COMBAT_STAR) {
+-			int playersTeam = COMBAT_STAR->Get_Player_Type();
+-			bool isAllied = (playersTeam == PlayerType);
+-		
+-			float seconds = TimeManager::Get_Total_Seconds();
+-			int elapsed = 0;
+-
+-			if (isAllied) {
+-				elapsed = (int)(seconds - AnnouncedAlliedBldgDamageTime);
+-			} else {
+-				elapsed = (int)(seconds - AnnouncedEnemyBldgDamageTime);
+-			}
+-		
+-			if (elapsed >= AnnounceInterval) {
+-				Play_Announcement(def.Get_Damage_Report(playersTeam));
+-
+-				if (isAllied) {
+-					AnnouncedAlliedBldgDamageTime = seconds;
+-				} else {
+-					AnnouncedEnemyBldgDamageTime = seconds;
+-				}
+-			}
+-		}
++	// Joining with an already damaged building supplies an initial state,
++	// not a hit. pkthandlers stamps it after importing the entire object.
++	if (COMBAT_STAR && (CombatManager::I_Am_Server() ||
++		building->Get_Last_Clientside_Update_Time() != 0)) {
++		const int team = COMBAT_STAR->Get_Player_Type();
++		Announce_Damage(*this, def.Get_Damage_Report(team), AnnounceInterval,
++			team == PlayerType ? AnnouncedAlliedBldgDamageTime : AnnouncedEnemyBldgDamageTime);
+ 	}
+@@ -321,28 +319,8 @@
+ {
+-	// Annouce the damage report if we haven't done so recently.
+-	if (AnnounceInterval > 0) {
+-		if (COMBAT_STAR) {
+-			int playersTeam = COMBAT_STAR->Get_Player_Type();
+-			bool isAllied = (playersTeam == PlayerType);
+-		
+-			float seconds = TimeManager::Get_Total_Seconds();
+-			int elapsed = 0;
+-
+-			if (isAllied) {
+-				elapsed = (int)(seconds - AnnouncedAlliedBldgDamageTime);
+-			} else {
+-				elapsed = (int)(seconds - AnnouncedEnemyBldgDamageTime);
+-			}
+-		
+-			if (elapsed >= AnnounceInterval) {
+-				const VehicleGameObjDef& def = vehicle->Get_Definition();
+-				Play_Announcement(def.Get_Damage_Report(playersTeam));
+-
+-				if (isAllied) {
+-					AnnouncedAlliedBldgDamageTime = seconds;
+-				} else {
+-					AnnouncedEnemyBldgDamageTime = seconds;
+-				}
+-			}
+-		}
++	// The harvester has its own cooldown. A recent factory warning
++	// must not suppress the first warning about a different target.
++	if (COMBAT_STAR) {
++		const int team = COMBAT_STAR->Get_Player_Type();
++		Announce_Damage(*this, vehicle->Get_Definition().Get_Damage_Report(team), AnnounceInterval,
++			team == PlayerType ? AnnouncedAlliedVehicleDamageTime : AnnouncedEnemyVehicleDamageTime);
+ 	}
+@@ -1161,3 +1139,13 @@
+ 		if (soundID > 0) {
+-			WWAudioClass::Get_Instance()->Create_Instant_Sound(soundID, Matrix3D(1));
++			const int voice = WWAudioClass::Get_Instance()->Create_Instant_Sound(soundID, Matrix3D(1));
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++			static unsigned samples = 0;
++			if (samples < 48U) {
++				++samples;
++				A30_Vita_Log("A4 base: report=%d sound=%d created=%d team=%d\n",
++					text_id, soundID, int(voice != 0), PlayerType);
++			}
++#else
++			(void)voice;
++#endif
+ 		}
+--- a/combat/vehicle.cpp
++++ b/combat/vehicle.cpp
+@@ -82,2 +82,5 @@
+ #include "basecontroller.h"
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++#include "refinerygameobj.h"
++#endif
+ #include "string_ids.h"
+@@ -1388,2 +1391,6 @@
+ {
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	const float old_health = Get_Defense_Object()->Get_Health();
++	const float old_shield = Get_Defense_Object()->Get_Shield_Strength();
++#endif
+ 	SmartGameObj::Import_Occasional(packet);
+@@ -1402,2 +1409,18 @@
+ 	}
++
++	// Only the server attaches the refinery's harvesting AI. Relay the
++	// replicated loss to the original refinery on clients without giving
++	// them an AI controller or changing the network representation.
++	if (!CombatManager::I_Am_Client() || CombatManager::I_Am_Server() ||
++		old_health <= 0.0f || Is_Delete_Pending() || Get_Last_Clientside_Update_Time() == 0) return;
++	const float health = Get_Defense_Object()->Get_Health();
++	const float shield = Get_Defense_Object()->Get_Shield_Strength();
++	if (health + shield >= old_health + old_shield) return;
++	BaseControllerClass *base = BaseControllerClass::Find_Base(Get_Player_Type());
++	BuildingGameObj *building = base ? base->Find_Building(BuildingConstants::TYPE_REFINERY) : NULL;
++	RefineryGameObj *refinery = building ? building->As_RefineryGameObj() : NULL;
++	if (!refinery || refinery->Get_Harvester_Def_ID() != int(Get_Definition().Get_ID()) ||
++		refinery->Get_Harvester_Vehicle() == this) return;
++	if (health > 0.0f) refinery->On_Harvester_Damaged(this);
++	else refinery->On_Harvester_Destroyed(this);
+ #endif

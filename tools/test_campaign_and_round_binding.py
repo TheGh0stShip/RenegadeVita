@@ -161,6 +161,94 @@ int main(){
 }
 """)
 
+    def test_damage_repeat_timer_and_clock_reset(self):
+        source = (ROOT / "staging/combat/basecontroller.cpp").read_text()
+        timer = source[source.index("static void Announce_Damage("):
+                       source.index("void BaseControllerClass::On_Building_Damaged(")]
+        run_cpp(r"""
+#include <cassert>
+static float now = 0;
+struct TimeManager { static float Get_Total_Seconds() { return now; } };
+struct BaseControllerClass {
+    int last = -1, calls = 0;
+    void Play_Announcement(int report) { last=report; ++calls; }
+};
+""" + timer + r"""
+int main() {
+    BaseControllerClass base;
+    float building = -1, vehicle = -1;
+    Announce_Damage(base, 0, 30, building);
+    Announce_Damage(base, 1, 0, building);
+    assert(base.calls == 0 && building == -1);
+    Announce_Damage(base, 1, 30, building);
+    now = 7;
+    Announce_Damage(base, 1, 30, building);
+    Announce_Damage(base, 2, 30, vehicle);
+    assert(base.calls == 2 && base.last == 2);
+    now = 29.99f;
+    Announce_Damage(base, 1, 30, building);
+    assert(base.calls == 2);
+    now = 30;
+    Announce_Damage(base, 1, 30, building);
+    Announce_Damage(base, 2, 30, vehicle);
+    assert(base.calls == 3 && base.last == 1);
+    now = 0;
+    Announce_Damage(base, 2, 30, vehicle);
+    assert(base.calls == 4 && base.last == 2);
+}
+""")
+
+    def test_results_camera_and_layout(self):
+        source = (ROOT / "staging/commando/dlgcncwinscreen.cpp").read_text()
+        camera = source[source.index("if (CameraClass *camera = WinScreenBackdrop."):].split("\n\t}", 1)[0] + "}"
+        labels = source[source.index("const int labels[]"):].split("\n\t}", 1)[0] + "}"
+        run_cpp(r"""
+#include <cassert>
+#include <cmath>
+#define DEG_TO_RAD(x) ((x)*3.14159265f/180.f)
+struct CameraClass {
+    float x=0, y=0;
+    void Set_View_Plane(float a,float b) { x=a; y=b; }
+};
+struct Backdrop {
+    CameraClass cam;
+    CameraClass *Peek_Camera() { return &cam; }
+} WinScreenBackdrop;
+using DWORD=unsigned;
+enum { IDC_TITLE_TEXT_1, IDC_TITLE_TEXT_2, IDC_MENU_TEXT_NEXT_MAP, SS_CENTER=1, SS_TYPEMASK=31 };
+struct RectClass {
+    float Left, Top, Right, Bottom;
+    float Width() const { return Right-Left; }
+} rect;
+struct DialogControlClass {
+    RectClass box{90,24,192,50};
+    DWORD style=0x200;
+    auto Get_Style() { return style; }
+    void Set_Style(DWORD s) { style=s; }
+    auto Get_Window_Rect() { return box; }
+    void Set_Window_Rect(RectClass b) { box=b; }
+} controls[3];
+auto Get_Rect() { return rect; }
+auto Get_Dlg_Item(int id) { assert(id>=0 && id<3); return &controls[id]; }
+void Layout() {
+""" + camera + "\n" + labels + r"""
+}
+int main() {
+    RectClass sizes[]={{0,0,960,544},{0,0,800,600},{88,30,728,510}};
+    for (auto box:sizes) {
+        rect=box;
+        Layout();
+        assert(fabs(WinScreenBackdrop.cam.y-DEG_TO_RAD(33.75f))<0.0001f);
+        for (auto control:controls) {
+            assert(control.style==0x201);
+            assert(fabs(control.box.Left+control.box.Right-rect.Left-rect.Right)<0.01f);
+            assert(control.box.Left>rect.Left+rect.Width()*62.f/400.f);
+            assert(control.box.Top==24 && control.box.Bottom==50);
+        }
+    }
+}
+""")
+
     def test_win_before_teams(self):
         def body(file, signature):
             src = (ROOT / 'staging/commando' / file).read_text(encoding='latin1')

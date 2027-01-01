@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev550",
+  "milestone": "A3.5-dev552",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -807,8 +807,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 971,
-  "mechanically_patched_upstream_files": 1254,
+  "patch_count": 974,
+  "mechanically_patched_upstream_files": 1259,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1524,6 +1524,9 @@
     "patch-target/combat-beta-message-window-resolution.patch/combat/messagewindow.cpp",
     "patch-target/combat-conversation-category-ownership.patch/combat/conversationmgr.cpp",
     "patch-target/combat-inventory-empty-save.patch/combat/weapons.cpp",
+    "patch-target/combat-lan-damage-announcements.patch/combat/basecontroller.cpp",
+    "patch-target/combat-lan-damage-announcements.patch/combat/vehicle.cpp",
+    "patch-target/combat-lan-doors.patch/combat/staticnetworkobject.cpp",
     "patch-target/combat-logan-observer-format.patch/combat/action.cpp",
     "patch-target/combat-m05-gunner-head.patch/combat/scriptcommands.cpp",
     "patch-target/combat-pickup-control-owner.patch/combat/soldier.cpp",
@@ -1643,6 +1646,8 @@
     "patch-target/commando-lan-presence.patch/commando/lanchat.cpp",
     "patch-target/commando-lan-presence.patch/commando/netinterface.cpp",
     "patch-target/commando-lan-presence.patch/wwnet/netutil.cpp",
+    "patch-target/commando-lan-results.patch/commando/dlgcncwinscreen.cpp",
+    "patch-target/commando-lan-results.patch/commando/lanchat.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.h",
     "patch-target/controls-a50-profile-recovery.patch/commando/dlgcontrols.cpp",
@@ -11801,6 +11806,35 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "commando/dlgmplangamelist.cpp",
+        "commando/lanchat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-lan-doors.patch",
+      "stage_directory": "",
+      "sha256": "86d5a4eb1b818d1956e9534a7777ac792943b7b2b6cbb40f124752604705fa42",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/staticnetworkobject.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-lan-damage-announcements.patch",
+      "stage_directory": "",
+      "sha256": "0b7e97410ba1c7c1c164c9d0e2387bb4543a0536007479cd5e09f1bcc4fcde89",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/basecontroller.cpp",
+        "combat/vehicle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-lan-results.patch",
+      "stage_directory": "",
+      "sha256": "16127483a4f910f9fbf1e83f4fa328e9cf3d4de8e9e61172804f275aa85794b7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgcncwinscreen.cpp",
         "commando/lanchat.cpp"
       ]
     }

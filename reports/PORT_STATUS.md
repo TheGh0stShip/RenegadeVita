@@ -2,6 +2,8 @@
 
 ## January 1, 2027
 
+[Dev552](DEV552_LAN_GAMEPLAY.md) restored door updates to multiplayer clients. The handheld captured the opening on Field. A PS TV crossed on Field as a client and on Walls as a host. Both devices displayed the complete Nod banner. Test spoken warnings, the GDI banner and the remaining PC pairings. The public alpha remains dev541.
+
 [Dev550](DEV550_LAN_JOIN.md) brought the PS TV host and handheld client through six LAN map changes. A TT 4.8 PC joined Walls. The handheld still showed a closed door during passage, the winner banner was cropped and the unmodified retail PC test remains open.
 
 [Dev549](DEV549_LAN_DISCOVERY.md) restores LAN discovery on the handheld, suggests distinct editable names and fixes leaving a hosted game on PSTV. The handheld displayed the PSTV match on Field. A two-player session remains open.

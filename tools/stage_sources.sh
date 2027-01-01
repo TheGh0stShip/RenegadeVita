@@ -3649,6 +3649,25 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/commando/dlgmplangamelist.cpp" | cut -d' ' -f1)" = "5c5533d86c32ce570d728f05e9a5d0401f1d7ae5bae66b31b5b7d0d294a7e36d"
 test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "c1ddb69112478a62b113f31c7f6db7f73e401ce96d5c51b0c5ff57fb6d5474cf"
 
+test "$(sha256sum "$rv_stage/combat/staticnetworkobject.cpp" | cut -d' ' -f1)" = "8b944bb48693e675d85d6f49de18d7bda269a46415e1121be47a8964bbe6ade9"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-lan-doors.patch"
+test "$(sha256sum "$rv_stage/combat/staticnetworkobject.cpp" | cut -d' ' -f1)" = "fc17231b7f6aa314c51d78d8ed765ba2c18ee4903b7007f0c2fa821e3ee15e60"
+
+test "$(sha256sum "$rv_stage/combat/basecontroller.cpp" | cut -d' ' -f1)" = "150b0aa7fc281e3d5d607c330d967ee0d1df489f5323eea2aadc1108fc95628b"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "e0bde5189b824336c0c8f1b16f49f136850185a02e8a8194030128ddfc7bc137"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-lan-damage-announcements.patch"
+test "$(sha256sum "$rv_stage/combat/basecontroller.cpp" | cut -d' ' -f1)" = "de4ec3c32ce65643830c1dde4a54f962ca4da725b0a1a7e95363380c681c09a3"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "d9d9384067173826508a7ffb4b1ac1624726654fafd05e30ba8004ee084c5a91"
+
+test "$(sha256sum "$rv_stage/commando/dlgcncwinscreen.cpp" | cut -d' ' -f1)" = "21c344ae5bfaa1917fc71d8323db3a3f507a1c0db851fe94ef2b85b128d16a8d"
+test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "c1ddb69112478a62b113f31c7f6db7f73e401ce96d5c51b0c5ff57fb6d5474cf"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-lan-results.patch"
+test "$(sha256sum "$rv_stage/commando/dlgcncwinscreen.cpp" | cut -d' ' -f1)" = "4ad5808b3d6c3a81b29136e7b514779f7d7eda7d8ded57b067af0cb950f0d8bd"
+test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "220a8bc5d3b333ee1a7416bdffa0a09dd0da6136203eb02e4b10916340506752"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/wwsaveload/persistfactory.h" "$rv_stage/wwsaveload/PersistFactory.h"

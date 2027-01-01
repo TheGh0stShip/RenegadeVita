@@ -47,6 +47,7 @@
 #include "assetmgr.h"
 #include "dialogresource.h"
 #include "menubackdrop.h"
+#include "camera.h"
 #include "listctrl.h"
 #include "gamemode.h"
 #include "renegade_optional_network_modes.h"
@@ -108,6 +109,13 @@ CNCWinScreenMenuClass::CNCWinScreenMenuClass (void)	:
 	BlackoutRenderer.Get_Shader ()->Set_Depth_Compare (ShaderClass::PASS_ALWAYS);
 	BlackoutRenderer.Add_Quad (Render2DClass::Get_Screen_Resolution (), RGBA_TO_INT32 (0, 0, 0, 200));
 	WinScreenBackdrop.Clear_Screen (false);
+	// Both banner models were framed for the original 400 x 300 dialog.
+	// Keep its vertical field of view on the banner's own camera. The
+	// background, the lists and the gameplay camera retain their framing.
+	if (CameraClass *camera = WinScreenBackdrop.Peek_Camera()) {
+		const float hfov = DEG_TO_RAD(45.0F);
+		camera->Set_View_Plane(hfov, hfov * (300.0F / 400.0F));
+	}
 
 	//
 	//	Load the correct banner
@@ -156,6 +164,19 @@ CNCWinScreenMenuClass::~CNCWinScreenMenuClass (void)
 void
 CNCWinScreenMenuClass::On_Init_Dialog (void)
 {
+	// Align the result and the next map with the middle of the two lists.
+	// Leave the outer sixth on either side free for the Quit button.
+	const int labels[] = { IDC_TITLE_TEXT_1, IDC_TITLE_TEXT_2, IDC_MENU_TEXT_NEXT_MAP };
+	for (int id : labels) {
+		DialogControlClass *label = Get_Dlg_Item(id);
+		if (!label) continue;
+		RectClass bounds = label->Get_Window_Rect();
+		bounds.Left = Get_Rect().Left + Get_Rect().Width() / 6.0F;
+		bounds.Right = Get_Rect().Right - Get_Rect().Width() / 6.0F;
+		label->Set_Style((label->Get_Style() & ~DWORD(SS_TYPEMASK)) | SS_CENTER);
+		label->Set_Window_Rect(bounds);
+	}
+
 	//
 	//	Get a pointer to the list control
 	//
@@ -277,9 +298,6 @@ CNCWinScreenMenuClass::On_Init_Dialog (void)
 			break;
 	}
 
-	Set_Dlg_Item_Text (IDC_TITLE_TEXT_2, win_description);
-
-	WideStringClass game_time_string;
 	Set_Dlg_Item_Text (IDC_TITLE_TEXT_2, win_description);
 
 	//

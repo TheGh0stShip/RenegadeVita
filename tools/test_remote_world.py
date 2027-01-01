@@ -4,12 +4,15 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import time
 
 
-def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak=False):
+def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak=False, scene=False):
+    if scene and purchases:
+        raise ValueError('Select the scene fixture or purchases separately')
     if soak and not purchases:
         raise ValueError('The local soak requires --purchases')
     if Path(map_name).name != map_name or not map_name.lower().endswith('.mix'):
@@ -33,6 +36,10 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak
             mode = f"REMOTE_{role.upper()}_" + ("PURCHASE_SMOKE" if purchases else "SMOKE")
             command = [str(binary.resolve()), str(retail.resolve()), *roots, map_name, mode, str(port)]
             env = os.environ.copy()
+            if scene:
+                env["A31_HOST_LOCAL_SCENE"] = "1"
+            else:
+                env.pop("A31_HOST_LOCAL_SCENE", None)
             if soak:
                 env["A31_HOST_LOCAL_PURCHASE_SOAK"] = "1"
             else:
@@ -61,6 +68,12 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak
                             "a31.remote_client_replicated_star=true" in client_log and
                             "a31.remote_server_observed_disconnect=true" in server_log and
                             "a31.remote_server_created_player=true" in server_log)
+        if scene:
+            doors = [re.findall(r"^scene\.door=(\d+) ", log, re.MULTILINE)
+                     for log in (server_log, client_log)]
+            result["scene"] = (len(doors[0]) == 1 and doors[0] == doors[1] and
+                               "scene.door_moved=1 opened=1 closed=1 announcements=1/1 alerts=1" in client_log)
+            result["passed"] &= result["scene"]
         if soak:
             result["soak"] = True
             result["passed"] &= ("a31.remote_verified_simulation_frames=3600" in client_log and
@@ -94,6 +107,8 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--map", default="Skirmish00.mix")
     parser.add_argument("--purchases", action="store_true")
+    parser.add_argument("--scene", action="store_true",
+                        help="Check an animated door and base warnings on a C&C map with two factories and harvesters")
     parser.add_argument("--soak", action="store_true", help="Verify 3,600 frames and continued updates with --purchases")
     args = parser.parse_args()
-    raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases, args.soak))
+    raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases, args.soak, args.scene))

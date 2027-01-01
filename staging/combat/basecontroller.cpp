@@ -57,6 +57,9 @@
 #include "WWAudio.h"
 #include "MessageWindow.h"
 #include "CNCModeSettings.h"
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "vita/a30_vita_runtime.h"
+#endif
 
 ////////////////////////////////////////////////////////////////
 //	Namespaces
@@ -156,6 +159,11 @@ BaseControllerClass::Initialize (int player_type)
 		AnnounceInterval = 0;
 	}
 
+	// The interval limits repeats, including after a map change. No
+	// category has been announced yet in this round.
+	AnnouncedAlliedBldgDamageTime = AnnouncedEnemyBldgDamageTime = -1.0f;
+	AnnouncedAlliedVehicleDamageTime = AnnouncedEnemyVehicleDamageTime = -1.0f;
+
 	//
 	//	Setup the network ID
 	//
@@ -209,35 +217,25 @@ BaseControllerClass::Reset_Building_List (void)
 //	On_Building_Damaged
 //
 ////////////////////////////////////////////////////////////////
+static void Announce_Damage(BaseControllerClass &base, int report, int interval, float &last)
+{
+	if (!report || interval <= 0) return;
+	const float seconds = TimeManager::Get_Total_Seconds();
+	if (last >= 0.0f && seconds >= last && seconds - last < interval) return;
+	last = seconds;
+	base.Play_Announcement(report);
+}
+
 void BaseControllerClass::On_Building_Damaged(BuildingGameObj* building)
 {
 	const BuildingGameObjDef& def = building->Get_Definition();
-
-	// Annouce the damage report if we haven't done so recently.
-	if (AnnounceInterval > 0) {
-		if (COMBAT_STAR) {
-			int playersTeam = COMBAT_STAR->Get_Player_Type();
-			bool isAllied = (playersTeam == PlayerType);
-		
-			float seconds = TimeManager::Get_Total_Seconds();
-			int elapsed = 0;
-
-			if (isAllied) {
-				elapsed = (int)(seconds - AnnouncedAlliedBldgDamageTime);
-			} else {
-				elapsed = (int)(seconds - AnnouncedEnemyBldgDamageTime);
-			}
-		
-			if (elapsed >= AnnounceInterval) {
-				Play_Announcement(def.Get_Damage_Report(playersTeam));
-
-				if (isAllied) {
-					AnnouncedAlliedBldgDamageTime = seconds;
-				} else {
-					AnnouncedEnemyBldgDamageTime = seconds;
-				}
-			}
-		}
+	// Joining with an already damaged building supplies an initial state,
+	// not a hit. pkthandlers stamps it after importing the entire object.
+	if (COMBAT_STAR && (CombatManager::I_Am_Server() ||
+		building->Get_Last_Clientside_Update_Time() != 0)) {
+		const int team = COMBAT_STAR->Get_Player_Type();
+		Announce_Damage(*this, def.Get_Damage_Report(team), AnnounceInterval,
+			team == PlayerType ? AnnouncedAlliedBldgDamageTime : AnnouncedEnemyBldgDamageTime);
 	}
 
 	//	Notify the team that the base is under attack
@@ -319,32 +317,12 @@ void BaseControllerClass::On_Vehicle_Delivered(VehicleGameObj *vehicle)
 
 void BaseControllerClass::On_Vehicle_Damaged(VehicleGameObj* vehicle)
 {
-	// Annouce the damage report if we haven't done so recently.
-	if (AnnounceInterval > 0) {
-		if (COMBAT_STAR) {
-			int playersTeam = COMBAT_STAR->Get_Player_Type();
-			bool isAllied = (playersTeam == PlayerType);
-		
-			float seconds = TimeManager::Get_Total_Seconds();
-			int elapsed = 0;
-
-			if (isAllied) {
-				elapsed = (int)(seconds - AnnouncedAlliedBldgDamageTime);
-			} else {
-				elapsed = (int)(seconds - AnnouncedEnemyBldgDamageTime);
-			}
-		
-			if (elapsed >= AnnounceInterval) {
-				const VehicleGameObjDef& def = vehicle->Get_Definition();
-				Play_Announcement(def.Get_Damage_Report(playersTeam));
-
-				if (isAllied) {
-					AnnouncedAlliedBldgDamageTime = seconds;
-				} else {
-					AnnouncedEnemyBldgDamageTime = seconds;
-				}
-			}
-		}
+	// The harvester has its own cooldown. A recent factory warning
+	// must not suppress the first warning about a different target.
+	if (COMBAT_STAR) {
+		const int team = COMBAT_STAR->Get_Player_Type();
+		Announce_Damage(*this, vehicle->Get_Definition().Get_Damage_Report(team), AnnounceInterval,
+			team == PlayerType ? AnnouncedAlliedVehicleDamageTime : AnnouncedEnemyVehicleDamageTime);
 	}
 }
 
@@ -1159,7 +1137,17 @@ void BaseControllerClass::Play_Announcement(int text_id)
 		int soundID = (int)translate_obj->Get_Sound_ID();
 
 		if (soundID > 0) {
-			WWAudioClass::Get_Instance()->Create_Instant_Sound(soundID, Matrix3D(1));
+			const int voice = WWAudioClass::Get_Instance()->Create_Instant_Sound(soundID, Matrix3D(1));
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			static unsigned samples = 0;
+			if (samples < 48U) {
+				++samples;
+				A30_Vita_Log("A4 base: report=%d sound=%d created=%d team=%d\n",
+					text_id, soundID, int(voice != 0), PlayerType);
+			}
+#else
+			(void)voice;
+#endif
 		}
 	}
 }

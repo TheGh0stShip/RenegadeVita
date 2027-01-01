@@ -1853,13 +1853,31 @@ bool DDS_Chain_Fits_Loaded_Data(DDSFileClass &dds, const char *filename)
 // may request all levels before WWUI asks for level zero. DSP_METDRUMS
 // is likewise shared by mipmapped props and the no-LOD tower models.
 // Recheck the name on every load so invalidation cannot erase this rule.
-bool DDS_Keep_Full_Detail(const char *filename)
+bool DDS_Keep_Full_Detail(const char *filename, const char **surface = nullptr)
 {
 	const char *name = filename;
 	for (const char *p = filename; *p; ++p)
 		if (*p == '/' || *p == '\\' || *p == ':') name = p + 1;
-	return strncasecmp(name, "if_", 3) == 0 || strncasecmp(name, "hud_", 4) == 0 ||
-		strcasecmp(name, "dsp_metdrums.tga") == 0 || strcasecmp(name, "dsp_metdrums.dds") == 0;
+	if (strncasecmp(name, "if_", 3) == 0 || strncasecmp(name, "hud_", 4) == 0) return true;
+
+	// A terminal fills the view at purchase range. The two door leaves
+	// also share a single small image. Preserve only the stock names,
+	// including TGA model references resolved to DDS by the MIX loader.
+	const char *ext = strrchr(name, '.');
+	if (!ext || (strcasecmp(ext, ".tga") && strcasecmp(ext, ".dds"))) return false;
+	const size_t length = size_t(ext - name);
+	static const char *const full[] = {
+		"dsp_metdrums", "nod_tridoor1", "hnd_door", "ob_e_door",
+		"agd_pct_master", "atr_pct_master", "bar_pct_master", "com_pct_master",
+		"hnd_pct_master", "obl_pct_master", "pwr_pct_master", "ref_pct_master",
+		"wep_pct_master"
+	};
+	for (const char *stem : full) {
+		if (length != strlen(stem) || strncasecmp(name, stem, length) != 0) continue;
+		if (surface) *surface = stem;
+		return true;
+	}
+	return false;
 }
 
 // Reducing an alpha-tested surface can close every opening in a grate.
@@ -1915,8 +1933,14 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 	// Select only existing archive levels after validating the entire file.
 	const unsigned width0 = dds.Get_Width(0U), height0 = dds.Get_Height(0U);
 	unsigned base = 0U;
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	const char *surface = nullptr;
+	const bool keep_detail = DDS_Keep_Full_Detail(filename, &surface);
+#else
+	const bool keep_detail = reduction && DDS_Keep_Full_Detail(filename);
+#endif
 	if (requested_mips == TextureClass::MIP_LEVELS_ALL && reduction > 0U && reduction <= 2U &&
-		!DDS_Keep_Full_Detail(filename) &&
+		!keep_detail &&
 		width0 <= 2048U && height0 <= 2048U &&
 		(width0 & (width0 - 1U)) == 0U && (height0 & (height0 - 1U)) == 0U &&
 		width0 >= 8U && height0 >= 8U && dds.Get_Mip_Level_Count() > 1U &&
@@ -1924,6 +1948,16 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 		while (base < reduction && base + 1U < dds.Get_Mip_Level_Count() &&
 			(width0 >> base) >= 8U && (height0 >> base) >= 8U) ++base;
 	}
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	// Check the actual model request and archive selection, once per load.
+	static unsigned detail_samples = 0;
+	if (detail_samples < 48U && surface) {
+		Vita_Append_A22_Runtime_Breadcrumb("asset-proof",
+			"surface=%s source=%ux%u reduction=%u base=%u",
+			surface, width0, height0, reduction, base);
+		++detail_samples;
+	}
+#endif
 	const unsigned available_mips = dds.Get_Mip_Level_Count() - base;
 	const unsigned mip_count = requested_mips == TextureClass::MIP_LEVELS_ALL ?
 		available_mips : (static_cast<unsigned>(requested_mips) < available_mips ?

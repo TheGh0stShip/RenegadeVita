@@ -80,6 +80,9 @@
 #include "gametype.h"
 #include "globalsettings.h"
 #include "basecontroller.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "refinerygameobj.h"
+#endif
 #include "string_ids.h"
 #include "specialbuilds.h"
 #if defined(__vita__)
@@ -1386,6 +1389,10 @@ void VehicleGameObj::Import_State_Cs(BitStreamClass & packet)
 
 void VehicleGameObj::Import_Occasional(BitStreamClass &packet)
 {
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	const float old_health = Get_Defense_Object()->Get_Health();
+	const float old_shield = Get_Defense_Object()->Get_Shield_Strength();
+#endif
 	SmartGameObj::Import_Occasional(packet);
 	if (packet.Has_Read_Error()) return;
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
@@ -1400,6 +1407,22 @@ void VehicleGameObj::Import_Occasional(BitStreamClass &packet)
 			}
 		}
 	}
+
+	// Only the server attaches the refinery's harvesting AI. Relay the
+	// replicated loss to the original refinery on clients without giving
+	// them an AI controller or changing the network representation.
+	if (!CombatManager::I_Am_Client() || CombatManager::I_Am_Server() ||
+		old_health <= 0.0f || Is_Delete_Pending() || Get_Last_Clientside_Update_Time() == 0) return;
+	const float health = Get_Defense_Object()->Get_Health();
+	const float shield = Get_Defense_Object()->Get_Shield_Strength();
+	if (health + shield >= old_health + old_shield) return;
+	BaseControllerClass *base = BaseControllerClass::Find_Base(Get_Player_Type());
+	BuildingGameObj *building = base ? base->Find_Building(BuildingConstants::TYPE_REFINERY) : NULL;
+	RefineryGameObj *refinery = building ? building->As_RefineryGameObj() : NULL;
+	if (!refinery || refinery->Get_Harvester_Def_ID() != int(Get_Definition().Get_ID()) ||
+		refinery->Get_Harvester_Vehicle() == this) return;
+	if (health > 0.0f) refinery->On_Harvester_Damaged(this);
+	else refinery->On_Harvester_Destroyed(this);
 #endif
 }
 

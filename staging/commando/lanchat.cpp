@@ -288,11 +288,14 @@ void cLanChat::Process_Position_Broadcast(cPacket & packet)
 	bool is_hosting = packet.Get(is_hosting);
 #if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	static unsigned peers = 0;
-	static bool prior_host = false;
+	// Different peers alternate host and client announcements. Log the
+	// first example of each role, then sample once per 60 datagrams.
+	static unsigned roles = 0;
+	const unsigned role = is_hosting ? 2U : 1U;
 	++peers;
-	if (peers <= 2 || prior_host != is_hosting || peers % 60 == 0) {
+	if (!(roles & role) || peers % 60 == 0) {
 		A30_Vita_Log("A4 LAN: received count=%u hosting=%d\n", peers, int(is_hosting));
-		prior_host = is_hosting;
+		roles |= role;
 	}
 #endif
 

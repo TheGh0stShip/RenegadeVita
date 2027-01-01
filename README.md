@@ -69,7 +69,7 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 
 | Build | What we verified |
 | --- | --- |
-| [Dev541 · Current VPK](reports/DEV541_PLAYER.md) | Both consoles ran the release executable with the two loose fonts. The Vita recording shows Single Player and Quit. PSTV loaded an M05 save and returned to the menu through EVA. |
+| [Dev541 · Current VPK](reports/DEV541_PLAYER.md) | Both consoles loaded an M05 save and returned to the menu through EVA. [See the Vita screenshots](docs/HISTORICAL_SCREENSHOT_TIMELINE.md). The handheld follow-up needed a manual stop at the final Quit dialog. |
 | [Dev540 · Texture detail, audio and CPU cores](reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md) | The handheld used 40% less texture memory at the start of M04 and 20% less in M09. The shared M04 opening showed no clear FPS change. |
 | [Dev539 · Textures and M09–M11](reports/DEV539_RENDERING_AND_ESCORTS.md) | Fixes incorrect texture layers, reduces peak DDS loading memory and addresses three mission events. The Vita reached both M09 keys. Evacuation, the M10 marker and the M11 ending still need hardware tests. |
 | [Dev538 · Menus and the M08 cliff](reports/DEV538_MENU_AND_CLIFF.md) | Host tests cover Exit and Load before the first gameplay frame. On the Vita, Havoc cleared the bend in 7.5 seconds and reached the research facility. The run ended beyond the great lift. |
@@ -178,11 +178,11 @@ A3.1.4 remains the accepted M00 baseline. [Current status](docs/CURRENT_STATUS.m
 
 ## Visual evidence, honestly presented
 
-The [historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) covers **147 numbered builds plus A3.1**. Compare the M02 loading screen on dev326 and dev327, see how the M03 beach changed between dev485 and dev486, or jump to the [gameplay gallery](docs/HISTORICAL_SCREENSHOT_TIMELINE.md#quick-gameplay-view).
+The [historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) covers **147 numbered builds plus A3.1**. Follow the dev541 handheld test from Load Game to EVA, [find a mission by console](docs/HISTORICAL_SCREENSHOT_TIMELINE.md#current-capture-completeness) or browse the [gameplay gallery](docs/HISTORICAL_SCREENSHOT_TIMELINE.md#quick-gameplay-view).
 
 | PS Vita · dev541 | PSTV · dev505 | PS Vita · dev539 |
 | --- | --- | --- |
-| [![Single Player menu](docs/history/campaign-captures/dev541-single.png)](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) | [![M10 entrance](docs/history/campaign-captures/dev505-m10-entrance.png)](reports/DEV505_HARDWARE.md) | [![M09 laboratory](docs/history/campaign-captures/dev539-m09.png)](https://thegh0stship.github.io/RenegadeVita/#footage) |
+| [![M05 Civilian Resistance encounter on PS Vita](docs/history/campaign-captures/dev541-m05.png)](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) | [![M10 entrance](docs/history/campaign-captures/dev505-m10-entrance.png)](reports/DEV505_HARDWARE.md) | [![M09 laboratory](docs/history/campaign-captures/dev539-m09.png)](https://thegh0stship.github.io/RenegadeVita/#footage) |
 
 [Physical Vita footage and emulator clips](https://thegh0stship.github.io/RenegadeVita/#footage) · [Capture methods](docs/EVIDENCE.md)
 

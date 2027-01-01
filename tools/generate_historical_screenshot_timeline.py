@@ -341,6 +341,7 @@ CAMPAIGN_QUICK_VIEW = (
     "dev504-m11-interior", "dev505-m10-entrance", "dev522-hud",
     "dev526-m13", "dev527-m01", "dev531-m03", "dev532-m04",
     "dev534-m07", "dev536-m06", "dev538-m08", "dev539-m09", "dev540-m09",
+    "dev541-m05",
 )
 
 
@@ -380,6 +381,24 @@ def additional_captures(campaign: list[dict] | None = None) -> list[dict]:
                         "dimensions": png_dimensions(path)})
     entries.extend(campaign if campaign is not None else campaign_catalog())
     return entries
+
+
+def mission_links(campaign: list[dict], platform: str) -> str:
+    """Pick the newest gameplay still for each mission on one console."""
+    by_mission = {}
+    for entry in campaign:  # campaign_catalog checks chronological order
+        if entry["platform"] != platform or entry["kind"] != "world":
+            continue
+        # A caption can mention a second mission, e.g. the old M02 message on M03.
+        match = re.search(r"\bM(?:13|0[1-9]|1[01])\b", entry["caption"])
+        if match:
+            by_mission[match.group()] = entry
+    links = []
+    for mission in ["M13", *(f"M{i:02}" for i in range(1, 12))]:
+        if mission in by_mission:
+            image = by_mission[mission]
+            links.append(f'[{mission}]({image["link"]} "Dev{image["build"]} · {platform}")')
+    return " · ".join(links)
 
 
 def chronological_sections(captures: list[dict] | None = None) -> list[str]:
@@ -567,15 +586,24 @@ def write_timeline() -> None:
         "",
         "[Gameplay highlights](#quick-gameplay-view) · [All builds](#screenshot-timeline) · [Watch with sound](https://thegh0stship.github.io/RenegadeVita/#footage) · [Current release](https://github.com/TheGh0stShip/RenegadeVita/releases/latest)",
         "",
-        "**Dev541 on a physical PS Vita**",
+        "**Dev541 on PS Vita · Deadly Reunion (M05)**",
         "",
-        "These frames come from the [public build’s handheld check](../reports/DEV541_PLAYER.md). The player opened Single Player, returned to the main menu and chose Quit. The separate PSTV test loaded M05. The pictures below show the handheld menus only.",
+        "These four frames follow one [handheld run of the public build](../reports/DEV541_PLAYER.md). Single Player → Load Game opened an M05 save. After the briefing, Havoc met a member of the Civilian Resistance. EVA lists **Locate Hotwire** as pending.",
         "",
-        comparison(("dev541-main", "dev541-single", "dev541-quit")),
+        comparison(("dev541-load", "dev541-m05-loading")),
+        "",
+        comparison(("dev541-m05", "dev541-m05-eva")),
+        "",
+        "The yellow number is the game’s FPS at that instant. The [USB recording notes](../reports/USB_STREAMING_20261231.md) explain how the counter and capture rate differ.",
         "",
         "## Current Capture Completeness",
         "",
         f"The December update adds {len(campaign)} reviewed images from {len({entry['build'] for entry in campaign})} builds. The hardware views span M13 and M01–M11 across separate runs, including saved checkpoints and waypoint-driven play. A full unassisted campaign on hardware remains open.",
+        "",
+        "| Console | Latest gameplay screenshot in this collection by mission |",
+        "| --- | --- |",
+        f"| PS Vita | {mission_links(campaign, 'Physical Vita')} |",
+        f"| PlayStation TV | {mission_links(campaign, 'Physical PSTV')} |",
         "",
         "**M02 loading screen · PS Vita**",
         "",
@@ -591,12 +619,12 @@ def write_timeline() -> None:
         "",
         "| Period | What the archive shows |",
         "| --- | --- |",
-        "| A3.1 to dev87 | Physical tutorial views, early rendering defects and diagnostic captures. A3.1.4 remains the accepted historical baseline. |",
-        "| dev104–206 | Tutorial, campaign, multiplayer and Practice captures on Vita3K and physical devices. The [September audit](history/screenshot-coverage.json) covered 108 numbered builds. No Dev207 runtime image is included in that audit. |",
-        "| dev246–367 | A Vita3K black buffer, the handheld loading-screen comparison and the M13 canyon on PSTV. |",
-        "| dev470–505 | PSTV gameplay, cinematics, mission results and checkpoints through M11. [Watch the M02 dam run](https://thegh0stship.github.io/RenegadeVita/#pstv). |",
-        "| dev521–540 | [Retail font checks](../reports/DEV522_RETAIL_FONTS.md) on both devices and handheld campaign recordings. The yellow FPS counter is a momentary game reading. |",
-        "| dev541 | The [player build](releases/A3.5-dev541.md) on a handheld, from the main menu to Quit. |",
+        "| [A3.1 to dev87](#screenshot-timeline) | Physical tutorial views, early rendering defects and diagnostic captures. A3.1.4 remains the accepted historical baseline. |",
+        "| [dev104–206](#a35-dev104---retained-capture-evidence) | Tutorial, campaign, multiplayer and Practice captures on Vita3K and physical devices. The [September audit](history/screenshot-coverage.json) covered 108 numbered builds. No Dev207 runtime image is included in that audit. |",
+        "| [dev246–367](#a35-dev246---retained-capture-evidence) | A Vita3K black buffer, the handheld loading-screen comparison and the M13 canyon on PSTV. |",
+        "| [dev470–505](#a35-dev470---retained-capture-evidence) | PSTV gameplay, cinematics, mission results and checkpoints through M11. [Watch the M02 dam run](https://thegh0stship.github.io/RenegadeVita/#pstv). |",
+        "| [dev521–540](#a35-dev521---retained-capture-evidence) | [Retail font checks](../reports/DEV522_RETAIL_FONTS.md) on both devices and handheld campaign recordings. The yellow FPS counter is a momentary game reading. |",
+        "| [dev541](#a35-dev541---retained-capture-evidence) | The [player build](releases/A3.5-dev541.md) on a handheld, including a saved game in M05. |",
         "",
         "Each build may include up to 15 displayed screenshots. Captions distinguish physical PS Vita, physical PSTV and Vita3K. A black readback records the capture buffer alone. One historical loading-screen frame is displayed as a regression reference in the Dev78 group.",
         "",
@@ -608,7 +636,7 @@ def write_timeline() -> None:
         "",
         "Open a thumbnail for the full image. Each caption identifies the build and platform. This is a visual history, not a controlled same-camera comparison. For timing results see the [handheld measurements](../reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md#handheld-comparisons).",
         "",
-        image_table(quick, columns=5, relative_paths=True),
+        image_table(quick, columns=4, relative_paths=True),
         "",
         "## Screenshot Timeline",
         "",

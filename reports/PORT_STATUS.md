@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev541](DEV541_PLAYER.md) is the [current campaign alpha](../docs/releases/A3.5-dev541.md). The player VPK includes 1,386 compiled programs and expects loose retail fonts. All seven Vita3K installation hashes matched. Both physical devices ran the packaged executable, navigated the menus and quit. PSTV also loaded M05 and returned through EVA. Campaign acceptance remains open.
+[Dev541](DEV541_PLAYER.md) is the [current campaign alpha](../docs/releases/A3.5-dev541.md). The player VPK includes 1,386 compiled programs and expects loose retail fonts. All seven Vita3K installation hashes matched. Both consoles loaded an M05 save and returned through EVA. The initial tests quit cleanly. The [Vita follow-up](USB_STREAMING_20261231.md) required a stop at the final Quit dialog. Campaign acceptance remains open.
 
 [Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) reduced level-start texture memory by 11.67 MB on M04 and 10.79 MB on M09 on the handheld. Both openings used every prefetched sound. Time to first frame changed by less than 0.13 seconds in each sample. The M04 opening showed no clear frame-rate change. The game, mixer and readers reported separate CPU cores. Neither partial run cleared a new mission.
 

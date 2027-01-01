@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev541](DEV541_PLAYER.md) covers handheld menus and a short PSTV M05 session on existing installs. Test fresh retail setups, handheld level loading, repeated restarts, M09 evacuation through reload and an unassisted campaign. The menu-only handheld run did not expand the full shader pack. The [dev540 performance results](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) are from separate tests.
+[Dev541](DEV541_PLAYER.md) loaded M05 and unpacked all 30 shader blocks on both existing installs. The [handheld follow-up](USB_STREAMING_20261231.md) showed dark intervals during loading on USB. The final Quit dialog stayed open after two remote taps. Verify both on the device display with physical input. Fresh retail setups, repeated restarts, M09 evacuation through reload and an unassisted campaign remain open. The [dev540 performance results](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) are from separate tests.
 
 [Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) still needs a matched M04 upper-deck replay and M09 evacuation and reload checks. The handheld route reversed at SHP_LIFT2 on M04 and repeated the same corner before the second key on M09. The M09 lift near the laboratory is a repeatable CPU slowdown. Separate the cost of waypoint input from normal player input before estimating a player benefit.
 

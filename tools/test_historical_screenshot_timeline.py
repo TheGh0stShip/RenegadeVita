@@ -69,16 +69,46 @@ class HistoricalScreenshotTimelineContract(unittest.TestCase):
         doc = TIMELINE.read_text(encoding="utf-8")
         overview = doc.split("## Quick Gameplay View", 1)[1].split("## Screenshot Timeline", 1)[0]
         images = re.findall(r'<img src="([^"]+)"', overview)
-        self.assertEqual(len(images), 35)
+        self.assertEqual(len(images), 36)
         numbers = [int(match.group(1)) for image in images if (match := re.search(r"dev(\d+)", image))]
         self.assertEqual(numbers, sorted(set(numbers)))
-        self.assertEqual(numbers[-1], 540)
+        self.assertEqual(numbers[-1], 541)
         for build in (5, 87, 117, 145, 169, 195, 198, 201, 202, 367, 483, 505, 522, 531, 538, 539):
             self.assertIn(build, numbers)
         self.assertIn("Physical Vita", overview)
         self.assertIn("Physical PSTV", overview)
         self.assertIn("Vita3K", overview)
-        self.assertNotIn("dev541-", overview)
+        self.assertEqual([image for image in images if "dev541-" in image],
+                         ["history/campaign-captures/dev541-m05.png"])
+
+    def test_mission_index_links_only_the_latest_gameplay_on_each_console(self):
+        from tools.generate_historical_screenshot_timeline import campaign_catalog, mission_links
+
+        doc = TIMELINE.read_text(encoding="utf-8")
+        entries = campaign_catalog()
+        for label, platform in (("PS Vita", "Physical Vita"), ("PlayStation TV", "Physical PSTV")):
+            links = mission_links(entries, platform)
+            self.assertIn(f"| {label} | {links} |", doc)
+            rows = re.findall(r'\[(M\d\d)\]\(([^ ]+) "Dev(\d+) · ([^"]+)"\)', links)
+            expected = {}
+            for entry in entries:
+                if entry["platform"] == platform and entry["kind"] == "world":
+                    mission = re.search(r"\bM\d\d\b", entry["caption"]).group()
+                    expected[mission] = entry
+            self.assertEqual([row[0] for row in rows], sorted(expected, key=lambda m: (m != "M13", m)))
+            for mission, link, build, console in rows:
+                self.assertEqual((link, int(build), console),
+                                 (expected[mission]["link"], expected[mission]["build"], platform))
+
+    def test_mission_index_ignores_old_objective_text_and_later_briefings(self):
+        from tools.generate_historical_screenshot_timeline import mission_links
+
+        beach = dict(platform="Physical PSTV", kind="world", caption="M03 beach with M02 text",
+                     link="beach.png", build=485)
+        brief = {**beach, "kind": "loading", "link": "briefing.png", "build": 486}
+        self.assertEqual(mission_links([beach, brief], "Physical PSTV"),
+                         '[M03](beach.png "Dev485 · Physical PSTV")')
+        self.assertEqual(mission_links([beach, brief], "Physical Vita"), "")
 
     def test_campaign_gallery_matches_the_reviewed_files(self):
         from tools.generate_historical_screenshot_timeline import CAMPAIGN_DIR, campaign_catalog
@@ -91,8 +121,16 @@ class HistoricalScreenshotTimelineContract(unittest.TestCase):
         })
         self.assertEqual(len(entries), len({e["sha256"] for e in entries}))
         self.assertEqual(len({e["build"] for e in entries}), 39)
-        self.assertEqual(len(entries), 55)
-        self.assertEqual([e["kind"] for e in entries if e["build"] == 541], ["menu"] * 3)
+        self.assertEqual(len(entries), 60)
+        latest = [e for e in entries if e["build"] == 541]
+        self.assertEqual([e["kind"] for e in latest],
+                         ["menu"] * 3 + ["menu", "loading", "world", "menu"])
+        featured = doc.split("## Current Capture Completeness", 1)[0]
+        sequence = latest[-4:]
+        self.assertEqual(re.findall(r'<img src="([^"]+)"', featured), [e["link"] for e in sequence])
+        self.assertEqual(len({e["source_sha256"] for e in sequence}), 1)
+        times = [float(e["source"].split()[-2]) for e in sequence]
+        self.assertEqual(times, sorted(set(times)))
         self.assertEqual({e["platform"] for e in entries if e["build"] == 541}, {"Physical Vita"})
         for e in entries:
             link = e["link"]

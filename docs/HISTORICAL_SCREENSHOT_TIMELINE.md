@@ -1,24 +1,37 @@
 # Historical Screenshot Timeline
 
-**December 31, 2026 · A3.1 through dev541** · 147 numbered builds plus A3.1 · 341 files in the [manifest](#complete-gallery-manifest)
+**December 31, 2026 · A3.1 through dev541** · 147 numbered builds plus A3.1 · 346 files in the [manifest](#complete-gallery-manifest)
 
 [Gameplay highlights](#quick-gameplay-view) · [All builds](#screenshot-timeline) · [Watch with sound](https://thegh0stship.github.io/RenegadeVita/#footage) · [Current release](https://github.com/TheGh0stShip/RenegadeVita/releases/latest)
 
-**Dev541 on a physical PS Vita**
+**Dev541 on PS Vita · Deadly Reunion (M05)**
 
-These frames come from the [public build’s handheld check](../reports/DEV541_PLAYER.md). The player opened Single Player, returned to the main menu and chose Quit. The separate PSTV test loaded M05. The pictures below show the handheld menus only.
+These four frames follow one [handheld run of the public build](../reports/DEV541_PLAYER.md). Single Player → Load Game opened an M05 save. After the briefing, Havoc met a member of the Civilian Resistance. EVA lists **Locate Hotwire** as pending.
 
 <table>
 <tr>
-<td width="33%"><a href="history/campaign-captures/dev541-main.png"><img src="history/campaign-captures/dev541-main.png" width="300" alt="Dev541 · Main menu with Single Player selected"></a><br>Dev541 · Main menu with Single Player selected</td>
-<td width="33%"><a href="history/campaign-captures/dev541-single.png"><img src="history/campaign-captures/dev541-single.png" width="300" alt="Dev541 · Single Player with Tutorial, Campaign and Load Game"></a><br>Dev541 · Single Player with Tutorial, Campaign and Load Game</td>
-<td width="33%"><a href="history/campaign-captures/dev541-quit.png"><img src="history/campaign-captures/dev541-quit.png" width="300" alt="Dev541 · Exit Game confirmation after returning to the main menu"></a><br>Dev541 · Exit Game confirmation after returning to the main menu</td>
+<td width="50%"><a href="history/campaign-captures/dev541-load.png"><img src="history/campaign-captures/dev541-load.png" width="450" alt="Dev541 · Load Game selected in Single Player"></a><br>Dev541 · Load Game selected in Single Player</td>
+<td width="50%"><a href="history/campaign-captures/dev541-m05-loading.png"><img src="history/campaign-captures/dev541-m05-loading.png" width="450" alt="Dev541 · M05 briefing for Deadly Reunion"></a><br>Dev541 · M05 briefing for Deadly Reunion</td>
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%"><a href="history/campaign-captures/dev541-m05.png"><img src="history/campaign-captures/dev541-m05.png" width="450" alt="Dev541 · M05 conversation with the Civilian Resistance"></a><br>Dev541 · M05 conversation with the Civilian Resistance</td>
+<td width="50%"><a href="history/campaign-captures/dev541-m05-eva.png"><img src="history/campaign-captures/dev541-m05-eva.png" width="450" alt="Dev541 · M05 EVA objectives with Locate Hotwire pending"></a><br>Dev541 · M05 EVA objectives with Locate Hotwire pending</td>
+</tr>
+</table>
+
+The yellow number is the game’s FPS at that instant. The [USB recording notes](../reports/USB_STREAMING_20261231.md) explain how the counter and capture rate differ.
+
 ## Current Capture Completeness
 
-The December update adds 55 reviewed images from 39 builds. The hardware views span M13 and M01–M11 across separate runs, including saved checkpoints and waypoint-driven play. A full unassisted campaign on hardware remains open.
+The December update adds 60 reviewed images from 39 builds. The hardware views span M13 and M01–M11 across separate runs, including saved checkpoints and waypoint-driven play. A full unassisted campaign on hardware remains open.
+
+| Console | Latest gameplay screenshot in this collection by mission |
+| --- | --- |
+| PS Vita | [M13](history/campaign-captures/dev526-m13.png "Dev526 · Physical Vita") · [M01](history/campaign-captures/dev527-m01.png "Dev527 · Physical Vita") · [M02](history/campaign-captures/dev529-m02.png "Dev529 · Physical Vita") · [M03](history/campaign-captures/dev540-m03.png "Dev540 · Physical Vita") · [M04](history/campaign-captures/dev535-m04.png "Dev535 · Physical Vita") · [M05](history/campaign-captures/dev541-m05.png "Dev541 · Physical Vita") · [M06](history/campaign-captures/dev536-m06.png "Dev536 · Physical Vita") · [M07](history/campaign-captures/dev534-m07.png "Dev534 · Physical Vita") · [M08](history/campaign-captures/dev538-m08.png "Dev538 · Physical Vita") · [M09](history/campaign-captures/dev540-m09.png "Dev540 · Physical Vita") |
+| PlayStation TV | [M13](history/campaign-captures/dev367-m13-path.png "Dev367 · Physical PSTV") · [M02](history/campaign-captures/dev493-m02-helicopter.png "Dev493 · Physical PSTV") · [M03](history/campaign-captures/dev502-m03-shore.png "Dev502 · Physical PSTV") · [M04](history/campaign-captures/dev505-m04-ship.png "Dev505 · Physical PSTV") · [M05](history/campaign-captures/dev521-m05-dialogue.png "Dev521 · Physical PSTV") · [M07](history/campaign-captures/dev505-m07-village.png "Dev505 · Physical PSTV") · [M10](history/campaign-captures/dev505-m10-entrance.png "Dev505 · Physical PSTV") · [M11](history/campaign-captures/dev505-m11-corridor.png "Dev505 · Physical PSTV") |
 
 **M02 loading screen · PS Vita**
 
@@ -44,12 +57,12 @@ Look just above the crosshair. Dev485 carried the M02 completion message onto th
 
 | Period | What the archive shows |
 | --- | --- |
-| A3.1 to dev87 | Physical tutorial views, early rendering defects and diagnostic captures. A3.1.4 remains the accepted historical baseline. |
-| dev104–206 | Tutorial, campaign, multiplayer and Practice captures on Vita3K and physical devices. The [September audit](history/screenshot-coverage.json) covered 108 numbered builds. No Dev207 runtime image is included in that audit. |
-| dev246–367 | A Vita3K black buffer, the handheld loading-screen comparison and the M13 canyon on PSTV. |
-| dev470–505 | PSTV gameplay, cinematics, mission results and checkpoints through M11. [Watch the M02 dam run](https://thegh0stship.github.io/RenegadeVita/#pstv). |
-| dev521–540 | [Retail font checks](../reports/DEV522_RETAIL_FONTS.md) on both devices and handheld campaign recordings. The yellow FPS counter is a momentary game reading. |
-| dev541 | The [player build](releases/A3.5-dev541.md) on a handheld, from the main menu to Quit. |
+| [A3.1 to dev87](#screenshot-timeline) | Physical tutorial views, early rendering defects and diagnostic captures. A3.1.4 remains the accepted historical baseline. |
+| [dev104–206](#a35-dev104---retained-capture-evidence) | Tutorial, campaign, multiplayer and Practice captures on Vita3K and physical devices. The [September audit](history/screenshot-coverage.json) covered 108 numbered builds. No Dev207 runtime image is included in that audit. |
+| [dev246–367](#a35-dev246---retained-capture-evidence) | A Vita3K black buffer, the handheld loading-screen comparison and the M13 canyon on PSTV. |
+| [dev470–505](#a35-dev470---retained-capture-evidence) | PSTV gameplay, cinematics, mission results and checkpoints through M11. [Watch the M02 dam run](https://thegh0stship.github.io/RenegadeVita/#pstv). |
+| [dev521–540](#a35-dev521---retained-capture-evidence) | [Retail font checks](../reports/DEV522_RETAIL_FONTS.md) on both devices and handheld campaign recordings. The yellow FPS counter is a momentary game reading. |
+| [dev541](#a35-dev541---retained-capture-evidence) | The [player build](releases/A3.5-dev541.md) on a handheld, including a saved game in M05. |
 
 Each build may include up to 15 displayed screenshots. Captions distinguish physical PS Vita, physical PSTV and Vita3K. A black readback records the capture buffer alone. One historical loading-screen frame is displayed as a regression reference in the Dev78 group.
 
@@ -63,53 +76,58 @@ Open a thumbnail for the full image. Each caption identifies the build and platf
 
 <table>
 <tr>
-<td width="20%"><a href="history/screenshots/a31-vita-log-select-capture-f2278.png"><img src="history/screenshots/a31-vita-log-select-capture-f2278.png" width="220" alt="A3.1: Physical Vita: early M00 world"></a><br>A3.1: Physical Vita: early M00 world</td>
-<td width="20%"><a href="history/screenshots/a35-dev5-walk-manual.png"><img src="history/screenshots/a35-dev5-walk-manual.png" width="220" alt="Dev5: Physical Vita: tutorial movement"></a><br>Dev5: Physical Vita: tutorial movement</td>
-<td width="20%"><a href="history/screenshots/a35-dev13-selected-frame.png"><img src="history/screenshots/a35-dev13-selected-frame.png" width="220" alt="Dev13: Physical Vita: NPC/material defects"></a><br>Dev13: Physical Vita: NPC/material defects</td>
-<td width="20%"><a href="history/screenshots/a35-dev19-npc-detail-crop.png"><img src="history/screenshots/a35-dev19-npc-detail-crop.png" width="220" alt="Dev19: Physical Vita: NPC detail"></a><br>Dev19: Physical Vita: NPC detail</td>
-<td width="20%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png" width="220" alt="Dev87: Physical Vita: tutorial exterior"></a><br>Dev87: Physical Vita: tutorial exterior</td>
+<td width="25%"><a href="history/screenshots/a31-vita-log-select-capture-f2278.png"><img src="history/screenshots/a31-vita-log-select-capture-f2278.png" width="220" alt="A3.1: Physical Vita: early M00 world"></a><br>A3.1: Physical Vita: early M00 world</td>
+<td width="25%"><a href="history/screenshots/a35-dev5-walk-manual.png"><img src="history/screenshots/a35-dev5-walk-manual.png" width="220" alt="Dev5: Physical Vita: tutorial movement"></a><br>Dev5: Physical Vita: tutorial movement</td>
+<td width="25%"><a href="history/screenshots/a35-dev13-selected-frame.png"><img src="history/screenshots/a35-dev13-selected-frame.png" width="220" alt="Dev13: Physical Vita: NPC/material defects"></a><br>Dev13: Physical Vita: NPC/material defects</td>
+<td width="25%"><a href="history/screenshots/a35-dev19-npc-detail-crop.png"><img src="history/screenshots/a35-dev19-npc-detail-crop.png" width="220" alt="Dev19: Physical Vita: NPC detail"></a><br>Dev19: Physical Vita: NPC detail</td>
 </tr>
 <tr>
-<td width="20%"><a href="history/build-captures/dev117-001.png"><img src="history/build-captures/dev117-001.png" width="220" alt="Dev117: Vita3K: tutorial exterior"></a><br>Dev117: Vita3K: tutorial exterior</td>
-<td width="20%"><a href="history/build-captures/dev118-010.png"><img src="history/build-captures/dev118-010.png" width="220" alt="Dev118: Vita3K: tutorial NPC and HUD"></a><br>Dev118: Vita3K: tutorial NPC and HUD</td>
-<td width="20%"><a href="history/build-captures/dev121-017.png"><img src="history/build-captures/dev121-017.png" width="220" alt="Dev121: Vita3K: tutorial vehicle"></a><br>Dev121: Vita3K: tutorial vehicle</td>
-<td width="20%"><a href="history/build-captures/dev123-020.png"><img src="history/build-captures/dev123-020.png" width="220" alt="Dev123: Vita3K: tutorial interior"></a><br>Dev123: Vita3K: tutorial interior</td>
-<td width="20%"><a href="history/build-captures/dev129-029.png"><img src="history/build-captures/dev129-029.png" width="220" alt="Dev129: Vita3K: tutorial NPC"></a><br>Dev129: Vita3K: tutorial NPC</td>
+<td width="25%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png" width="220" alt="Dev87: Physical Vita: tutorial exterior"></a><br>Dev87: Physical Vita: tutorial exterior</td>
+<td width="25%"><a href="history/build-captures/dev117-001.png"><img src="history/build-captures/dev117-001.png" width="220" alt="Dev117: Vita3K: tutorial exterior"></a><br>Dev117: Vita3K: tutorial exterior</td>
+<td width="25%"><a href="history/build-captures/dev118-010.png"><img src="history/build-captures/dev118-010.png" width="220" alt="Dev118: Vita3K: tutorial NPC and HUD"></a><br>Dev118: Vita3K: tutorial NPC and HUD</td>
+<td width="25%"><a href="history/build-captures/dev121-017.png"><img src="history/build-captures/dev121-017.png" width="220" alt="Dev121: Vita3K: tutorial vehicle"></a><br>Dev121: Vita3K: tutorial vehicle</td>
 </tr>
 <tr>
-<td width="20%"><a href="history/build-captures/dev145-071.png"><img src="history/build-captures/dev145-071.png" width="220" alt="Dev145: Vita3K: campaign canyon"></a><br>Dev145: Vita3K: campaign canyon</td>
-<td width="20%"><a href="history/build-captures/dev148-080.png"><img src="history/build-captures/dev148-080.png" width="220" alt="Dev148: Vita3K: campaign cinematic"></a><br>Dev148: Vita3K: campaign cinematic</td>
-<td width="20%"><a href="history/build-captures/dev151-089.png"><img src="history/build-captures/dev151-089.png" width="220" alt="Dev151: Vita3K: Havoc cinematic"></a><br>Dev151: Vita3K: Havoc cinematic</td>
-<td width="20%"><a href="history/build-captures/dev155-101.png"><img src="history/build-captures/dev155-101.png" width="220" alt="Dev155: Vita3K: campaign NPCs"></a><br>Dev155: Vita3K: campaign NPCs</td>
-<td width="20%"><a href="history/build-captures/dev169-122.png"><img src="history/build-captures/dev169-122.png" width="220" alt="Dev169: Vita3K: Tiberium field"></a><br>Dev169: Vita3K: Tiberium field</td>
+<td width="25%"><a href="history/build-captures/dev123-020.png"><img src="history/build-captures/dev123-020.png" width="220" alt="Dev123: Vita3K: tutorial interior"></a><br>Dev123: Vita3K: tutorial interior</td>
+<td width="25%"><a href="history/build-captures/dev129-029.png"><img src="history/build-captures/dev129-029.png" width="220" alt="Dev129: Vita3K: tutorial NPC"></a><br>Dev129: Vita3K: tutorial NPC</td>
+<td width="25%"><a href="history/build-captures/dev145-071.png"><img src="history/build-captures/dev145-071.png" width="220" alt="Dev145: Vita3K: campaign canyon"></a><br>Dev145: Vita3K: campaign canyon</td>
+<td width="25%"><a href="history/build-captures/dev148-080.png"><img src="history/build-captures/dev148-080.png" width="220" alt="Dev148: Vita3K: campaign cinematic"></a><br>Dev148: Vita3K: campaign cinematic</td>
 </tr>
 <tr>
-<td width="20%"><a href="history/build-captures/dev174-135.png"><img src="history/build-captures/dev174-135.png" width="220" alt="Dev174: Vita3K: campaign canyon and HUD"></a><br>Dev174: Vita3K: campaign canyon and HUD</td>
-<td width="20%"><a href="history/build-captures/dev195-151.png"><img src="history/build-captures/dev195-151.png" width="220" alt="Dev195: Vita3K: multiplayer terminal"></a><br>Dev195: Vita3K: multiplayer terminal</td>
-<td width="20%"><a href="history/build-captures/dev198-158.png"><img src="history/build-captures/dev198-158.png" width="220" alt="Dev198: Vita3K: multiplayer interior"></a><br>Dev198: Vita3K: multiplayer interior</td>
-<td width="20%"><a href="history/build-captures/dev201-164.png"><img src="history/build-captures/dev201-164.png" width="220" alt="Dev201: Vita3K: multiplayer world"></a><br>Dev201: Vita3K: multiplayer world</td>
-<td width="20%"><a href="media/vita3k/dev202-practice-gameplay.png"><img src="media/vita3k/dev202-practice-gameplay.png" width="220" alt="Dev202: Vita3K: Multiplayer Practice"></a><br>Dev202: Vita3K: Multiplayer Practice</td>
+<td width="25%"><a href="history/build-captures/dev151-089.png"><img src="history/build-captures/dev151-089.png" width="220" alt="Dev151: Vita3K: Havoc cinematic"></a><br>Dev151: Vita3K: Havoc cinematic</td>
+<td width="25%"><a href="history/build-captures/dev155-101.png"><img src="history/build-captures/dev155-101.png" width="220" alt="Dev155: Vita3K: campaign NPCs"></a><br>Dev155: Vita3K: campaign NPCs</td>
+<td width="25%"><a href="history/build-captures/dev169-122.png"><img src="history/build-captures/dev169-122.png" width="220" alt="Dev169: Vita3K: Tiberium field"></a><br>Dev169: Vita3K: Tiberium field</td>
+<td width="25%"><a href="history/build-captures/dev174-135.png"><img src="history/build-captures/dev174-135.png" width="220" alt="Dev174: Vita3K: campaign canyon and HUD"></a><br>Dev174: Vita3K: campaign canyon and HUD</td>
 </tr>
 <tr>
-<td width="20%"><a href="history/campaign-captures/dev367-m13-canyon.png"><img src="history/campaign-captures/dev367-m13-canyon.png" width="220" alt="Dev367 · Physical PSTV · M13 squad at the mouth of the canyon"></a><br>Dev367 · Physical PSTV · M13 squad at the mouth of the canyon</td>
-<td width="20%"><a href="history/campaign-captures/dev483-m02-dam.png"><img src="history/campaign-captures/dev483-m02-dam.png" width="220" alt="Dev483 · Physical PSTV · M02 running past the dam building in the recorded gameplay run"></a><br>Dev483 · Physical PSTV · M02 running past the dam building in the recorded gameplay run</td>
-<td width="20%"><a href="history/campaign-captures/dev484-m02-closeup.png"><img src="history/campaign-captures/dev484-m02-closeup.png" width="220" alt="Dev484 · Physical PSTV · M02 close-up at the end of the rooftop scene"></a><br>Dev484 · Physical PSTV · M02 close-up at the end of the rooftop scene</td>
-<td width="20%"><a href="history/campaign-captures/dev504-m11-interior.png"><img src="history/campaign-captures/dev504-m11-interior.png" width="220" alt="Dev504 · Physical PSTV · M11 interior with red lighting and monitors"></a><br>Dev504 · Physical PSTV · M11 interior with red lighting and monitors</td>
-<td width="20%"><a href="history/campaign-captures/dev505-m10-entrance.png"><img src="history/campaign-captures/dev505-m10-entrance.png" width="220" alt="Dev505 · Physical PSTV · M10 vehicles beside the recessed entrance"></a><br>Dev505 · Physical PSTV · M10 vehicles beside the recessed entrance</td>
+<td width="25%"><a href="history/build-captures/dev195-151.png"><img src="history/build-captures/dev195-151.png" width="220" alt="Dev195: Vita3K: multiplayer terminal"></a><br>Dev195: Vita3K: multiplayer terminal</td>
+<td width="25%"><a href="history/build-captures/dev198-158.png"><img src="history/build-captures/dev198-158.png" width="220" alt="Dev198: Vita3K: multiplayer interior"></a><br>Dev198: Vita3K: multiplayer interior</td>
+<td width="25%"><a href="history/build-captures/dev201-164.png"><img src="history/build-captures/dev201-164.png" width="220" alt="Dev201: Vita3K: multiplayer world"></a><br>Dev201: Vita3K: multiplayer world</td>
+<td width="25%"><a href="media/vita3k/dev202-practice-gameplay.png"><img src="media/vita3k/dev202-practice-gameplay.png" width="220" alt="Dev202: Vita3K: Multiplayer Practice"></a><br>Dev202: Vita3K: Multiplayer Practice</td>
 </tr>
 <tr>
-<td width="20%"><a href="media/vita/dev522-hud.png"><img src="media/vita/dev522-hud.png" width="220" alt="Dev522 · Physical Vita · Civilian Resistance in M05"></a><br>Dev522 · Physical Vita · Civilian Resistance in M05</td>
-<td width="20%"><a href="history/campaign-captures/dev526-m13.png"><img src="history/campaign-captures/dev526-m13.png" width="220" alt="Dev526 · Physical Vita · M13 convoy in the canyon with aircraft overhead"></a><br>Dev526 · Physical Vita · M13 convoy in the canyon with aircraft overhead</td>
-<td width="20%"><a href="history/campaign-captures/dev527-m01.png"><img src="history/campaign-captures/dev527-m01.png" width="220" alt="Dev527 · Physical Vita · M01 a transport overhead in the mountain pass"></a><br>Dev527 · Physical Vita · M01 a transport overhead in the mountain pass</td>
-<td width="20%"><a href="history/campaign-captures/dev531-m03.png"><img src="history/campaign-captures/dev531-m03.png" width="220" alt="Dev531 · Physical Vita · M03 parachute above the shoreline"></a><br>Dev531 · Physical Vita · M03 parachute above the shoreline</td>
-<td width="20%"><a href="history/campaign-captures/dev532-m04.png"><img src="history/campaign-captures/dev532-m04.png" width="220" alt="Dev532 · Physical Vita · M04 rain on the upper deck"></a><br>Dev532 · Physical Vita · M04 rain on the upper deck</td>
+<td width="25%"><a href="history/campaign-captures/dev367-m13-canyon.png"><img src="history/campaign-captures/dev367-m13-canyon.png" width="220" alt="Dev367 · Physical PSTV · M13 squad at the mouth of the canyon"></a><br>Dev367 · Physical PSTV · M13 squad at the mouth of the canyon</td>
+<td width="25%"><a href="history/campaign-captures/dev483-m02-dam.png"><img src="history/campaign-captures/dev483-m02-dam.png" width="220" alt="Dev483 · Physical PSTV · M02 running past the dam building in the recorded gameplay run"></a><br>Dev483 · Physical PSTV · M02 running past the dam building in the recorded gameplay run</td>
+<td width="25%"><a href="history/campaign-captures/dev484-m02-closeup.png"><img src="history/campaign-captures/dev484-m02-closeup.png" width="220" alt="Dev484 · Physical PSTV · M02 close-up at the end of the rooftop scene"></a><br>Dev484 · Physical PSTV · M02 close-up at the end of the rooftop scene</td>
+<td width="25%"><a href="history/campaign-captures/dev504-m11-interior.png"><img src="history/campaign-captures/dev504-m11-interior.png" width="220" alt="Dev504 · Physical PSTV · M11 interior with red lighting and monitors"></a><br>Dev504 · Physical PSTV · M11 interior with red lighting and monitors</td>
 </tr>
 <tr>
-<td width="20%"><a href="history/campaign-captures/dev534-m07.png"><img src="history/campaign-captures/dev534-m07.png" width="220" alt="Dev534 · Physical Vita · M07 village street and half-timbered houses"></a><br>Dev534 · Physical Vita · M07 village street and half-timbered houses</td>
-<td width="20%"><a href="history/campaign-captures/dev536-m06.png"><img src="history/campaign-captures/dev536-m06.png" width="220" alt="Dev536 · Physical Vita · M06 encounter in the château doorway"></a><br>Dev536 · Physical Vita · M06 encounter in the château doorway</td>
-<td width="20%"><a href="history/campaign-captures/dev538-m08.png"><img src="history/campaign-captures/dev538-m08.png" width="220" alt="Dev538 · Physical Vita · M08 approaching the canyon under an aircraft"></a><br>Dev538 · Physical Vita · M08 approaching the canyon under an aircraft</td>
-<td width="20%"><a href="history/campaign-captures/dev539-m09.png"><img src="history/campaign-captures/dev539-m09.png" width="220" alt="Dev539 · Physical Vita · M09 flash in the laboratory corridor"></a><br>Dev539 · Physical Vita · M09 flash in the laboratory corridor</td>
-<td width="20%"><a href="history/campaign-captures/dev540-m09.png"><img src="history/campaign-captures/dev540-m09.png" width="220" alt="Dev540 · Physical Vita · M09 blue-lit lab beside the consoles"></a><br>Dev540 · Physical Vita · M09 blue-lit lab beside the consoles</td>
+<td width="25%"><a href="history/campaign-captures/dev505-m10-entrance.png"><img src="history/campaign-captures/dev505-m10-entrance.png" width="220" alt="Dev505 · Physical PSTV · M10 vehicles beside the recessed entrance"></a><br>Dev505 · Physical PSTV · M10 vehicles beside the recessed entrance</td>
+<td width="25%"><a href="media/vita/dev522-hud.png"><img src="media/vita/dev522-hud.png" width="220" alt="Dev522 · Physical Vita · Civilian Resistance in M05"></a><br>Dev522 · Physical Vita · Civilian Resistance in M05</td>
+<td width="25%"><a href="history/campaign-captures/dev526-m13.png"><img src="history/campaign-captures/dev526-m13.png" width="220" alt="Dev526 · Physical Vita · M13 convoy in the canyon with aircraft overhead"></a><br>Dev526 · Physical Vita · M13 convoy in the canyon with aircraft overhead</td>
+<td width="25%"><a href="history/campaign-captures/dev527-m01.png"><img src="history/campaign-captures/dev527-m01.png" width="220" alt="Dev527 · Physical Vita · M01 a transport overhead in the mountain pass"></a><br>Dev527 · Physical Vita · M01 a transport overhead in the mountain pass</td>
+</tr>
+<tr>
+<td width="25%"><a href="history/campaign-captures/dev531-m03.png"><img src="history/campaign-captures/dev531-m03.png" width="220" alt="Dev531 · Physical Vita · M03 parachute above the shoreline"></a><br>Dev531 · Physical Vita · M03 parachute above the shoreline</td>
+<td width="25%"><a href="history/campaign-captures/dev532-m04.png"><img src="history/campaign-captures/dev532-m04.png" width="220" alt="Dev532 · Physical Vita · M04 rain on the upper deck"></a><br>Dev532 · Physical Vita · M04 rain on the upper deck</td>
+<td width="25%"><a href="history/campaign-captures/dev534-m07.png"><img src="history/campaign-captures/dev534-m07.png" width="220" alt="Dev534 · Physical Vita · M07 village street and half-timbered houses"></a><br>Dev534 · Physical Vita · M07 village street and half-timbered houses</td>
+<td width="25%"><a href="history/campaign-captures/dev536-m06.png"><img src="history/campaign-captures/dev536-m06.png" width="220" alt="Dev536 · Physical Vita · M06 encounter in the château doorway"></a><br>Dev536 · Physical Vita · M06 encounter in the château doorway</td>
+</tr>
+<tr>
+<td width="25%"><a href="history/campaign-captures/dev538-m08.png"><img src="history/campaign-captures/dev538-m08.png" width="220" alt="Dev538 · Physical Vita · M08 approaching the canyon under an aircraft"></a><br>Dev538 · Physical Vita · M08 approaching the canyon under an aircraft</td>
+<td width="25%"><a href="history/campaign-captures/dev539-m09.png"><img src="history/campaign-captures/dev539-m09.png" width="220" alt="Dev539 · Physical Vita · M09 flash in the laboratory corridor"></a><br>Dev539 · Physical Vita · M09 flash in the laboratory corridor</td>
+<td width="25%"><a href="history/campaign-captures/dev540-m09.png"><img src="history/campaign-captures/dev540-m09.png" width="220" alt="Dev540 · Physical Vita · M09 blue-lit lab beside the consoles"></a><br>Dev540 · Physical Vita · M09 blue-lit lab beside the consoles</td>
+<td width="25%"><a href="history/campaign-captures/dev541-m05.png"><img src="history/campaign-captures/dev541-m05.png" width="220" alt="Dev541 · Physical Vita · M05 conversation with the Civilian Resistance"></a><br>Dev541 · Physical Vita · M05 conversation with the Civilian Resistance</td>
 </tr>
 </table>
 
@@ -2008,12 +2026,14 @@ Source evidence:
 <table>
 <tr>
 <td width="20%"><a href="history/campaign-captures/dev540-m09.png"><img src="history/campaign-captures/dev540-m09.png" width="220" alt="Physical Vita: M09 blue-lit lab beside the consoles"></a><br>Physical Vita: M09 blue-lit lab beside the consoles</td>
+<td width="20%"><a href="history/campaign-captures/dev540-m03.png"><img src="history/campaign-captures/dev540-m03.png" width="220" alt="Physical Vita: M03 valley crossing below the wrecked plane"></a><br>Physical Vita: M03 valley crossing below the wrecked plane</td>
 </tr>
 </table>
 
 Source evidence:
 
 - `USB23 · take 1 · 92.000 s`
+- `USB24 · take 1 · 118.450 s`
 
 ### A3.5-dev541 - Retained Capture Evidence
 
@@ -2022,6 +2042,12 @@ Source evidence:
 <td width="20%"><a href="history/campaign-captures/dev541-main.png"><img src="history/campaign-captures/dev541-main.png" width="220" alt="Physical Vita: Main menu with Single Player selected"></a><br>Physical Vita: Main menu with Single Player selected</td>
 <td width="20%"><a href="history/campaign-captures/dev541-single.png"><img src="history/campaign-captures/dev541-single.png" width="220" alt="Physical Vita: Single Player with Tutorial, Campaign and Load Game"></a><br>Physical Vita: Single Player with Tutorial, Campaign and Load Game</td>
 <td width="20%"><a href="history/campaign-captures/dev541-quit.png"><img src="history/campaign-captures/dev541-quit.png" width="220" alt="Physical Vita: Exit Game confirmation after returning to the main menu"></a><br>Physical Vita: Exit Game confirmation after returning to the main menu</td>
+<td width="20%"><a href="history/campaign-captures/dev541-load.png"><img src="history/campaign-captures/dev541-load.png" width="220" alt="Physical Vita: Load Game selected in Single Player"></a><br>Physical Vita: Load Game selected in Single Player</td>
+<td width="20%"><a href="history/campaign-captures/dev541-m05-loading.png"><img src="history/campaign-captures/dev541-m05-loading.png" width="220" alt="Physical Vita: M05 briefing for Deadly Reunion"></a><br>Physical Vita: M05 briefing for Deadly Reunion</td>
+</tr>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev541-m05.png"><img src="history/campaign-captures/dev541-m05.png" width="220" alt="Physical Vita: M05 conversation with the Civilian Resistance"></a><br>Physical Vita: M05 conversation with the Civilian Resistance</td>
+<td width="20%"><a href="history/campaign-captures/dev541-m05-eva.png"><img src="history/campaign-captures/dev541-m05-eva.png" width="220" alt="Physical Vita: M05 EVA objectives with Locate Hotwire pending"></a><br>Physical Vita: M05 EVA objectives with Locate Hotwire pending</td>
 </tr>
 </table>
 
@@ -2030,6 +2056,10 @@ Source evidence:
 - `Handheld player run 01 · 53.000 s`
 - `Handheld player run 01 · 64.000 s`
 - `Handheld player run 01 · 78.500 s`
+- `Handheld player run 05 · 77.000 s`
+- `Handheld player run 05 · 111.000 s`
+- `Handheld player run 05 · 127.200 s`
+- `Handheld player run 05 · 162.750 s`
 
 
 ## Builds With No Local Or Vita-Pulled Screenshot File
@@ -2384,6 +2414,11 @@ The rows below include diagnostic captures and duplicate images from separate re
 | [`dev538-m08.png`](history/campaign-captures/dev538-m08.png) | A3.5-dev538 | 864x488 | `0d1165c442bb102675ba1ffa5049fb4627ecc9dcbf3dc077402bff1b54e55d8b` |
 | [`dev539-m09.png`](history/campaign-captures/dev539-m09.png) | A3.5-dev539 | 864x488 | `a13211138b2dc0ac3a1ad2cf1842d97912befe1711a56940349fe0bff215455b` |
 | [`dev540-m09.png`](history/campaign-captures/dev540-m09.png) | A3.5-dev540 | 864x488 | `6d2909be7c207e61f660162649afc4901c016fc5fe2a141194f4a6ea71e0b50f` |
+| [`dev540-m03.png`](history/campaign-captures/dev540-m03.png) | A3.5-dev540 | 864x488 | `2d3c5655c7457a7421080f6e96b7cede75e8d83f185d76a9e6496e3bb5e64015` |
 | [`dev541-main.png`](history/campaign-captures/dev541-main.png) | A3.5-dev541 | 864x488 | `55b694fba2105a785724316451af989552642a3a3d9543dff99b99398aeaee40` |
 | [`dev541-single.png`](history/campaign-captures/dev541-single.png) | A3.5-dev541 | 864x488 | `125c2b11abe28d1bcc93cb843542cdde1257b602634c5779477a1a6343609ae9` |
 | [`dev541-quit.png`](history/campaign-captures/dev541-quit.png) | A3.5-dev541 | 864x488 | `fd78b2fced682f60135cdf92ca222dc7fbea775c24a87e671c8ee72e29fd25c4` |
+| [`dev541-load.png`](history/campaign-captures/dev541-load.png) | A3.5-dev541 | 864x488 | `4d08a171189a494ad6d1d8b2687a988d698475ec7a73ea9d7bc44784013932d9` |
+| [`dev541-m05-loading.png`](history/campaign-captures/dev541-m05-loading.png) | A3.5-dev541 | 864x488 | `9a775be7009326d9ca31f2fbb1984ce594d89c030bcaca52aef83d0153da5b5b` |
+| [`dev541-m05.png`](history/campaign-captures/dev541-m05.png) | A3.5-dev541 | 864x488 | `74ada5529bfee993e4f0fb0f06deedce3424ba297d0b8e03736fe83c4b8111e7` |
+| [`dev541-m05-eva.png`](history/campaign-captures/dev541-m05-eva.png) | A3.5-dev541 | 864x488 | `f84a4e11bab0fe59643f957b093e7cb7900b6850c0f999de1b4b21c9782de9ff` |

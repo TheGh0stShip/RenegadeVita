@@ -61,6 +61,47 @@
       "unavailable_sound_prefetches": 15
     }
   },
+  "usb_streaming_20261231": {
+    "report": "reports/USB_STREAMING_20261231.md",
+    "complete_videos_rechecked": ["M13", "M01", "M02", "M04"],
+    "damaged_samples_rejected": 8,
+    "max_timestamp_gap_ms": 200,
+    "usb24": {
+      "build": "A3.5-dev540",
+      "mission": "M03",
+      "mission_complete": false,
+      "last_waypoint": 25,
+      "clean_exit": false,
+      "restored_files": 29,
+      "video_frames": 25933,
+      "usb_frames_per_second": 59.939,
+      "displayed_fps_samples": 2012,
+      "displayed_fps_median": 44.5,
+      "lowest_10s_median_fps": 23.65,
+      "startup_shader_blocks": 30,
+      "session_sha256": "eea1173aef2bf419eb710878e79d9e8e81359a1ec59eda003f9afefc5b57b978"
+    },
+    "handheld_dev541_player05": {
+      "build": "A3.5-dev541",
+      "mission": "M05",
+      "loaded_from_save": true,
+      "waypoint_input": false,
+      "game_frames": 2162,
+      "mission_complete": false,
+      "eva_return_to_menu": true,
+      "clean_exit": false,
+      "stopped_at_quit_dialog": true,
+      "restored_files": 29,
+      "video_frames": 16314,
+      "usb_frames_per_second": 59.939,
+      "mid_briefing_dark_intervals": 18,
+      "startup_shader_blocks": 30,
+      "level_shader_links": 2,
+      "runtime_compilations": 0,
+      "session_sha256": "c27274f063ed3519f91c93406490fa4f292c813ea2bd344cdbf8ab35542dce08",
+      "recording_sha256": "17f844313427b8152841b390c3759270c312dda3d67248d9fee83ecb0f163285"
+    }
+  },
   "dev540_textures_audio_and_weather_20261231": {
     "build": "A3.5-dev540",
     "report": "reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md",

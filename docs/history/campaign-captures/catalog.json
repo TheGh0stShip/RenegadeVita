@@ -728,6 +728,20 @@
     "sha256": "6d2909be7c207e61f660162649afc4901c016fc5fe2a141194f4a6ea71e0b50f"
   },
   {
+    "build": 540,
+    "link": "history/campaign-captures/dev540-m03.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M03 valley crossing below the wrecked plane",
+    "source": "USB24 · take 1 · 118.450 s",
+    "source_sha256": "bdd6971167cdd17148dcf6de6c83aff117c8f2f849a87da8607ee93fad12642a",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "2d3c5655c7457a7421080f6e96b7cede75e8d83f185d76a9e6496e3bb5e64015"
+  },
+  {
     "build": 541,
     "link": "history/campaign-captures/dev541-main.png",
     "platform": "Physical Vita",
@@ -768,5 +782,61 @@
       488
     ],
     "sha256": "fd78b2fced682f60135cdf92ca222dc7fbea775c24a87e671c8ee72e29fd25c4"
+  },
+  {
+    "build": 541,
+    "link": "history/campaign-captures/dev541-load.png",
+    "platform": "Physical Vita",
+    "kind": "menu",
+    "caption": "Load Game selected in Single Player",
+    "source": "Handheld player run 05 · 77.000 s",
+    "source_sha256": "17f844313427b8152841b390c3759270c312dda3d67248d9fee83ecb0f163285",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "4d08a171189a494ad6d1d8b2687a988d698475ec7a73ea9d7bc44784013932d9"
+  },
+  {
+    "build": 541,
+    "link": "history/campaign-captures/dev541-m05-loading.png",
+    "platform": "Physical Vita",
+    "kind": "loading",
+    "caption": "M05 briefing for Deadly Reunion",
+    "source": "Handheld player run 05 · 111.000 s",
+    "source_sha256": "17f844313427b8152841b390c3759270c312dda3d67248d9fee83ecb0f163285",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "9a775be7009326d9ca31f2fbb1984ce594d89c030bcaca52aef83d0153da5b5b"
+  },
+  {
+    "build": 541,
+    "link": "history/campaign-captures/dev541-m05.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M05 conversation with the Civilian Resistance",
+    "source": "Handheld player run 05 · 127.200 s",
+    "source_sha256": "17f844313427b8152841b390c3759270c312dda3d67248d9fee83ecb0f163285",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "74ada5529bfee993e4f0fb0f06deedce3424ba297d0b8e03736fe83c4b8111e7"
+  },
+  {
+    "build": 541,
+    "link": "history/campaign-captures/dev541-m05-eva.png",
+    "platform": "Physical Vita",
+    "kind": "menu",
+    "caption": "M05 EVA objectives with Locate Hotwire pending",
+    "source": "Handheld player run 05 · 162.750 s",
+    "source_sha256": "17f844313427b8152841b390c3759270c312dda3d67248d9fee83ecb0f163285",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "f84a4e11bab0fe59643f957b093e7cb7900b6850c0f999de1b4b21c9782de9ff"
   }
 ]

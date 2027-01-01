@@ -2,7 +2,7 @@
 
 December 31, 2026 · [Release notes](../docs/releases/A3.5-dev541.md) · [Install guide](../docs/INSTALLING.md) · [Campaign checklist](campaign/BETA_READINESS.md)
 
-The same executable ran on both consoles. The handheld test covers startup, menu navigation and Quit. The PSTV test also covers loading a saved M05 game and returning through EVA. Both used existing installations with the exact `eboot.bin` from the public VPK. Fresh installation on hardware, a full unassisted campaign, suspend and resume, and extended restart testing remain open.
+Both consoles loaded an M05 save and returned to the menu through EVA using the exact `eboot.bin` from the public VPK on existing installations. The [PS Vita screenshots](../docs/HISTORICAL_SCREENSHOT_TIMELINE.md) show the briefing, gameplay and the pending objective. Fresh installation on hardware, a full unassisted campaign, suspend and resume, and extended restart testing remain open.
 
 ## Package
 
@@ -20,12 +20,15 @@ The canonical build reused retained host validation. Its 611-test suite reported
 
 ## Physical checks
 
-Both paired consoles identified themselves to the game, completed both intro movies, loaded both loose fonts and passed glyph probes for all 15 text styles. The frame profiler was off. Neither session reported a render error or a recovered load failure. Each ended through the game’s Quit dialog with a clean lifecycle record.
+In the first test on each console, the game identified the device, completed both intro movies, loaded both loose fonts and passed glyph probes for all 15 text styles. The frame profiler was off. Neither initial session reported a render error or a recovered load failure. Both initial sessions ended through the game’s Quit dialog with a clean lifecycle record.
 
 | Console | What the check covered | Restoration |
 | --- | --- | --- |
 | PS Vita | Four button presses. The 83-second USB recording shows the main menu, Single Player, the return to the main menu, Quit confirmation and LiveArea. It contains stereo 48 kHz audio. | Restored the original executable, verified 29 tracked files and removed the two temporary loose fonts. |
 | PlayStation TV | Fourteen button presses. Single Player → Load Game opened a temporary M05 save in slot 02. The engine returned control, ran 767 frames and opened EVA. Exit returned to the original menu, then Quit ended the title. | Removed the temporary save, restored the original executable and verified 23 tracked files. Existing retail fonts stayed in place. |
+| PS Vita · [follow-up 05](USB_STREAMING_20261231.md#m05--deadly-reunion) | Loaded slot 02, ran 2,162 game frames and returned through EVA. The final Quit dialog remained open after two remote Cross taps. The test stopped the title. | Verified the original executable and 29 tracked files. Removed the temporary save, loose fonts and FPS flag. |
+
+The handheld USB feed went dark intermittently during M05 loading in both follow-ups that reached gameplay. Check the device screen directly during a repeat and try the final confirmation with a physical button.
 
 The PSTV check used no movement route. Its frame times cannot predict gameplay performance. The final mixer counters show 6,734 buffers written with no failed or starved writes. One entry in the shared resource list failed preparation and 15 sound prefetches were unavailable. The log alone cannot establish complete audio or visual fidelity. The [earlier performance comparisons](DEV540_TEXTURES_AUDIO_AND_WEATHER.md#handheld-comparisons) used separate development builds and saved settings.
 
@@ -35,9 +38,10 @@ One external handheld test record incorrectly labels its admission step as PSTV.
 
 The executable contains the same 84,344-byte compressed table and [1,386 programs](../docs/SHADERS.md) as dev433. The separately downloadable ZIP matches the tagged export byte for byte. On both systems the renderer loaded 39 frequently used programs and linked 83 combinations. PSTV unpacked all 30 blocks during M05 loading. The M05 summary recorded two additional links, no disk loads and no compilations. No new cache keys needed importing.
 
-The handheld returned to the menu without loading a level. Its shader audit flagged incomplete startup coverage because it never performed the full unpack. The handheld result covers the opening set only.
+The initial handheld run covered the opening set only. Handheld runs 04 and 05 unpacked all 30 blocks. Run 05 recorded two M05 links, no disk loads and no compilations. No new shader keys were found.
 
 | Private session log | SHA-256 |
 | --- | --- |
 | PS Vita | `4ede360a1a541b07529506f32b942c57bbcf90fc75500c8aadb55fb4b47bab86` |
 | PlayStation TV | `df215c5cbe1c0b125250e999328e0f4f03a70fa9b09a944c39b4a539fc28835c` |
+| PS Vita · follow-up 05 | `c27274f063ed3519f91c93406490fa4f292c813ea2bd344cdbf8ab35542dce08` |

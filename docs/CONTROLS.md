@@ -3,7 +3,8 @@
 ## How the game picks the prompts
 
 **Which build are you playing?** [Dev419](releases/A3.5-dev419.md)
-detects the PSTV for controller input. It can still show PC instructions.
+detects the PSTV for controller input. It can still show handheld labels
+such as “Rear touch” on a TV, as well as the original PC instructions.
 [Dev433](releases/A3.5-dev433.md) also uses the model and your current
 button assignments to choose English prompts in menus and tutorials.
 
@@ -12,7 +13,9 @@ system for its [hardware model](../port/platform/renegade_directinput.cpp#L808-L
 and remembers the answer until exit. A paired controller, USB capture or
 external display does not select a different layout.
 
-| Default prompt | PS Vita | PlayStation TV |
+**Default campaign controls and labels in dev433 and newer**
+
+| Action | PS Vita | PlayStation TV |
 | --- | --- | --- |
 | Shoulders | L and R | L1 and R1 |
 | Change camera | Rear touch or Select + Circle | R3 or Select + Circle |

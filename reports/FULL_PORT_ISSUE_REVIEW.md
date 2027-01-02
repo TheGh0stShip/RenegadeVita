@@ -1,12 +1,21 @@
 # Full-port issue review
 
-December 31, 2026 · [TheGh0stShip/RenegadeVita](https://github.com/TheGh0stShip/RenegadeVita/issues)
+January 2, 2027 UTC · [GitHub issues](https://github.com/TheGh0stShip/RenegadeVita/issues) · [Beta criteria](campaign/BETA_READINESS.md)
 
-All eight owner-created issues remain open. Each requires a complete
-inventory, impact review and evidence from the affected devices. None of
-the eight primary inventories marks itself complete. This review covers
-the stored inventories and the latest relevant test results. Their inputs
-come from different dates and builds.
+We closed the eight project-created tracking issues (#5–#12) to keep the
+issue list useful for individual bug reports. GitHub’s “not planned” label
+applies to maintaining a second copy of these checklists. The
+[gap register](FULL_PORT_GAP_REGISTER.md) still tracks every outstanding
+record. Closing the issues changes no test result or beta requirement.
+
+Use the table to find the original report, discussion and gameplay clips.
+For each new finding, record the affected map, build and device, the
+expected behavior, what happened and the evidence needed to verify a fix.
+
+## Inventory from December 31, 2026
+
+All eight inventories remain incomplete. Their inputs come from different
+dates and builds.
 
 | Issue | Primary records | Including supplements | Unknown status |
 | --- | ---: | ---: | ---: |
@@ -19,9 +28,8 @@ come from different dates and builds.
 | [#11](https://github.com/TheGh0stShip/RenegadeVita/issues/11) · [Performance](PERFORMANCE_MEMORY_SWEEP.md) | 80 | 80 | 80 |
 | [#12](https://github.com/TheGh0stShip/RenegadeVita/issues/12) · [External comparisons](EXTERNAL_REFERENCE_SWEEP.md) | 3,782 | 3,782 | 3,782 |
 
-The columns count evidence records. Several can describe the same
-feature. The [register](FULL_PORT_GAP_REGISTER.md) includes 53,092
-records across 42 inputs. Of those, 52,773 still have unknown status.
+Several records can describe the same feature. Across 42 inputs, the
+register contains 53,092 records, including 52,773 with unknown status.
 The [JSON register](generated/sweeps/gaps.json) retains each inventory
 path and the work needed for acceptance.
 
@@ -51,11 +59,20 @@ The refreshed dependency search finds 76 possible call names across 47 of 202 co
 
 **#10 · Game systems**
 
-The inventory starts with 112 dialog declarations. Dev538 covered early menu events in simulated sessions. Check the live menu, load, restart and exit paths, including dynamically selected dialogs.
+The inventory starts with 112 dialog declarations. [Dev552](DEV552_LAN_GAMEPLAY.md)
+checked LAN results on Vita and PS TV. [Dev553](DEV553_LAN_BOTS.md) checked
+the host selector on Vita and a 26-player result screen on both devices.
+Check the remaining live menu, load, restart and exit paths, including
+dynamically selected dialogs.
 
 **#11 · Performance**
 
-The Vita counter shows sustained drops of at least 8.3 FPS in the M02 power plant and 9.1 FPS near the M04 first mate. Repeat each camera path with matching settings, resource peaks and frame times before accepting an optimization.
+The Vita counter showed sustained drops of at least 8.3 FPS in the M02 power
+plant and 9.1 FPS near the M04 first mate. [Dev548](DEV548_MESH_BOUNDS.md)
+missed 30 FPS on the PS TV lift route with mesh grouping both on and off.
+The [24-bot PS TV host](DEV553_LAN_BOTS.md) also missed the frame budget
+with captures enabled. Repeat fixed routes with matching settings, resource
+peaks and frame times before accepting an optimization.
 
 **#12 · External comparisons**
 

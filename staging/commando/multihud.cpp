@@ -236,7 +236,7 @@ void MultiHUDClass::Show_Player_Names(void)
 		// avoid deep conditional nesting here
 		//
 
-		if (p_smart_obj->Is_Delete_Pending()) {
+		if (p_smart_obj->Is_Delete_Pending() || !p_smart_obj->Is_Team_Visible()) {
 			continue;
       }
 

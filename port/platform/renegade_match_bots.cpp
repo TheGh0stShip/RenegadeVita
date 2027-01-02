@@ -1,4 +1,7 @@
 #include "renegade_match_bots.h"
+#include "renegade_bot_radio.h"
+#include "renegade_bot_routes.h"
+#include "renegade_bot_squad.h"
 
 #include "god.h"
 #include "cnetwork.h"
@@ -23,6 +26,8 @@
 #include "definitionmgr.h"
 #include "vendor.h"
 #include "sctextobj.h"
+#include "announceevent.h"
+#include "cncmodesettings.h"
 #include "weaponbag.h"
 #include "weaponmanager.h"
 #include "weapons.h"
@@ -46,10 +51,12 @@ using Page = PurchaseSettingsDefClass;
 enum Order { Advance = 23013, Shop, Collect, Protect, Maintain, Support, Assault };
 
 // SoldierObserver uses 50 and 70 for sounds and 90 for a spotted enemy.
-// Finish an urgent job through distant noise. Yield to direct contact.
+// Ignore distant noise during support moves. A hit interrupts an engineer's
+// repair and lets its normal defensive response take over.
 int Priority(int order)
 {
-	return order == Shop || order == Collect || order == Maintain || order == Support || order == Protect ? 75 : 35;
+	if (order == Maintain || order == Support) return 92;
+	return order == Shop || order == Collect || order == Protect ? 75 : 35;
 }
 enum class Role { Infantry, Engineer, Driver, Guard };
 
@@ -83,6 +90,7 @@ struct Team {
 	float nextMessage = 0, nextVehicle = 0;
 	float repeatAt[3][BC::TYPE_COUNT + 1] = {};
 	bool listeners = false, lastAttack = false;
+	Radio::Gate radio;
 };
 
 // Some purchase rooms have a path in but no return path in the map's
@@ -135,16 +143,51 @@ struct Member {
 	float closest = 0, progressBy = 0; // squared distance to the current station
 	float nextMove = 0, checkProgress = 0, detourUntil = 0;
 	Vector3 previous{0,0,0}, factory{0,0,0};
-	int purchase = 0, terminal = 0, skipTerminal = 0, tool = 0, attempts = 0;
+	int purchase = 0, terminal = 0, skipTerminal = 0, priorTerminal = 0;
+	int tool = 0, attempts = 0;
+	// A paid vehicle. claimLimit bounds every extension of deliveryUntil.
+	bool landed = false;
+	int returns = 0, turn = 0;
+	float claimLimit = 0, pad = 0, gap = 1e10f;
+	float refusedAt = 0, aroundUntil = 0, queueUntil = 0;
+	Vector3 around{0,0,0};
 	int job = 0, deferred = 0;
+	Vector3 servicePoint{0,0,0};
+	bool repositioning = false, nearPanel = false, stepLeft = false;
+	float previousLoss = 0, lastSample = 0, repositionAt = 0;
+	float health = 0, respondBy = 0;
 	float bestDamage = 0, progressUntil = 0, deferUntil = 0, lastService = 0;
-	int order = 0, route = 0;
+	int order = 0, route = 0, interrupted = 0;
 	Vector3 goal{0,0,0}, waypoint{0,0,0};
-	bool equipped = false, available = false;
+	bool equipped = false, available = false, extended = false;
 	int duty = 0, priorDuty = 0;
 	float seen = -10, nextDuty = 0;
 	Vector3 position{0,0,0};
 	Trail trail;
+	Radio::Escort escort;
+	Radio::Reply reply;
+	Vector3 anchor{0,0,0};
+	bool driving = false;
+
+	// A driver can alternate between two nearby terminals forever if
+	// both entrances are blocked. Forget the pair at the end of the visit.
+	void Skip_Station(int id)
+	{
+		if (role == Role::Driver) priorTerminal = skipTerminal;
+		skipTerminal = id;
+		terminal = 0;
+	}
+
+	void Allow_Detour(float now, float distanceSquared)
+	{
+		// The initial visit has a shorter deadline. Give the first long
+		// detour a chance without renewing the deadline at every review.
+		if (priorTerminal && !terminal && !extended && !nextShop &&
+			distanceSquared > 24 * 24 && shopUntil < now + 17) {
+			shopUntil = now + 17;
+			extended = true;
+		}
+	}
 };
 
 Role Assignment(int number)
@@ -187,7 +230,8 @@ void Alarm(Team &team, const Goal &goal, float score)
 	} else Consider(team.other, goal, score);
 }
 
-void Announce(Team &team, int sender, Order order, const Goal &goal, float now)
+// Say a job is under way only once it is. Until then, say where the bot is going.
+void Announce(Team &team, int sender, Order order, const Goal &goal, bool working, float now)
 {
 	// A fresh emergency can interrupt an attack call after five seconds.
 	// Keep the original slot for the next call to bound team chatter.
@@ -206,14 +250,50 @@ void Announce(Team &team, int sender, Order order, const Goal &goal, float now)
 	case BC::TYPE_NONE: where = L"harvester"; break;
 	default: return;
 	}
-	const wchar_t *what = order == Maintain ? L"Repairing our" :
-		order == Protect ? L"Help defend our" : L"Attacking their";
+	const wchar_t *what = order == Protect ? L"Help defend our" :
+		order == Maintain ? (working ? L"Repairing our" : L"Going to repair our") :
+		working ? L"Attacking their" : L"Moving to attack their";
 	WideStringClass text;
 	text.Format(L"[Bot] %ls %ls.", what, where);
 	(new cScTextObj)->Init(text, TEXT_MESSAGE_TEAM, false, sender);
 	repeat = now + 60;
 	team.lastAttack = order == Assault;
 	team.nextMessage = WWMath::Max(now, team.nextMessage) + 15;
+}
+
+// An order to walk somewhere is not yet the job itself.
+bool Doing(SmartGameObj &actor, Order order)
+{
+	auto *action = actor.Get_Action();
+	return action && action->Is_Acting() && action->Get_Parameters().ActionID == order;
+}
+
+// Describe a human from live state. Anyone unable to lead has no body ID.
+Radio::Caller Describe(int player, Vector3 &pos)
+{
+	Radio::Caller caller;
+	auto *p = player >= 0 ? cPlayerManager::Find_Player(player) : nullptr;
+	if (!p || !p->Is_Human() || !p->Get_Is_In_Game().Is_True()) return caller;
+	auto *soldier = Session::Body(*p);
+	if (!soldier || soldier->Is_Delete_Pending() || soldier->Get_Player_Type() != p->Get_Player_Type() ||
+		soldier->Get_Defense_Object()->Get_Health() <= 0) return caller;
+	auto *car = soldier->Get_Vehicle();
+	if (car && car->Is_Delete_Pending()) return caller;
+	if (car) car->Get_Position(&pos);
+	else soldier->Get_Position(&pos);
+	caller.player = player;
+	caller.body = soldier->Get_ID();
+	caller.team = p->Get_Player_Type();
+	caller.flying = car && car->Is_Aircraft();
+	return caller;
+}
+
+// The original radio event carries the text, sound and icon to the team.
+void Say(int bot, int team, int command)
+{
+	auto *settings = CNCModeSettingsDef::Get_Instance();
+	const int text = settings ? settings->Get_Radio_Command(command) : 0;
+	if (text > 0) (new SCAnnouncement)->Init(team, bot, text, ANNOUNCEMENT_TEAM, command);
 }
 
 bool Engaged(ActionClass *action, int order)
@@ -245,7 +325,7 @@ Vector3 Approach(const Vector3 &pos, Vector3 goal, int route)
 		if (route % 3) approach.Rotate_Z(route % 3 == 1 ? 0.8f : -0.8f);
 		goal += approach * (dist > 35 ? 22.0f : dist * 0.45f);
 	}
-	DynamicVectorClass<PathfindSectorClass *> nearby;
+	DynamicVectorClass<PathfindSectorClass *> nearby(64);
 	path->Collect_Sectors(nearby, AABoxClass(goal, Vector3(18,18,6)));
 	float best = 1e6f;
 	Vector3 result = goal;
@@ -353,6 +433,7 @@ void Move(SmartGameObj &actor, Member &m, Order order, const Vector3 &to, float 
 		m.goal = to;
 		m.order = order;
 		m.route = 0;
+		m.interrupted = 0;
 		m.detourUntil = 0;
 		m.waypoint = car ? Approach(pos, to, 0) : to;
 	}
@@ -371,6 +452,7 @@ void Move(SmartGameObj &actor, Member &m, Order order, const Vector3 &to, float 
 	if (same && active && (!m.detourUntil || now < m.detourUntil)) {
 		if (now < m.checkProgress) return;
 		if (progress) {
+			m.interrupted = 0;
 			m.checkProgress = now + 3;
 			m.previous = pos;
 			if (m.route) --m.route;
@@ -380,7 +462,14 @@ void Move(SmartGameObj &actor, Member &m, Order order, const Vector3 &to, float 
 
 	bool direct = false;
 	if (same) {
-		const bool failed = !progress && current.ActionID == order;
+		// An innate action can replace the order between reviews. After
+		// three stationary retries, let normal obstacle recovery run.
+		if (!progress && current.ActionID != order) {
+			if (m.interrupted < 3) ++m.interrupted;
+		} else {
+			m.interrupted = 0;
+		}
+		const bool failed = !progress && (current.ActionID == order || m.interrupted >= 3);
 		m.waypoint = to;
 		m.detourUntil = 0;
 		if (failed) ++m.route;
@@ -518,8 +607,37 @@ bool Work(SmartGameObj &actor, Member &m, const Goal &goal, bool repairing, floa
 	Vector3 pos, contact;
 	actor.Get_Position(&pos);
 	const float range = item ? item->Get_Range() : 0;
+	// A collision at the surface of a building is not proof of healing.
+	// Close the distance first. If the bot is already against the panel,
+	// step back and to one side for a different angle. Keep the same
+	// destination throughout the attempt. Never move by editing position.
+	const bool shift = repairing && m.repositionAt && now >= m.repositionAt;
+	if (shift && now < m.repositionAt + 3) {
+		if (!m.repositioning) {
+			m.repositioning = true;
+			m.servicePoint = destination;
+			m.nearPanel = (pos - destination).Length2() < 16;
+			if (m.nearPanel) {
+				Vector3 step = pos - destination;
+				step.Z = 0;
+				if (step.Length2() < 0.01f) step.Set(1, 0, 0);
+				else step.Normalize();
+				m.stepLeft = !m.stepLeft;
+				step.Rotate_Z(m.stepLeft ? 0.8f : -0.8f);
+				m.servicePoint = pos + step * 2.5f;
+			}
+		}
+		Cancel(actor, Maintain);
+		Move(actor, m, Support, m.servicePoint, m.nearPanel ? 0.65f : 2.5f, now);
+		return true;
+	}
 	if (range > 0 && (pos - destination).Length2() < (range + 20) * (range + 20) &&
 		Visible(actor, goal.id, destination, contact) && (pos - contact).Length2() < range * range) {
+		if (repairing && (!m.repositionAt || shift)) {
+			m.repositionAt = now + 5;
+			m.lastSample = goal.urgency;
+			m.repositioning = false;
+		}
 		auto *action = actor.Get_Action();
 		if (action->Is_Acting() && action->Get_Parameters().ActionID == order &&
 			(action->Get_Parameters().AttackLocation - contact).Length2() < 4) return true;
@@ -657,10 +775,66 @@ void EndVisit(SoldierGameObj &soldier, Member &m, float now, bool failed)
 {
 	Cancel(soldier, Shop);
 	m.equipped = true;
+	m.priorTerminal = 0;
+	m.extended = false;
 	m.terminal = 0;
+	m.queueUntil = 0;
 	if (failed && m.attempts < 3) ++m.attempts;
 	if (!failed) m.attempts = m.skipTerminal = 0;
 	m.nextShop = now + float(5 << m.attempts);
+}
+
+void Forget(Member &m)
+{
+	m.purchase = m.returns = 0;
+	m.deliveryUntil = m.claimLimit = 0;
+	m.refusedAt = m.aroundUntil = 0;
+	m.gap = 1e10f;
+	m.landed = false;
+}
+
+void Hold(Member &m, float until)
+{
+	if (until > m.claimLimit) until = m.claimLimit;
+	if (m.deliveryUntil < until) m.deliveryUntil = until;
+}
+
+// The factory starts its own clock when an order is placed. Give the buyer
+// time to walk from the moment the vehicle is really on the ground.
+void Land(Member &m, float now, float walk, float limit)
+{
+	m.landed = true;
+	m.gap = 1e10f;
+	m.claimLimit = now + limit;
+	Hold(m, now + walk);
+}
+
+// Each side of a vehicle has its own entry zone and a wall can block one of
+// them. After a few refusals walk to the other side, clear of the hull.
+bool OtherSide(Member &m, const Vector3 &pos, const Vector3 &point, const Vector3 &center, float now)
+{
+	if (now < m.aroundUntil) {
+		if ((pos - m.around).Length2() > 2.25f) return true;
+		m.aroundUntil = 0;
+	}
+	Vector3 offset = pos - point;
+	offset.Z = 0;
+	if (offset.Length2() > 2.25f) {
+		m.refusedAt = 0;
+		return false;
+	}
+	if (!m.refusedAt) m.refusedAt = now;
+	if (now - m.refusedAt < 3) return false;
+	m.refusedAt = 0;
+	offset = pos - center;
+	offset.Z = 0;
+	if (offset.Length2() < 0.01f) offset.Set(1,0,0);
+	offset.Normalize();
+	offset.Rotate_Z(m.turn++ % 2 ? -2.1f : 2.1f);
+	m.around = center + offset * 6;
+	m.around.Z = pos.Z;
+	m.aroundUntil = now + 6;
+	return true;
 }
 
 bool CollectVehicle(SoldierGameObj &soldier, Member &m, float now)
@@ -678,25 +852,42 @@ bool CollectVehicle(SoldierGameObj &soldier, Member &m, float now)
 	}
 	if (vehicle) {
 		const bool mine = vehicle->Get_Lock_Owner() == &soldier;
-		if (vehicle->Get_Driver() || (!mine && (vehicle->Is_Locked() || now >= m.deliveryUntil))) {
-			m.deliveryUntil = 0;
-			m.purchase = 0;
+		if (vehicle->Get_Driver() || now >= m.deliveryUntil || (!mine && vehicle->Is_Locked())) {
+			Forget(m);
 			Cancel(soldier, Collect);
 			return false;
 		}
 		m.purchase = vehicle->Get_ID();
-		if (mine && m.deliveryUntil < now + 2) m.deliveryUntil = now + 2;
+		if (mine && m.landed) Hold(m, now + 2);
 		Vector3 point;
 		bool entered;
 		Vector3 delivered;
 		vehicle->Get_Position(&delivered);
-		if (delivered.Z < m.factory.Z + 5 && vehicle->Approach_Entry(soldier, point, entered)) {
+		// The airstrip owns a hidden vehicle well before the drop, and
+		// clears the landing zone with lethal damage. Wait for the handover.
+		if (!m.landed && !(vehicle->Peek_Model() && vehicle->Peek_Model()->Is_Hidden()) &&
+			delivered.Z < m.pad + 5) Land(m, now, 40, 90);
+		if (!m.landed) {
+			// Approach the office without crossing the delivery pad.
+			if ((m.position - m.factory).Length2() > 49.0f) Move(soldier, m, Collect, m.factory, 7.0f, now);
+			return true;
+		}
+		if (vehicle->Approach_Entry(soldier, point, entered)) {
 			if (entered) {
 				Cancel(soldier, Collect);
 				return true;
 			}
 			Vector3 pos;
 			soldier.Get_Position(&pos);
+			const float gap = (pos - point).Length();
+			if (gap + 1 < m.gap) {
+				m.gap = gap;
+				Hold(m, now + 12);
+			}
+			if (OtherSide(m, pos, point, delivered, now)) {
+				Move(soldier, m, Collect, m.around, 0.8f, now);
+				return true;
+			}
 			auto *a = soldier.Get_Action();
 			const bool stalled = m.order == Collect && (!a->Is_Acting() ||
 				a->Get_Parameters().ActionID != Collect) && (pos - m.previous).Length2() < 1;
@@ -706,8 +897,7 @@ bool CollectVehicle(SoldierGameObj &soldier, Member &m, float now)
 		}
 	} else if (m.purchase || now >= m.deliveryUntil) {
 		Cancel(soldier, Collect);
-		m.purchase = 0;
-		m.deliveryUntil = 0;
+		Forget(m);
 		return false;
 	}
 	Move(soldier, m, Collect, m.factory, 7.0f, now);
@@ -719,47 +909,108 @@ class Director {
 public:
 	explicit Director(int count) : rosterSize(count) {}
 	void Review(SoldierGameObj &soldier, float now);
+	void Hear(int sender, int side, int command, float now);
 
 private:
 	static constexpr int StationLimit = 64;
 	Station stations[StationLimit];
 	Member members[MaxExtra];
 	Team teams[2];
+	static_assert(Squad::Slots == MaxExtra, "one squad slot per extra player");
+	Squad squads[2];
+	Rally rallies[2];
+	Patrol patrols[MaxExtra];
+	Vector3 homes[2] = {Vector3(0,0,0), Vector3(0,0,0)};
+	bool settled[2] = {};
 	int numStations = 0;
 	const int rosterSize;
 	bool initialized = false;
 	float nextSurvey = 0;
 
 	Member *Assign(SoldierGameObj &soldier, float now);
+	void Retire();
+	bool Regroup(SoldierGameObj &soldier, Member &m, float now);
 	void Survey(float now);
 	void Dispatch(int side, float now);
 	void Volunteer(SoldierGameObj &soldier, Member &m, float now);
 	bool Visit(SoldierGameObj &soldier, Member &m, const Vector3 &pos, float now);
 	const Goal *Repair(Member &m, float now);
+	Member *Helper(int side, int command, float now);
+	void Lead(SmartGameObj &actor, Member &m, float now);
+	void Answer(Member &m, float now);
 };
+
+// A score entry can outlive its player. Release the assignment on a
+// disconnect or team change, but leave it intact between lives.
+void Director::Retire()
+{
+	for (int i = 0; i < MaxExtra; ++i) {
+		Member &m = members[i];
+		if (!m.player) continue;
+		auto *p = cPlayerManager::Find_Player(m.player);
+		if (p && !p->Is_Human() && p->Get_Player_Type() == m.team) continue;
+		squads[m.team].Leave(i, false);
+		rallies[m.team].Leave(i);
+		--teams[m.team].joined;
+		m = Member{};
+	}
+}
 
 Member *Director::Assign(SoldierGameObj &soldier, float now)
 {
 	const int id = soldier.Get_Control_Owner(), team = soldier.Get_Player_Type();
 	if (!Regular(team) || id >= -1) return nullptr;
-	for (Member &m : members) {
-		if (m.player && m.player != id) continue;
-		if (m.body != soldier.Get_ID() || m.team != team) {
-			const int number = m.team == team ? m.number : teams[team].joined++;
-			m = Member{};
-			m.number = number;
-			m.role = Assignment(number);
-			m.nextDuty = now + (rosterSize > 4 ? 4 : 0);
-			m.player = id;
-			m.body = soldier.Get_ID();
-			m.team = team;
-			m.shopUntil = now + (m.role == Role::Driver ? 32 : m.role == Role::Engineer ? 27 : 11);
-			if (m.role == Role::Driver && Quote(soldier, m, teams[team], now).index < 0) m.equipped = true;
-			soldier.Get_Position(&m.previous);
-		}
-		return &m;
+	int slot = -1;
+	for (int i = 0; i < MaxExtra; ++i) {
+		if (members[i].player != id || members[i].team != team) continue;
+		if (members[i].body == soldier.Get_ID()) return &members[i];
+		slot = i;
+		break;
 	}
-	return nullptr;
+
+	int number = 0;
+	if (slot < 0) {
+		Retire();
+		unsigned taken = 0;
+		for (int i = 0; i < MaxExtra; ++i) {
+			if (!members[i].player && slot < 0) slot = i;
+			if (members[i].team == team) taken |= 1u << members[i].number;
+		}
+		if (slot < 0) return nullptr;
+		while (taken & (1u << number)) ++number;
+		++teams[team].joined;
+	} else {
+		number = members[slot].number;
+		squads[team].Leave(slot, true);
+		rallies[team].Leave(slot);
+	}
+	patrols[slot] = {};
+	patrols[slot].choice = unsigned(number);
+	Member &m = members[slot];
+	const Member last = m;
+	m = Member{};
+	m.number = number;
+	m.role = Assignment(number);
+	m.nextDuty = now + (rosterSize > 4 ? 4 : 0);
+	m.player = id;
+	m.body = soldier.Get_ID();
+	m.team = team;
+	m.shopUntil = now + (m.role == Role::Driver ? 32 : m.role == Role::Engineer ? 27 : 11);
+	if (m.role == Role::Driver && Quote(soldier, m, teams[team], now).index < 0) m.equipped = true;
+	// A replacement body can still collect the vehicle its player
+	// paid for. The factory lock died with the buyer, so anyone may
+	// take it first. Do not chase the same one forever.
+	if (last.team == team && last.purchase && last.returns < 2) {
+		m.purchase = last.purchase;
+		m.returns = last.returns + 1;
+		m.factory = last.factory;
+		m.pad = last.pad;
+		m.deliveryUntil = now + 40;
+		if (last.landed) Land(m, now, 40, 90);
+		m.equipped = true;
+	}
+	soldier.Get_Position(&m.previous);
+	return &m;
 }
 
 void Director::Survey(float now)
@@ -780,13 +1031,30 @@ void Director::Survey(float now)
 			zone->Get_Position(&s.pos);
 			if (s.Locate()) ++numStations;
 		}
+		// Base positions set the scale for a regroup point. Destroyed
+		// buildings still mark where the base is.
+		int count[2] = {};
+		for (auto *n = GameObjManager::Get_Building_Game_Obj_List()->Head(); n; n = n->Next()) {
+			const int team = n->Data()->Get_Player_Type();
+			if (!Regular(team) || n->Data()->Is_Delete_Pending()) continue;
+			Vector3 pos;
+			n->Data()->Get_Position(&pos);
+			n->Data()->Get_Control_Terminal_Position(pos);
+			homes[team] += pos;
+			++count[team];
+		}
+		for (int i = 0; i < 2; ++i) {
+			settled[i] = count[i] > 0;
+			if (settled[i]) homes[i] /= float(count[i]);
+		}
 		initialized = true;
 	}
 	for (Team &t : teams) {
+		const bool regrouping = squads[&t - teams].Waiting(now);
 		t.damaged = 0;
 		t.alarm = t.defend.id;
 		t.defend = t.other = t.target = Goal{};
-		if (t.focus && now >= t.changeBy) {
+		if (t.focus && now >= t.changeBy && !regrouping) {
 			// A protracted stalemate earns another objective a turn.
 			t.stalled = t.focus;
 			t.retryAt = now + 45;
@@ -934,11 +1202,22 @@ bool Director::Visit(SoldierGameObj &soldier, Member &m, const Vector3 &pos, flo
 	float best = m.nextShop && !posted ? 24 * 24 : 42 * 42;
 	for (int i = 0; i < numStations; ++i) {
 		const Station &s = stations[i];
-		if (s.team != m.team || s.id == m.skipTerminal) continue;
+		if (s.team != m.team || s.id == m.skipTerminal || s.id == m.priorTerminal) continue;
 		if (s.id == m.terminal) { near = &s; break; }
 		const Vector3 offset = s.pos - origin;
 		const float d = offset.Length2() + 5 * offset.Z * offset.Z;
 		if (d < best) { near = &s; best = d; }
+	}
+	// The vehicle post may have no counter of its own. The order can be
+	// placed at any terminal in the base, so walk back to the closest one.
+	if (!near && factory && m.role == Role::Driver) {
+		best = 150 * 150;
+		for (int i = 0; i < numStations; ++i) {
+			const Station &s = stations[i];
+			if (s.team != m.team || s.id == m.skipTerminal || s.id == m.priorTerminal) continue;
+			const float d = (s.pos - pos).Length2();
+			if (d < best) { near = &s; best = d; }
+		}
 	}
 	if (m.role == Role::Driver) m.trail.Record(pos);
 	if (near && (near->pos - pos).Length2() > 4) {
@@ -950,16 +1229,13 @@ bool Director::Visit(SoldierGameObj &soldier, Member &m, const Vector3 &pos, flo
 		} else if (((m.role == Role::Engineer && WWMath::Fabs(near->pos.Z - pos.Z) > 2.0f) ||
 			m.role == Role::Driver) && distance < 100 && now >= m.progressBy) {
 			Cancel(soldier, Shop);
-			m.skipTerminal = near->id;
-			m.terminal = 0;
+			m.Skip_Station(near->id);
 			return true;
 		}
+		m.Allow_Detour(now, distance);
 		m.terminal = near->id;
 		Move(soldier, m, Shop, near->approach, 0.65f, now);
-		if (m.order == Shop && m.route >= 4) {
-			m.terminal = 0;
-			m.skipTerminal = near->id;
-		}
+		if (m.order == Shop && m.route >= 4) m.Skip_Station(near->id);
 		return true;
 	}
 	Cancel(soldier, Shop);
@@ -984,15 +1260,26 @@ bool Director::Visit(SoldierGameObj &soldier, Member &m, const Vector3 &pos, flo
 		return false;
 	}
 	// A newly started map may still be producing the first harvester.
-	if (offer.type == VendorClass::TYPE_VEHICLE && (!factory || !factory->Is_Available())) return true;
+	// Keep a place at the counter for one build, even if the walk was long.
+	if (offer.type == VendorClass::TYPE_VEHICLE && (!factory || !factory->Is_Available())) {
+		// Someone can bump a waiting buyer out of range. Start counting
+		// a blocked approach after leaving the counter, not on arrival.
+		m.progressBy = now + 6;
+		if (!m.queueUntil) m.queueUntil = now + 16;
+		const float wait = now + 2 < m.queueUntil ? now + 2 : m.queueUntil;
+		if (factory && m.shopUntil < wait) m.shopUntil = wait;
+		return true;
+	}
 	const bool bought = VendorClass::Purchase_Item(&soldier, offer.type, offer.index, -1, false) ==
 		VendorClass::PERR_SUCCESS;
 	EndVisit(soldier, m, now, !bought);
 	if (!bought) return false;
 	if (offer.type == VendorClass::TYPE_VEHICLE) {
+		Forget(m);
 		m.factory = factory->Get_Creation_TM().Get_Translation();
+		m.pad = m.factory.Z;
 		factory->Get_Control_Terminal_Position(m.factory);
-		m.purchase = 0;
+		m.pad = WWMath::Max(m.pad, m.factory.Z);
 		m.deliveryUntil = now + 42;
 		team.nextVehicle = now + 35;
 	} else {
@@ -1009,6 +1296,14 @@ const Goal *Director::Repair(Member &m, float now)
 	for (int i = 0; i < team.damaged; ++i) {
 		const Goal &job = team.repairs[i];
 		if (job.id == m.job) {
+			// Measure the rate against the latest setback. A few hits
+			// landing on the wall can mask a blocked repair angle.
+			if (job.urgency > m.previousLoss) m.lastSample = job.urgency;
+			if (job.urgency < m.previousLoss && job.urgency + 0.03f <= m.lastSample) {
+				m.repositionAt = 0;
+				m.lastSample = job.urgency;
+			}
+			m.previousLoss = job.urgency;
 			if (job.urgency < m.bestDamage) {
 				m.bestDamage = job.urgency;
 				m.progressUntil = now + 8;
@@ -1032,8 +1327,9 @@ const Goal *Director::Repair(Member &m, float now)
 	}
 	if (choice && choice->id != m.job) {
 		m.job = choice->id;
-		m.bestDamage = choice->urgency;
+		m.bestDamage = m.previousLoss = m.lastSample = choice->urgency;
 		m.progressUntil = now + 22;
+		m.repositionAt = 0;
 	}
 	m.lastService = now;
 	return choice;
@@ -1054,7 +1350,8 @@ void Director::Volunteer(SoldierGameObj &soldier, Member &m, float now)
 		Equip(m, soldier);
 		m.role = Role::Infantry;
 		m.job = 0;
-		m.terminal = m.skipTerminal = 0;
+		m.terminal = m.skipTerminal = m.priorTerminal = 0;
+		m.extended = false;
 		m.equipped = true;
 		m.nextDuty = now + 30;
 		return;
@@ -1083,10 +1380,122 @@ void Director::Volunteer(SoldierGameObj &soldier, Member &m, float now)
 	if (m.role == Role::Infantry) return;
 	m.nextDuty = now + 42;
 	m.equipped = false;
-	m.terminal = m.skipTerminal = 0;
+	m.terminal = m.skipTerminal = m.priorTerminal = 0;
+	m.extended = false;
 	m.nextShop = 0;
 	m.shopUntil = now + 30;
 	m.trail = Trail{};
+}
+
+// Who is doing what the caller asked about, if anyone.
+Member *Director::Helper(int side, int command, float now)
+{
+	for (Member &m : members) {
+		if (m.team != side || now - m.seen >= 3) continue;
+		if (command == Radio::NeedsRepairs ? m.role == Role::Engineer && m.job && now - m.lastService < 3 :
+			m.duty != 0) return &m;
+	}
+	return nullptr;
+}
+
+void Director::Hear(int sender, int side, int command, float now)
+{
+	Vector3 from(0,0,0);
+	const Radio::Caller caller = Describe(sender, from);
+	if (!Radio::Heard(caller, side, command)) return;
+	Team &team = teams[side];
+	Radio::Listener all[MaxExtra];
+	for (int i = 0; i < MaxExtra; ++i) {
+		Member &m = members[i];
+		all[i].escort = &m.escort;
+		all[i].present = m.team == side && now - m.seen < 3;
+		all[i].free = m.available && !m.duty && m.role != Role::Engineer &&
+			(m.driving || m.role != Role::Driver);
+		all[i].distance2 = (m.position - from).Length2();
+	}
+	Radio::Outcome result;
+	if (command == Radio::FollowMe || command == Radio::CoverMe) {
+		result = Radio::Follow(all, MaxExtra, caller, now, command == Radio::CoverMe);
+		for (Member &m : members) if (m.escort.Of(caller)) m.anchor = from;
+	} else if (command == Radio::StandClear) {
+		result = Radio::Release(all, MaxExtra, caller);
+	} else {
+		// Report on the real job. With nothing to fix or defend, say nothing.
+		if (command == Radio::NeedsRepairs ? !team.damaged : !team.defend.id) return;
+		Member *helper = Helper(side, command, now);
+		if (helper) result = {int(helper - members), Radio::Affirmative};
+		else result.speaker = Radio::Nearest(all, MaxExtra);
+	}
+	for (Member &m : members) if (m.escort.Active()) m.available = false;
+	if (result.speaker >= 0 && team.radio.Allow(sender, command, result.answer, now))
+		members[result.speaker].reply.Set(result.answer, command, caller, now);
+}
+
+// Check the order each review, even in a fight. A dead or absent leader
+// returns the bot to its normal job.
+void Director::Lead(SmartGameObj &actor, Member &m, float now)
+{
+	if (!m.escort.Active()) return;
+	Vector3 pos(0,0,0);
+	const Radio::Caller leader = Describe(m.escort.player, pos);
+	if (!m.escort.Keeps(leader, m.team, (pos - m.position).Length2(), now) ||
+		(!m.driving && (m.role == Role::Driver || m.deliveryUntil > now))) {
+		m.escort.Stop();
+		Cancel(actor, Protect);
+	} else if ((pos - m.anchor).Length2() > 36) {
+		// Follow in steps. A new path for every pace would be wasted work.
+		m.anchor = pos;
+	}
+}
+
+// Speak only if the answer is still true when it is this bot's turn.
+void Director::Answer(Member &m, float now)
+{
+	const Radio::Reply reply = m.reply;
+	if (reply.answer < 0 || now < reply.after) return;
+	m.reply = Radio::Reply{};
+	if (now >= reply.before) return;
+	Vector3 pos(0,0,0);
+	const Radio::Caller caller = Describe(reply.player, pos);
+	if (!Radio::Heard(caller, m.team, reply.command) || caller.body != reply.body) return;
+	const bool yes = reply.answer == Radio::Affirmative;
+	bool valid;
+	if (reply.command == Radio::FollowMe || reply.command == Radio::CoverMe) valid = m.escort.Of(caller) == yes;
+	else if (reply.command == Radio::StandClear) valid = !m.escort.Of(caller);
+	else {
+		const Team &team = teams[m.team];
+		valid = (reply.command == Radio::NeedsRepairs ? team.damaged != 0 : team.defend.id != 0) &&
+			(Helper(m.team, reply.command, now) != nullptr) == yes;
+	}
+	if (valid) Say(m.player, m.team, reply.answer);
+}
+
+bool Director::Regroup(SoldierGameObj &soldier, Member &m, float now)
+{
+	const Goal &goal = teams[m.team].target;
+	Squad &squad = squads[m.team];
+	const int slot = int(&m - members);
+	auto *action = soldier.Get_Action();
+	if (!goal.id || !settled[m.team] ||
+		(action->Is_Acting() && action->Get_Parameters().ActionID == Assault)) {
+		squad.Leave(slot, false);
+		return false;
+	}
+	// A group stopped in a narrow passage would block other players.
+	auto room = [&] {
+		auto *path = PathfindClass::Get_Instance();
+		if (!path || !path->Does_Pathfind_Data_Exist()) return true;
+		auto *sector = path->Find_Sector(m.position, 1.0f);
+		if (!sector || !sector->Is_Valid()) return false;
+		const auto &extent = sector->Get_Bounding_Box().Extent;
+		return extent.X >= 3 && extent.Y >= 3;
+	};
+	const float span = (homes[m.team] - goal.center).Length();
+	SquadPoint point;
+	if (!squad.Hold(slot, m.player, m.body, goal.id, {m.position.X, m.position.Y, m.position.Z},
+		{goal.center.X, goal.center.Y, goal.center.Z}, span, now, point, room)) return false;
+	Move(soldier, m, Advance, Vector3(point.x, point.y, point.z), 5.0f, now);
+	return true;
 }
 
 void Director::Review(SoldierGameObj &soldier, float now)
@@ -1103,28 +1512,59 @@ void Director::Review(SoldierGameObj &soldier, float now)
 		car->Get_ID() != m.purchase)) return;
 	SmartGameObj &actor = car ? static_cast<SmartGameObj &>(*car) : soldier;
 	actor.Get_Position(&m.position);
-	if (!car && Session::Active()->Small_Roster()) Volunteer(soldier, m, now);
-	const bool repairing = !car && m.role == Role::Engineer && team.damaged;
+	if (car) {
+		// Allow a short return to this vehicle after an ejection.
+		m.returns = 0;
+		Land(m, now, 20, 45);
+	}
+	m.driving = car != nullptr;
+	Lead(actor, m, now);
+	Answer(m, now);
+	if (!car && !m.escort.Active() && Session::Active()->Small_Roster()) Volunteer(soldier, m, now);
+	auto *condition = soldier.Get_Defense_Object();
+	const float health = condition->Get_Health() + condition->Get_Shield_Strength();
+	if (m.health > health) m.respondBy = now + 4;
+	m.health = health;
+	const bool repairing = !car && m.role == Role::Engineer && team.damaged && now >= m.respondBy;
+	if (!repairing && m.job && now < m.respondBy) {
+		Cancel(soldier, Support);
+		Cancel(soldier, Maintain);
+		Equip(m, soldier);
+	}
 	const bool collecting = !car && now < m.deliveryUntil;
 	m.seen = now;
 	m.available = (car || (m.equipped && !collecting && !repairing)) &&
-		!Engaged(actor.Get_Action(), Protect);
+		!m.escort.Active() && !Engaged(actor.Get_Action(), Protect);
 	const Goal *emergency = !m.duty ? nullptr : m.duty == team.defend.id ? &team.defend :
 		m.duty == team.other.id ? &team.other : nullptr;
 	const bool responding = emergency != nullptr;
+	const int slot = int(&m - members);
+	if (!m.available || responding || m.escort.Active() || m.role == Role::Engineer || m.role == Role::Guard) {
+		squads[m.team].Leave(slot, Engaged(actor.Get_Action(), Protect));
+		rallies[m.team].Leave(slot);
+	}
 	const bool restock = !car && (!m.equipped || (m.role == Role::Driver && now >= m.nextShop));
-	const Order intent = collecting ? Collect : repairing ? Maintain : responding ? Protect : restock ? Shop : Advance;
+	const Order intent = collecting ? Collect : repairing ? Maintain :
+		(responding || m.escort.Active()) ? Protect : restock ? Shop : Advance;
 	if (!actor.Get_Action() || Engaged(actor.Get_Action(), intent)) {
 		if (!car && m.tool) Equip(m, soldier);
+		// A firefight is not a failed walk to the vehicle.
+		if (collecting && m.landed) Hold(m, now + 8);
 		return;
 	}
 	const Vector3 &pos = m.position;
+	if (m.escort.Active()) {
+		if (!car) Equip(m, soldier);
+		const float spacing = m.escort.cover ? 8.0f : 4.0f;
+		Move(actor, m, Protect, m.anchor, spacing + m.number % 3, now);
+		return;
+	}
 	if (!car) {
 		if (CollectVehicle(soldier, m, now) || Visit(soldier, m, pos, now)) return;
 		if (repairing) {
 			auto *job = Repair(m, now);
 			if (job && Work(actor, m, *job, true, now)) {
-				Announce(team, m.player, Maintain, *job, now);
+				Announce(team, m.player, Maintain, *job, Doing(actor, Maintain), now);
 				return;
 			}
 		}
@@ -1135,31 +1575,47 @@ void Director::Review(SoldierGameObj &soldier, float now)
 	const bool support = m.role == Role::Engineer || m.role == Role::Guard ||
 		(!car && m.role == Role::Driver && team.nextVehicle <= now);
 	if (responding) {
-		Announce(team, m.player, Protect, *emergency, now);
+		Announce(team, m.player, Protect, *emergency, true, now);
 		Move(actor, m, Protect, emergency->center, car ? 17 : 9, now);
 		return;
 	}
 	if (support) {
+		Patrol &patrol = patrols[slot];
+		if (m.role == Role::Guard && patrol.Resolve(m.team, car != nullptr, pos, now)) {
+			Move(actor, m, Protect, patrol.node.center, patrol.node.Radius(Points::Kind::Patrol), now);
+			return;
+		}
 		auto *base = BaseControllerClass::Find_Base(m.team);
 		auto *asset = base ? base->Find_Building(m.role == Role::Guard ? BC::TYPE_REFINERY : BC::TYPE_VEHICLE_FACTORY) : nullptr;
 		if (asset && !asset->Is_Destroyed()) {
+			// Move would wait for this cooldown after scanning all stations.
+			if (now < m.nextMove) return;
 			Vector3 home;
 			asset->Get_Position(&home);
 			asset->Get_Control_Terminal_Position(home);
-			float radius = 10;
+			// A two-person team has no spare engineer to cover a long return.
+			float radius = m.role == Role::Engineer && team.joined <= 2 ? 7 : 10;
 			for (int i = 0; i < numStations; ++i)
 				if (stations[i].team == m.team && (pos - stations[i].pos).Length2() < 9) { radius = 3.0f; break; }
 			Move(actor, m, Protect, home, radius, now);
 			return;
 		}
 	}
+	if (m.available && !support && team.target.id && !Doing(actor, Assault)) {
+		Points::Node point;
+		if (rallies[m.team].Resolve(m.team, slot, team.joined, team.target.id, car != nullptr, pos, now, point)) {
+			squads[m.team].Leave(slot, false);
+			Move(actor, m, Advance, point.center, point.Radius(Points::Kind::Rally), now);
+			return;
+		}
+		if (!car && Regroup(soldier, m, now)) return;
+	}
 	if (team.target.id && Work(actor, m, team.target, false, now)) {
 		// Only a bot that can currently see and act on this target can
 		// report progress. Keep working together when it is paying off.
-		auto *action = actor.Get_Action();
-		if (action->Is_Acting() && action->Get_Parameters().ActionID == Assault &&
-			team.target.loss > 0) team.changeBy = now + 75;
-		Announce(team, m.player, Assault, team.target, now);
+		const bool working = Doing(actor, Assault);
+		if (working && team.target.loss > 0) team.changeBy = now + 75;
+		Announce(team, m.player, Assault, team.target, working, now);
 		return;
 	}
 	if (!actor.Get_Action()->Is_Acting()) {
@@ -1232,6 +1688,14 @@ void Session::Share_Refinery(int team, int funds)
 			body->Get_Player_Data() == p && body->Get_Player_Type() == team)
 			p->Increment_Money(funds);
 	}
+}
+
+void Session::Radio_Command(int sender, int team, int command)
+{
+	if (Host != this || !Orders || !Radio::Understood(command) || !cNetwork::I_Am_Server() ||
+		!PTheGameData || The_Game()->IsIntermission.Is_True()) return;
+	const float now = TimeManager::Get_Total_Seconds();
+	if (now >= LastTick) Orders->Hear(sender, team, command, now);
 }
 
 void Session::Clear_Spawn(SoldierGameObj &soldier, Matrix3D &transform)

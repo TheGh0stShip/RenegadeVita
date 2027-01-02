@@ -13,23 +13,35 @@ LEVELS = ("Practice", "Canyon", "City", "City_Flying", "Complex", "Field", "Glac
           "Hourglass", "Islands", "Mesa", "Under", "Volcano", "Walls", "Walls_Flying")
 CASES = {
     "small": (4, "teamplay", 3600),
+    "six": (6, "teamplay", 3600),
     "eight": (8, "teamplay", 3600),
     "standard": (12, "teamplay", 3600),
     "crowded": (24, "teamplay", 3600),
     "multi": (24, "teamplay", 7200),
     "economy": (12, "economy", 15000),
+    "routes": (24, "routes", 3600),
+    "radio": (12, "radio", 3600),
 }
 
 
 def result(log, case, code):
     """A late failure must not be hidden by a successful first round."""
     bots, check, frames = CASES[case]
-    rows = re.findall(rf"^a31\.bot_{check}=(.+)$", log, re.MULTILINE)
-    rounds = re.findall(r"^a31\.hardware_equivalent_cycle=(\d+)$", log, re.MULTILINE)
-    ends = re.findall(rf"^a31\.bots frame={frames} active={bots} ", log, re.MULTILINE)
-    servers = re.findall(r"^a31\.bots_server=(\S+)", log, re.MULTILINE)
-    ok = (code == 0 and rounds == ["1", "2"] and len(ends) == 2 and servers == ["PASS", "PASS"]
-          and len(rows) == 2 and all(r.startswith("PASS ") for r in rows))
+    parts = re.split(r"^a31\.hardware_equivalent_cycle=(\d+)$", log, flags=re.MULTILINE)
+    rows = []
+    ok = code == 0 and parts[1::2] == ["1", "2"]
+    for block in parts[2::2]:
+        results = re.findall(rf"^a31\.bot_{check}=(.+)$", block, re.MULTILINE)
+        rows.extend(results)
+        # This fixture has one human and an even number of extra players.
+        # A complete second round must supply its own evidence.
+        split = re.findall(rf"^a31\.bots frame={frames} active=(\d+) nod=(\d+) gdi=(\d+)\b",
+                           block, re.MULTILINE)
+        confirmed = re.findall(r"^a31\.practice_team_dialog_confirmed=(.*)$", block, re.MULTILINE)
+        servers = re.findall(r"^a31\.bots_server=(\S+)", block, re.MULTILINE)
+        ok = (ok and confirmed == ["true"] and servers == ["PASS"]
+              and split == [(str(bots), str(bots // 2), str(bots // 2))]
+              and len(results) == 1 and results[0].startswith("PASS "))
     return {"passed": ok, "exit": code, "bots": bots, "frames_per_round": frames, "rounds": rows}
 
 
@@ -40,10 +52,11 @@ def play(binary, retail, output, case, level):
     for path in (user / "config", cache, mods):
         path.mkdir(parents=True)
     env = dict(os.environ, A31_HOST_LOCAL_BOTS=str(CASES[case][0]))
-    for flag in ("A31_HOST_BOT_TEAMPLAY", "A31_HOST_BOT_ECONOMY"):
+    for flag in ("A31_HOST_BOT_TEAMPLAY", "A31_HOST_BOT_ECONOMY",
+                 "A31_HOST_BOT_ROUTES", "A31_HOST_BOT_RADIO"):
         env.pop(flag, None)
-    if case == "economy":
-        env["A31_HOST_BOT_ECONOMY"] = "1"
+    if case in ("economy", "routes", "radio"):
+        env[f"A31_HOST_BOT_{case.upper()}"] = "1"
     else:
         env["A31_HOST_BOT_TEAMPLAY"] = "multi" if case == "multi" else "1"
     logfile = folder / "play.log"

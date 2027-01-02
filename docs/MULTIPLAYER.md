@@ -10,7 +10,20 @@ response in Vita3K. This is not a complete TT client, W3DHub launcher port, or
 physical Vita acceptance. Original WWNet, Commando, Combat, and archive owners
 remain in use. See [current evidence](../reports/MULTIPLAYER_COMPATIBILITY.md).
 
-## Requirements
+## Setting up a match
+
+These instructions describe **internal dev556**. The [public dev541 package](releases/A3.5-dev541.md) predates these controls. The [dev555 hardware report](../reports/DEV555_SHARED_BOTS.md) covers the first matches with the shared AI.
+
+1. For local play, open **Multiplayer Practice**. Set **Practice bots** with Left or Right and press Cross. After loading, use Left or Right to choose your team and Cross to confirm.
+2. To host, open **Multiplay LAN → Host Game**. From **Start Game**, press Down to reach **Bot Count**. Tap Left or Right to change it. Left from zero wraps to the maximum. Press Cross to return to **Start Game**.
+3. To choose the maps, press L from the bottom row of the Basic tab to open **Map Cycle**. Down enters the list. Left and Right switch lists, Cross adds or removes a map, and L or R moves the selected map through the rotation.
+4. Start the match from **Start Game**. Other players on your local network can choose the game in their LAN browser. The host runs the added bots.
+
+Counts are extra players. **Zero** keeps any AI supplied by the map. The game remembers separate Practice and LAN settings for the session. The maximum is 24, subject to space for human players. Start with four for a lighter match. Eight adds more teammates and traffic. At 24, the earlier build ran near 21 FPS on both consoles in the profiled Practice sample.
+
+See [team radio commands](CONTROLS.md#team-commands-for-added-bots-in-dev556) and [TT script support](../reports/TT_PATCH_INTEGRATION.md). A TT-patched PC joined a [dev550 LAN test](../reports/DEV550_LAN_JOIN.md). Stock PC compatibility in both hosting directions still needs testing.
+
+## Internet server requirements
 
 - The [full-port VPK and complete retail data](INSTALLING.md), not the tutorial subset.
 - Internet access and storage for the server's required packages. The tested

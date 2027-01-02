@@ -160,6 +160,7 @@ inline void
 PathfindPortalClass::Set_Bounding_Box (const AABoxClass &box)
 {
 	m_BoundingBox = box;
+	PathfindSectorClass::Invalidate_Portal_Data ();
 	return ;
 }
 
@@ -169,6 +170,7 @@ PathfindPortalClass::Set_Bounding_Box (const AABoxClass &box)
 inline void
 PathfindPortalClass::Add_Dest_Sector (int sector_index)
 {
+	PathfindSectorClass::Invalidate_Portal_Data ();
 	WWASSERT (m_DestSector1 == (uint16)-1 || m_DestSector2 == (uint16)-1);
 	WWASSERT (sector_index != -1);
 	

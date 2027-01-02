@@ -142,6 +142,7 @@ bool
 PathfindPortalClass::Load_Variables (ChunkLoadClass &cload)
 {
 	uint32 old_ptr_token = 0;
+	PathfindSectorClass::Invalidate_Portal_Data ();
 
 	//
 	//	Read all the micro chunks...

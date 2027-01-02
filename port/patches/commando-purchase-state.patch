@@ -1,0 +1,461 @@
+--- a/combat/purchasesettings.cpp
++++ b/combat/purchasesettings.cpp
+@@ -189,19 +189,30 @@
+ 	//
+ 	//	Remove this entry from the static array
+ 	//
+-	if (PublishedType >= 0 && PublishedType < TYPE_COUNT && PublishedTeam >= 0 &&
+-		PublishedTeam < TEAM_COUNT && DefinitionArray[PublishedType][PublishedTeam] == this) {
+-		DefinitionArray[PublishedType][PublishedTeam] = PreviousDefinition;
+-	}
++	PurchaseSettingsDefClass::On_Load_Rejected ();
+ 	return ;
+ }
+ 
+ void PurchaseSettingsDefClass::On_Load_Rejected (void)
+ {
+-	if (PublishedType >= 0 && PublishedType < TYPE_COUNT && PublishedTeam >= 0 &&
+-		PublishedTeam < TEAM_COUNT && DefinitionArray[PublishedType][PublishedTeam] == this) {
+-		DefinitionArray[PublishedType][PublishedTeam] = PreviousDefinition;
++	if (PublishedType < 0 || PublishedType >= TYPE_COUNT || PublishedTeam < 0 || PublishedTeam >= TEAM_COUNT) {
++		return ;
+ 	}
++
++	//
++	//	Definitions are freed in ID order, so a newer entry can still refer to
++	// this one. Unlink it wherever it is, not only from the front.
++	//
++	PurchaseSettingsDefClass **link = &DefinitionArray[PublishedType][PublishedTeam];
++	while (*link != NULL && *link != this) {
++		link = &(*link)->PreviousDefinition;
++	}
++	if (*link == this) {
++		*link = PreviousDefinition;
++	}
++
++	PublishedType = PublishedTeam = -1;
++	PreviousDefinition = NULL;
+ }
+ 
+ 
+--- a/combat/teampurchasesettings.cpp
++++ b/combat/teampurchasesettings.cpp
+@@ -179,20 +179,29 @@
+ 	//
+ 	//	Remove this entry from the static array
+ 	//
+-	if (PublishedTeam >= 0 && PublishedTeam < TEAM_COUNT &&
+-		DefinitionArray[PublishedTeam] == this) {
+-		DefinitionArray[PublishedTeam] = PreviousDefinition;
+-	}
+-
++	TeamPurchaseSettingsDefClass::On_Load_Rejected ();
+ 	return ;
+ }
+ 
+ void TeamPurchaseSettingsDefClass::On_Load_Rejected (void)
+ {
+-	if (PublishedTeam >= 0 && PublishedTeam < TEAM_COUNT &&
+-		DefinitionArray[PublishedTeam] == this) {
+-		DefinitionArray[PublishedTeam] = PreviousDefinition;
++	if (PublishedTeam < 0 || PublishedTeam >= TEAM_COUNT) {
++		return ;
++	}
++
++	//
++	//	A newer entry can still refer to this one, so unlink it wherever it is
++	//
++	TeamPurchaseSettingsDefClass **link = &DefinitionArray[PublishedTeam];
++	while (*link != NULL && *link != this) {
++		link = &(*link)->PreviousDefinition;
+ 	}
++	if (*link == this) {
++		*link = PreviousDefinition;
++	}
++
++	PublishedTeam = -1;
++	PreviousDefinition = NULL;
+ }
+ 
+ 
+--- a/commando/dlgcncpurchasemainmenu.cpp
++++ b/commando/dlgcncpurchasemainmenu.cpp
+@@ -75,6 +75,27 @@
+ 
+ ////////////////////////////////////////////////////////////////
+ //
++//	Find_Team_Settings
++// A mutant terminal without settings of its own uses those of the
++// base team, as PurchaseSettingsDefClass::Find_Definition does.
++//
++////////////////////////////////////////////////////////////////
++static TeamPurchaseSettingsDefClass *
++Find_Team_Settings (PurchaseSettingsDefClass::TEAM team)
++{
++	TeamPurchaseSettingsDefClass *definition = TeamPurchaseSettingsDefClass::Get_Definition ((TeamPurchaseSettingsDefClass::TEAM)team);
++	if (definition == NULL && team == PurchaseSettingsDefClass::TEAM_MUTANT_GDI) {
++		definition = TeamPurchaseSettingsDefClass::Get_Definition (TeamPurchaseSettingsDefClass::TEAM_GDI);
++	} else if (definition == NULL && team == PurchaseSettingsDefClass::TEAM_MUTANT_NOD) {
++		definition = TeamPurchaseSettingsDefClass::Get_Definition (TeamPurchaseSettingsDefClass::TEAM_NOD);
++	}
++
++	return definition;
++}
++
++
++////////////////////////////////////////////////////////////////
++//
+ //	CNCPurchaseMainMenuClass
+ //
+ ////////////////////////////////////////////////////////////////
+@@ -247,8 +268,10 @@
+ 	//
+ 	//	Lookup the purchase settings for this team
+ 	//
+-	TeamPurchaseSettingsDefClass *definition = NULL;
+-	definition = TeamPurchaseSettingsDefClass::Get_Definition ((TeamPurchaseSettingsDefClass::TEAM)Team);
++	TeamPurchaseSettingsDefClass *definition = Find_Team_Settings (Team);
++	if (definition == NULL) {
++		return ;
++	}
+ 
+ 	for (int index = 0; index < 4; index ++) {
+ 
+@@ -715,8 +738,11 @@
+ 	//
+ 	//	Lookup the purchase settings for this team
+ 	//
+-	TeamPurchaseSettingsDefClass *definition = NULL;
+-	definition = TeamPurchaseSettingsDefClass::Get_Definition ((TeamPurchaseSettingsDefClass::TEAM)Team);
++	TeamPurchaseSettingsDefClass *definition = Find_Team_Settings (Team);
++	if (definition == NULL) {
++		Get_Dlg_Item (IDC_BEACON_PURCHASE)->Enable (false);
++		return ;
++	}
+ 
+ 	//
+ 	//	Get the beacon cost and the player's current cash supply
+--- a/commando/dlgcncpurchasemenu.cpp
++++ b/commando/dlgcncpurchasemenu.cpp
+@@ -113,6 +113,7 @@
+ 
+ 	WWASSERT(COMBAT_STAR != NULL);
+ 	WWASSERT(COMBAT_STAR->Get_Player_Data() != NULL);
++	Refresh_Purchase_Terms ();
+ 
+ 	//
+ 	//	Get the player's current money
+@@ -411,7 +412,14 @@
+ ////////////////////////////////////////////////////////////////
+ void
+ CNCPurchaseMenuClass::Purchase (void)
+-{	
++{
++	// A click can precede the next UI tick. Never submit a stale quote.
++	if (Refresh_Purchase_Terms ()) {
++		Clear_Shopping_Cart ();
++		Update_Enabled_Status ();
++		Update_Building_Health ();
++		return;
++	}
+ 	bool allow_purchase = true;
+ 	VendorClass::PURCHASE_TYPE vendor_purchase_type = VendorClass::TYPE_CHARACTER;
+ 
+@@ -451,7 +459,7 @@
+ 			MerchandiseCtrlClass *ctrl = (MerchandiseCtrlClass *)Get_Dlg_Item (ShoppingList[index]);
+ 			if (ctrl != NULL) {
+ 				int item_index		= (int)ctrl->Get_User_Data ();
+-				int alt_index		= ctrl->Get_Selected_Alternate ();
++				int alt_index		= Get_Selected_Alt_Index (item_index, ctrl->Get_Selected_Alternate ());
+ 				VendorClass::Purchase_Item (COMBAT_STAR, vendor_purchase_type, item_index, alt_index);
+ 			}			
+ 		}
+@@ -466,6 +474,53 @@
+ 
+ ////////////////////////////////////////////////////////////////
+ //
++//	Get_Selected_Alt_Index
++// The control only lists the alternates that exist, so convert
++// its selection back to a slot in the purchase definition.
++//
++////////////////////////////////////////////////////////////////
++int
++CNCPurchaseMenuClass::Get_Selected_Alt_Index (int item_index, int selection)
++{
++	for (int alt_index = 0; selection >= 0 && alt_index < PURCHASE_ALTERNATES; alt_index ++) {
++		if (Definition->Get_Alt_Definition (item_index, alt_index) != 0 && selection -- == 0) {
++			return alt_index;
++		}
++	}
++
++	return -1;
++}
++
++
++////////////////////////////////////////////////////////////////
++//
++//	Refresh_Purchase_Terms
++// Looks up the price scale and production state the vendor will
++// apply.  Returns true if either has changed.
++//
++////////////////////////////////////////////////////////////////
++bool
++CNCPurchaseMenuClass::Refresh_Purchase_Terms (void)
++{
++	BaseControllerClass *base = BaseControllerClass::Find_Base_For_Star ();
++	if (base == NULL) {
++		return false;
++	}
++
++	bool is_class_page	= (	PurchaseType == PurchaseSettingsDefClass::TYPE_CLASSES ||
++									PurchaseType == PurchaseSettingsDefClass::TYPE_SECRET_CLASSES);
++	float scale				= base->Is_Base_Powered () ? 1.0F : 2.0F;
++	bool is_disabled		= is_class_page && !base->Can_Generate_Soldiers ();
++	bool has_changed		= (scale != CostScalingFactor || is_disabled != IsProductionDisabled);
++
++	CostScalingFactor		= scale;
++	IsProductionDisabled	= is_disabled;
++	return has_changed;
++}
++
++
++////////////////////////////////////////////////////////////////
++//
+ //	Verify_Vehicle_Purchase
+ // Checks whether the vehicle factory is available and able
+ // to build.  Pops up dialogs if anything goes wrong.
+@@ -637,6 +692,16 @@
+ 	}
+ 
+ 	//
++	//	The base can lose power or its soldier factory while this page is open.
++	// Drop a selection made at the old price and show the new one right away.
++	//
++	if (Refresh_Purchase_Terms ()) {
++		Clear_Shopping_Cart ();
++		HealthUpdateTimer			= 0;
++		EnabledStateUpdateTimer	= 0;
++	}
++
++	//
+ 	//	Update each building's health once per second
+ 	//
+ 	HealthUpdateTimer -= TimeManager::Get_Frame_Seconds ();
+@@ -744,15 +809,13 @@
+ 	if (building != NULL) {
+ 		float life = building->Get_Defense_Object ()->Get_Health () / building->Get_Defense_Object ()->Get_Health_Max ();
+ 		((HealthBarCtrlClass *)Get_Dlg_Item (IDC_BUILDING02_HEALTHBAR))->Set_Life (life);
+-
+-		//
+-		//	Show the cost doubled text
+-		//
+-		if (life <= 0) {
+-			Get_Dlg_Item (IDC_COST_X2_TEXT)->Show (true);
+-		}
+ 	}
+ 
++	//
++	//	Show the cost doubled text whenever the prices are doubled
++	//
++	Get_Dlg_Item (IDC_COST_X2_TEXT)->Show (CostScalingFactor > 1.0F);
++
+ 	return ;
+ }
+ 
+@@ -844,6 +907,9 @@
+ 				//	Configure the merchandise settings
+ 				//
+ 				int cost = Definition->Get_Cost (index) * CostScalingFactor;
++				if (ctrl->Get_Cost () != cost) {
++					ctrl->Set_Cost (cost);
++				}
+ 
+ 				//
+ 				//	Disable any options that cost money if production is disabled
+--- a/commando/dlgcncpurchasemenu.h
++++ b/commando/dlgcncpurchasemenu.h
+@@ -109,6 +109,8 @@
+ 	void		Purchase_Item (int ctrl_id);
+ 	bool		Is_Definition_OK (DefinitionClass *definition);
+ 	bool		Verify_Vehicle_Purchase (void);
++	bool		Refresh_Purchase_Terms (void);
++	int		Get_Selected_Alt_Index (int item_index, int selection);
+ 
+ 	void		Update_Enabled_Status (void);
+ 	void		Update_Building_Health (void);
+--- a/commando/purchaseresponseevent.cpp
++++ b/commando/purchaseresponseevent.cpp
+@@ -87,6 +87,7 @@
+ cPurchaseResponseEvent::Act(void)
+ {
+ 	if (!GameModeManager::Find("Combat")->Is_Active()) {
++		Set_Delete_Pending();
+ 		return;
+ 	}
+ 
+@@ -119,9 +120,11 @@
+ 	}
+ 
+ 	//
+-	//	Display the message...
++	//	Display the message... (a response we don't know has no text)
+ 	//
+-	CombatManager::Get_Message_Window ()->Add_Message (wide_string, Vector3 (0.7F, 0.7F, 0.7F));		
++	if (!wide_string.Is_Empty ()) {
++		CombatManager::Get_Message_Window ()->Add_Message (wide_string, Vector3 (0.7F, 0.7F, 0.7F));
++	}
+ 	Set_Delete_Pending();
+ }
+ 
+--- a/commando/vendor.cpp
++++ b/commando/vendor.cpp
+@@ -35,6 +35,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include "vendor.h"
++#include <climits>
+ #include "gameobjmanager.h"
+ #include "playerdata.h"
+ #include "soldier.h"
+@@ -80,9 +81,8 @@
+ 	//
+ 	//	Check to see if this vehicle is available to build
+ 	//
+-	VehicleGameObjDef *definition = NULL;
+-	definition = (VehicleGameObjDef *)DefinitionMgrClass::Find_Definition (vehicle_id);
+-	if (definition != NULL) {
++	DefinitionClass *definition = DefinitionMgrClass::Find_Definition (vehicle_id);
++	if (definition && definition->Get_Class_ID () == CLASSID_GAME_OBJECT_DEF_VEHICLE) {
+ 
+ 		PlayerDataClass *player_data	= NULL;
+ 		bool has_funds						= true;
+@@ -108,9 +108,9 @@
+ 				//
+ 				//	If we have a vehicle factory that isn't busy, then start building the vehicle
+ 				//
+-				if (factory->Is_Available ()) {			
++				if (factory != NULL && factory->Is_Available_For_Purchase ()) {
+ 					float time = 5.0F * base->Get_Operation_Time_Factor ();
+-					factory->Request_Vehicle (vehicle_id, time, player);
++					if (!factory->Request_Vehicle (vehicle_id, time, player)) return PERR_NO_FACTORY;
+ 					retval = PERR_SUCCESS;
+ 
+ 					//
+@@ -162,6 +162,17 @@
+ 		PowerUpGameObjDef *powerup_def = reinterpret_cast<PowerUpGameObjDef *> (definition);
+ 
+ 		//
++		//	Don't charge for a weapon the player can't hold any more of. The
++		// terminal disables this purchase, but its state can be out of date.
++		//
++		int weapon_id = powerup_def->Get_Grant_Weapon_ID ();
++		if (weapon_id != 0 && player->Get_Weapon_Bag () != NULL &&
++				player->Get_Weapon_Bag ()->Is_Ammo_Full (weapon_id))
++		{
++			return PERR_NOT_IN_STOCK;
++		}
++
++		//
+ 		//	If a player is purcahsing the powerup, then debit
+ 		// the player's account
+ 		//
+@@ -246,6 +257,8 @@
+ 				//	Debit the player's account
+ 				//
+ 				player_data->Purchase_Item (cost);
++			} else {
++				retval = PERR_NOT_IN_STOCK;
+ 			}
+ 		}
+ 	}
+@@ -269,6 +282,35 @@
+ 	bool					is_from_server
+ )
+ {
++	PURCHASE_ERROR retval = Process_Purchase (player, type, item_index, alt_skin_index);
++
++	//
++	//	Send the response to the server locally as necessary. Every outcome is
++	// reported, including the requests that are refused before a sale starts.
++	//
++	if (is_from_server && player != NULL && CombatManager::I_Am_Server ()) {
++		cPurchaseResponseEvent *event = new cPurchaseResponseEvent;
++		event->Init ((int)retval, cNetwork::Get_My_Id ());
++	}
++
++	return retval;
++}
++
++
++////////////////////////////////////////////////////////////////
++//
++//	Process_Purchase
++//
++////////////////////////////////////////////////////////////////
++VendorClass::PURCHASE_ERROR
++VendorClass::Process_Purchase
++(
++	SoldierGameObj *	player,
++	PURCHASE_TYPE		type,
++	int					item_index,
++	int					alt_skin_index
++)
++{
+ 	PURCHASE_ERROR retval = PERR_NO_FUNDS;
+ 
+ 	//
+@@ -287,6 +329,14 @@
+ 	}
+ 	if (player->Get_Player_Data() == NULL) return PERR_NO_FUNDS;
+ 
++	//
++	//	A request can arrive, or a terminal can still be open, after the player has
++	// died. Don't charge for something that would be applied to the dead body.
++	//
++	if (type != TYPE_VEHICLE && type != TYPE_SECRET_VEHICLE && (player->Is_Dead () || player->Is_Destroyed ())) {
++		return PERR_NO_FACTORY;
++	}
++
+     const auto catalog_team = player->Get_Player_Type() == PLAYERTYPE_NOD ?
+         PurchaseSettingsDefClass::TEAM_NOD : PurchaseSettingsDefClass::TEAM_GDI;
+     if (type == TYPE_ENLISTED_CHARACTER) {
+@@ -335,12 +385,14 @@
+ 		int cost					= 0;
+ 		int definition_id		= 0;
+ 		Get_Merchandise_Information (player, type, item_index, alt_skin_index, cost, definition_id);
++		if (cost < 0) return PERR_NOT_IN_STOCK;
+ 
+ 		//
+ 		//	Cost is doubled if the base isn't powered
+ 		//
+ 		//if (base != NULL && base->Is_Base_Powered () == false) {
+ 		if (type != TYPE_BEACON && base != NULL && base->Is_Base_Powered () == false) {
++			if (cost > INT_MAX / 2) return PERR_NOT_IN_STOCK;
+ 			cost = cost * 2;
+ 		}
+ 
+@@ -370,14 +422,6 @@
+ 			Grant_Supplies (player);
+ 			retval = PERR_SUCCESS;
+ 		}
+-
+-		//
+-		//	Send the response to the server locally as necessary
+-		//
+-		if (is_from_server) {
+-			cPurchaseResponseEvent *event = new cPurchaseResponseEvent;
+-			event->Init ((int)retval, cNetwork::Get_My_Id ());
+-		}
+ 	}
+ 
+ 	return retval;
+--- a/commando/vendor.h
++++ b/commando/vendor.h
+@@ -102,6 +102,7 @@
+ 	////////////////////////////////////////////////////////////////
+ 	//	Private methods
+ 	////////////////////////////////////////////////////////////////
++	static PURCHASE_ERROR	Process_Purchase (SoldierGameObj *player, PURCHASE_TYPE type, int item_index, int alt_skin_index);
+ 	static PURCHASE_ERROR	Purchase_Vehicle (BaseControllerClass *base, SoldierGameObj *player, int cost, int definition_id);
+ 	static PURCHASE_ERROR	Purchase_Powerup (BaseControllerClass *base, SoldierGameObj *player, int cost, int definition_id);
+ 	static PURCHASE_ERROR	Purchase_Character (BaseControllerClass *base, SoldierGameObj *player, int cost, int definition_id);

@@ -87,6 +87,7 @@ void
 cPurchaseResponseEvent::Act(void)
 {
 	if (!GameModeManager::Find("Combat")->Is_Active()) {
+		Set_Delete_Pending();
 		return;
 	}
 
@@ -119,9 +120,11 @@ cPurchaseResponseEvent::Act(void)
 	}
 
 	//
-	//	Display the message...
+	//	Display the message... (a response we don't know has no text)
 	//
-	CombatManager::Get_Message_Window ()->Add_Message (wide_string, Vector3 (0.7F, 0.7F, 0.7F));		
+	if (!wide_string.Is_Empty ()) {
+		CombatManager::Get_Message_Window ()->Add_Message (wide_string, Vector3 (0.7F, 0.7F, 0.7F));
+	}
 	Set_Delete_Pending();
 }
 

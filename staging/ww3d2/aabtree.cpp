@@ -374,9 +374,8 @@ void AABTreeClass::Generate_OBBox_APT_Recursive(CullNodeStruct * node,OBBoxAPTCo
 #if (!OPTIMIZE_PLANEEQ_RAM)
 				tri.N = (Vector3*)&(norms[poly_index]);
 #else
-				Vector3 normal;
-				tri.N = &normal;
-				tri.Compute_Normal();
+				// The intersection test does not use the normal.
+				tri.N = NULL;
 #endif
 				if (CollisionMath::Intersection_Test(context.Box,tri)) {;
 					context.APT.Add(poly_index);
@@ -919,9 +918,8 @@ bool AABTreeClass::Cast_OBBox_To_Polys(CullNodeStruct * node,OBBoxCollisionTestC
 #if (!OPTIMIZE_PLANEEQ_RAM)
 			tri.N = (Vector3*)&(norms[poly_index]);
 #else
-			Vector3 normal;
-			tri.N = &normal;
-			tri.Compute_Normal();
+			// The OBBox test derives the normal when a result needs it.
+			tri.N = NULL;
 #endif
 
 			if (CollisionMath::Collide(boxtest.Box,boxtest.Move,tri,Vector3(0,0,0),boxtest.Result)) {
@@ -985,9 +983,8 @@ bool AABTreeClass::Intersect_OBBox_With_Polys
 #if (!OPTIMIZE_PLANEEQ_RAM)
 			tri.N = (Vector3*)&(norms[poly_index]);
 #else
-			Vector3 normal;
-			tri.N = &normal;
-			tri.Compute_Normal();
+			// The intersection test does not use the normal.
+			tri.N = NULL;
 #endif
 
 			if (CollisionMath::Intersection_Test(test.Box,tri)) {

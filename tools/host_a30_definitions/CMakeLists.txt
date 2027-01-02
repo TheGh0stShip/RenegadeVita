@@ -982,6 +982,9 @@ add_executable(a31_interactive_runtime
   ${RV_ROOT}/port/platform/vita/a35_level_load_status.cpp
   ${RV_ROOT}/port/platform/a31_miscutil_boundary.cpp
   ${RV_ROOT}/port/platform/renegade_script_static_provider.cpp
+  ${RV_ROOT}/port/platform/renegade_tt_map_points.cpp
+  ${RV_ROOT}/port/platform/renegade_tt_events.cpp
+  ${RV_ROOT}/port/platform/renegade_tt_scene.cpp
   ${RV_ROOT}/port/developer/a35_script_lookup_telemetry.cpp
   ${RV_ROOT}/port/renderer/vita/ww3d_vita_renderer.cpp
   ${RV_ROOT}/port/renderer/vita/ww3d_dx8_boundary.cpp
@@ -1115,6 +1118,8 @@ target_compile_options(a31_interactive_runtime PRIVATE
 set_source_files_properties(
   ${RENEGADE_SCRIPT_DSP_SOURCES}
   ${RV_ROOT}/port/platform/renegade_script_static_provider.cpp
+  ${RV_ROOT}/port/platform/renegade_tt_map_points.cpp
+  ${RV_ROOT}/port/platform/renegade_tt_events.cpp
   PROPERTIES COMPILE_OPTIONS "-fpermissive"
 )
 set_property(SOURCE ${RENEGADE_SCRIPT_DSP_SOURCES}

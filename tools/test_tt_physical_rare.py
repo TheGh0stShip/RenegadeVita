@@ -16,6 +16,7 @@ class PhysicalRareTests(unittest.TestCase):
         result = subprocess.run([binary, '--tt-physical-rare-selftest'],
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('tt_physical.visibility_checks=40', result.stdout)
         fixture = json.loads((ROOT / 'tools/fixtures/tt_physical_rare_b9000.json').read_text())
         self.assertEqual(fixture['reference_sha256'],
                          'd520443f5618b7d34d48a2e1d4b8348516d53d3ac9a7e201077e259f64c100db')

@@ -68,6 +68,8 @@ NetworkObjectMgrClass::Register_Object (NetworkObjectClass *object)
 			//	Insert the object into the list
 			//
 			_ObjectList.Insert (index, object);
+		} else if (_ObjectList[index] != object) {
+			WWDEBUG_SAY(("NetworkObjectMgrClass::Register_Object: id %d is already in use\n", object_id));
 		}
 	}
 
@@ -90,7 +92,9 @@ NetworkObjectMgrClass::Unregister_Object (NetworkObjectClass *object)
 		//	Try to find the object in the list
 		//
 		int index = 0;
-		if (Find_Object (object_id, &index)) {
+		// An object whose ID was already taken was never added. It must not
+		// remove the object that does own the ID.
+		if (Find_Object (object_id, &index) && _ObjectList[index] == object) {
 					
 			//
 			//	Remove the object from the list
@@ -318,10 +322,12 @@ NetworkObjectMgrClass::Set_All_Delete_Pending (void)
 //	Delete_Pending
 //
 ////////////////////////////////////////////////////////////////
+static int PendingCursor = -1;
+
 void
 NetworkObjectMgrClass::Delete_Pending (void)
 {
-	if (_IsLevelLoading) {
+	if (_IsLevelLoading || PendingCursor >= 0) {
 		return ;
 	}
 
@@ -330,9 +336,10 @@ NetworkObjectMgrClass::Delete_Pending (void)
 	//
 	//	Delete each object that is pending...
 	//
-	for (int index = 0; index < _DeletePendingList.Count (); index ++) {
-		WWASSERT(_DeletePendingList[index] != NULL);
-		if (_DeletePendingList[index]->Is_Delete_Pending ()) {
+	for (PendingCursor = 0; PendingCursor < _DeletePendingList.Count (); ++PendingCursor) {
+		const int index = PendingCursor;
+		// Its owner may have destroyed the object first.
+		if (_DeletePendingList[index] != NULL && _DeletePendingList[index]->Is_Delete_Pending ()) {
 			_DeletePendingList[index]->Delete ();
 		}
 	}
@@ -340,6 +347,7 @@ NetworkObjectMgrClass::Delete_Pending (void)
 //	if (_DeletePendingList.Count()) {
 //		_DeletePendingList.Delete_All ();
 //	}
+	PendingCursor = -1;
 	_DeletePendingList.Reset_Active();	// No need to resize the vector back to zero...
 	return ;
 }
@@ -408,6 +416,28 @@ NetworkObjectMgrClass::Register_Object_For_Deletion (NetworkObjectClass *object)
 {
 	if (_DeletePendingList.ID (object) == -1) {
 		_DeletePendingList.Add (object);
+	}
+
+	return ;
+}
+
+
+////////////////////////////////////////////////////////////////
+//
+//	Forget_Object_For_Deletion
+//
+////////////////////////////////////////////////////////////////
+void
+NetworkObjectMgrClass::Forget_Object_For_Deletion (NetworkObjectClass *object)
+{
+	// The usual destructor runs at the cursor. Look up a different slot
+	// only when another owner destroys an object before its turn.
+	int index = PendingCursor;
+	if (index < 0 || _DeletePendingList[index] != object) {
+		index = _DeletePendingList.ID (object);
+	}
+	if (index != -1) {
+		_DeletePendingList[index] = NULL;
 	}
 
 	return ;

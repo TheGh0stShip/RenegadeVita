@@ -176,6 +176,8 @@ class PathfindClass
 		bool							Save_Sector (ChunkSaveClass &csave, PathfindSectorClass *sector);
 		bool							Load_Sector (ChunkLoadClass &cload);
 		bool							Load_Portal (ChunkLoadClass &cload, PathfindPortalClass *portal);
+		PathfindPortalClass *	Peek_Other_Portal (int portal_index);
+		void							Prepare_Load_Region (void);
 
 		bool							Save_Culling_System (ChunkSaveClass &csave);
 		bool							Load_Culling_System (ChunkLoadClass &cload);
@@ -232,6 +234,23 @@ PathfindClass::Peek_Sector (int sector_index)
 	} else {
 		return NULL;
 	}
+}
+
+
+/////////////////////////////////////////////////////////////////////////
+// Peek_Portal
+/////////////////////////////////////////////////////////////////////////
+inline PathfindPortalClass *
+PathfindClass::Peek_Portal (int portal_index)
+{
+	//
+	//	Nearly every portal comes from the level itself
+	//
+	if (portal_index >= 0 && portal_index < WAYPATH_PORTAL_ID_START) {
+		return m_PortalList[portal_index];
+	}
+
+	return Peek_Other_Portal (portal_index);
 }
 
 

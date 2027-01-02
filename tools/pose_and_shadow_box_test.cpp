@@ -98,6 +98,8 @@ struct RenderObjClass {
 	const Matrix3D &Get_Transform() const { Validate_Transform(); return Transform; }
 	RenderObjClass *Get_Container() const { return container; }
 	bool Is_Hidden() const { return hidden; }
+	// The legacy shadow comparison runs with no team-specific visibility override.
+	bool Is_Team_Hidden() const { return false; }
 };
 typedef RenderObjClass CompositeRenderObjClass;
 

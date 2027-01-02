@@ -109,6 +109,8 @@ private:
 	void		Purchase_Item (int ctrl_id);
 	bool		Is_Definition_OK (DefinitionClass *definition);
 	bool		Verify_Vehicle_Purchase (void);
+	bool		Refresh_Purchase_Terms (void);
+	int		Get_Selected_Alt_Index (int item_index, int selection);
 
 	void		Update_Enabled_Status (void);
 	void		Update_Building_Health (void);

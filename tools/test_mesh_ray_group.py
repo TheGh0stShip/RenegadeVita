@@ -23,6 +23,13 @@ def implementation(source, signature):
 
 def prepare(d):
     before, _ = replay_to_patch(d, "ww3d2", OWNERS, "ww3d2-pose-mesh-rays.patch")
+    # Team visibility also changes RenderObj. Require its patch to consume
+    # the exact ray-group output and still compare the result to staging.
+    render_owners = ("rendobj.cpp", "rendobj.h")
+    expected = {name: (d / name).read_bytes() for name in render_owners}
+    intermediate, _ = replay_to_patch(d, "ww3d2", render_owners, "combat-tt-team-visibility.patch")
+    if any(intermediate[name].encode("latin-1") != data for name, data in expected.items()):
+        raise AssertionError("unexpected RenderObj change between ray grouping and team visibility")
     files = {}
     for name in OWNERS:
         path = d / name

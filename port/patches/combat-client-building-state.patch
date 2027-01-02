@@ -1,0 +1,233 @@
+--- a/combat/basecontroller.cpp
++++ b/combat/basecontroller.cpp
+@@ -255,7 +255,9 @@
+ {	
+ 	const BuildingGameObjDef& def = building->Get_Definition();
+ 
+-	if (COMBAT_STAR) {
++	// A joining client first learns about buildings lost before it arrived.
++	if (COMBAT_STAR && (CombatManager::I_Am_Server() ||
++		building->Get_Last_Clientside_Update_Time() != 0)) {
+ 		int playersTeam = COMBAT_STAR->Get_Player_Type();
+ 		Play_Announcement(def.Get_Destroy_Report(playersTeam));
+ 	}
+@@ -1036,7 +1038,7 @@
+ 
+ 	// If the base was powered but now is not then report that
+ 	// power is offline.
+-	if (wasBasePowered && !BasePowered) {
++	if (wasBasePowered && !BasePowered && !packet.Has_Read_Error() && Get_Last_Clientside_Update_Time() != 0) {
+ 		const CNCModeSettingsDef* cncDef = CNCModeSettingsDef::Get_Instance();
+ 
+ 		if (cncDef) {
+--- a/combat/building.cpp
++++ b/combat/building.cpp
+@@ -1240,6 +1240,46 @@
+ 
+ /////////////////////////////////////////////////////////////////////////////
+ //
++//	Import_Occasional
++//
++/////////////////////////////////////////////////////////////////////////////
++void
++BuildingGameObj::Import_Occasional (BitStreamClass &packet)
++{
++	const float old_health = DefenseObject.Get_Health ();
++	const float old_shield = DefenseObject.Get_Shield_Strength ();
++
++	DamageableGameObj::Import_Occasional (packet);
++	if (packet.Has_Read_Error ()) return;
++
++	const float health = DefenseObject.Get_Health ();
++	const float shield = DefenseObject.Get_Shield_Strength ();
++
++	//
++	//	Import_Rare runs first and derives the state from the health we had
++	// before this update, so the state has to follow the new health here.
++	// A destroyed building stays destroyed.
++	//
++	if ((!IsDestroyed || health <= 0.0f) && DefenseObject.Get_Health_Max() > 0.0f) {
++		Update_State ();
++	}
++
++	//
++	//	The base class reports lost health. The server also reports damage
++	// that only reached the shield.
++	//
++	if (	IsDestroyed == false && old_health > 0 &&
++			health >= old_health && (health + shield) < (old_health + old_shield))
++	{
++		On_Damaged ();
++	}
++
++	return ;
++}
++
++
++/////////////////////////////////////////////////////////////////////////////
++//
+ //	Set_Precision
+ //
+ /////////////////////////////////////////////////////////////////////////////
+--- a/combat/building.h
++++ b/combat/building.h
+@@ -255,6 +255,7 @@
+ 	*/
+    virtual	void								Import_Rare (BitStreamClass &packet);
+    virtual	void								Export_Rare (BitStreamClass &packet);
++	virtual	void								Import_Occasional (BitStreamClass &packet);
+ 	virtual	void								Export_Creation (BitStreamClass &packet);
+ 	virtual	void								Import_Creation (BitStreamClass &packet);
+ 	static void									Set_Precision (void);
+--- a/combat/vehicle.cpp
++++ b/combat/vehicle.cpp
+@@ -1014,7 +1014,7 @@
+ 	}
+ 	if (packet.Has_Read_Error()) return;
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+-	Import_Vehicle_Lock(lock_owner_id, lock_timer, Renegade_Client_Uses_TT_Replication());
++	Import_Vehicle_Lock(lock_owner_id, lock_timer, true);
+ #else
+ 	Import_Vehicle_Lock(lock_owner_id, lock_timer, false);
+ #endif
+@@ -1048,9 +1048,12 @@
+ 	SmartGameObj::Import_Rare( packet );
+ 	if (packet.Has_Read_Error()) return;
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+-	if (Renegade_Client_Uses_TT_Replication()) {
++	{
++		const bool modern = Renegade_Client_Uses_TT_Replication();
+ 		RenegadeVehicleRareState next;
+-		if (!Renegade_Read_Vehicle_Rare(packet, SeatOccupants.Length(), next)) return;
++		// Both protocols start with one ID per seat and the delivery flag.
++		// The TT extension follows those fields on a negotiated TT connection.
++		if (!Renegade_Read_Vehicle_Rare(packet, SeatOccupants.Length(), next, modern)) return;
+ 		std::vector<SoldierGameObj *> occupants(next.Occupants.size(), NULL);
+ 		for (unsigned i = 0; i < occupants.size(); ++i) {
+ 			int id = next.Occupants[i];
+@@ -1060,6 +1063,7 @@
+ 				if (next.Occupants[j] == id) { packet.Mark_Read_Error(); return; }
+ 			}
+ 			SmartGameObj *obj = GameObjManager::Find_SmartGameObj(id);
++			if (obj && obj->Is_Delete_Pending()) obj = NULL;
+ 			if (obj && !obj->As_SoldierGameObj()) { packet.Mark_Read_Error(); return; }
+ 			occupants[i] = obj ? obj->As_SoldierGameObj() : NULL;
+ 		}
+@@ -1091,22 +1095,24 @@
+ 		}
+ 		bool was_delivered = VehicleDelivered;
+ 		VehicleDelivered = next.Delivered;
+-		TTStateActive = true;
+-		NetworkAllowEmptyStealth = next.AllowEmptyStealth;
+-		NetworkLockTeam = next.LockTeam;
+-		NetworkOwner = next.OwnerID ? GameObjManager::Find_PhysicalGameObj(next.OwnerID) : NULL;
+-		Set_Pending_TT_Owner(PendingTTOwner, NetworkOwner.Get_Ptr() ? 0 : next.OwnerID);
+-		NetworkCanBeStolen = next.CanBeStolen;
+-		NetworkCanDrive = next.CanDrive;
+-		// Stock vehicle types have no TT underground-effect owner; retail also
+-		// consumes its color without applying it when that effect is absent.
++		if (modern) {
++			TTStateActive = true;
++			NetworkAllowEmptyStealth = next.AllowEmptyStealth;
++			NetworkLockTeam = next.LockTeam;
++			NetworkOwner = next.OwnerID ? GameObjManager::Find_PhysicalGameObj(next.OwnerID) : NULL;
++			Set_Pending_TT_Owner(PendingTTOwner, NetworkOwner.Get_Ptr() ? 0 : next.OwnerID);
++			NetworkCanBeStolen = next.CanBeStolen;
++			NetworkCanDrive = next.CanDrive;
++			// Stock vehicle types have no TT underground-effect owner; retail also
++			// consumes its color without applying it when that effect is absent.
++		}
+ 		if (!was_delivered && VehicleDelivered) {
+ 			BaseControllerClass *base = BaseControllerClass::Find_Base(Get_Player_Type());
+ 			if (base) base->On_Vehicle_Delivered(this);
+ 		}
+ 		return;
+ 	}
+-#endif
++#else
+ 
+ 	//
+ 	// Update the seat occupants
+@@ -1154,6 +1160,7 @@
+ 			base->On_Vehicle_Delivered(this);
+ 		}
+ 	}
++#endif
+ }
+ 
+ 
+@@ -1283,6 +1290,7 @@
+ 	}
+ 
+ 	packet.Get( DriverIsGunner );
++	if (!packet.Has_Read_Error()) ReceivedTTFrequent = true;
+ 
+    SmartGameObj::Import_Frequent(packet);
+ 
+@@ -1412,10 +1420,14 @@
+ 	// replicated loss to the original refinery on clients without giving
+ 	// them an AI controller or changing the network representation.
+ 	if (!CombatManager::I_Am_Client() || CombatManager::I_Am_Server() ||
+-		old_health <= 0.0f || Is_Delete_Pending() || Get_Last_Clientside_Update_Time() == 0) return;
++		old_health <= 0.0f || Get_Last_Clientside_Update_Time() == 0) return;
+ 	const float health = Get_Defense_Object()->Get_Health();
+ 	const float shield = Get_Defense_Object()->Get_Shield_Strength();
+ 	if (health + shield >= old_health + old_shield) return;
++	// A lethal update always finds the vehicle pending deletion: the packet
++	// carries the flag ahead of this data and the base class sets it again.
++	// Only a harvester removed with health left has nothing to report.
++	if (health > 0.0f && Is_Delete_Pending()) return;
+ 	BaseControllerClass *base = BaseControllerClass::Find_Base(Get_Player_Type());
+ 	BuildingGameObj *building = base ? base->Find_Building(BuildingConstants::TYPE_REFINERY) : NULL;
+ 	RefineryGameObj *refinery = building ? building->As_RefineryGameObj() : NULL;
+@@ -2148,17 +2160,25 @@
+ 
+ void	VehicleGameObj::Add_Occupant( SoldierGameObj * occupant, int seat_id )
+ {
+-	WWASSERT( occupant );
++	if ( occupant == NULL || seat_id < 0 || seat_id >= SeatOccupants.Length() ) {
++		return;
++	}
+ 
+ 	if ( SeatOccupants[seat_id] != NULL ) {
+ 		Debug_Say(( "Vehicle already has an occupant in that seat\n" ));
+ 		return;
+ 	}
+ 
++	// Seats hold raw pointers and a dying soldier only clears one of them, so
++	// he may never hold two seats, here or in the vehicle he came from.
+ 	if ( Find_Seat( occupant ) != -1 ) {
+ 		Debug_Say(( "Soldier already in vehicle\n" ));
++		return;
++	}
++	VehicleGameObj * previous = occupant->Get_Vehicle();
++	if ( previous != NULL && previous != this ) {
++		previous->Remove_Occupant( occupant );
+ 	}
+-
+ 
+ 	if ( seat_id == 0 ) {
+ 		DriverIsGunner = DefaultDriverIsGunner;
+@@ -2341,6 +2361,8 @@
+ 
+ 	WWASSERT(p_soldier != NULL);
+ 	if (!p_soldier) return false;
++	// A destroyed vehicle keeps its entry zones until it is deleted.
++	if (Is_Delete_Pending()) return false;
+ 	if (TTStateActive) {
+ 		if (p_soldier->Get_Vehicle() || Peek_Physical_Object()->Get_Collision_Group() == UNCOLLIDEABLE_GROUP)
+ 			return false;
+@@ -2753,8 +2775,11 @@
+ 
+ const WCHAR *	VehicleGameObj::Get_Vehicle_Name( void )
+ {
+-	if ( Get_Definition().VehicleNameID != 0 ) {
+-		return TranslateDBClass::Get_String( Get_Definition().VehicleNameID );
++	// The vehicle of a custom map can name a string that this database does not have
++	const int name_id = Get_Definition().VehicleNameID;
++	if ( name_id > 0 ) {
++		TDBObjClass *entry = TranslateDBClass::Find_Object( name_id );
++		if ( entry ) return entry->Get_String();
+ 	}
+ 	return TRANSLATE(IDS_HUD_VEHICLE_NAME);
+ }

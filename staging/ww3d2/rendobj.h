@@ -386,10 +386,14 @@ public:
    virtual int						Get_Sort_Level(void) const													{ return 0; /* SORT_LEVEL_NONE */ }
    virtual void					Set_Sort_Level(int level)													{ }
 	
-	virtual int						Is_Really_Visible(void)														{ return ((Bits & IS_REALLY_VISIBLE) == IS_REALLY_VISIBLE); }
-	virtual int						Is_Not_Hidden_At_All(void)													{ return ((Bits & IS_NOT_HIDDEN_AT_ALL) == IS_NOT_HIDDEN_AT_ALL); }
+	virtual int						Is_Really_Visible(void)														{ return ((Bits & (IS_REALLY_VISIBLE | IS_TEAM_HIDDEN)) == IS_REALLY_VISIBLE); }
+	virtual int						Is_Not_Hidden_At_All(void)													{ return ((Bits & (IS_NOT_HIDDEN_AT_ALL | IS_TEAM_HIDDEN)) == IS_NOT_HIDDEN_AT_ALL); }
 	virtual int						Is_Visible(void) const														{ return (Bits & IS_VISIBLE); }
 	virtual void					Set_Visible(int onoff)														{ if (onoff) { Bits |= IS_VISIBLE; } else { Bits &= ~IS_VISIBLE; } }
+	// A local display filter. Set_Hidden and animation changes must remain
+	// independent, including owners that temporarily save and restore Is_Hidden.
+	bool Is_Team_Hidden() const { return (Bits & IS_TEAM_HIDDEN) != 0; }
+	void Set_Team_Hidden(bool hide) { if (hide) Bits |= IS_TEAM_HIDDEN; else Bits &= ~IS_TEAM_HIDDEN; }
 	virtual int						Is_Hidden(void) const														{ return !(Bits & IS_NOT_HIDDEN); }
 	virtual void					Set_Hidden(int onoff)														{ if (onoff) { Bits &= ~IS_NOT_HIDDEN; } else { Bits |= IS_NOT_HIDDEN; } }
 	virtual int						Is_Animation_Hidden(void) const											{ return !(Bits & IS_NOT_ANIMATION_HIDDEN); }
@@ -468,6 +472,7 @@ protected:
 		SUBOBJS_MATCH_LOD =			0x00010000,			// force sub-objects to have same LOD level
 		MESH_RAY_GROUP_VALID =			0x00080000,
 		MESH_RAY_TRACKED =				0x00100000,
+		IS_TEAM_HIDDEN =				0x00200000,
 		SUBOBJ_TRANSFORMS_DIRTY =	0x00020000,			// my sub-objects need me to update their transform
 		HAS_USER_LIGHTING =			0x00040000,			// the user has installed a static lighting solve.
 		

@@ -210,7 +210,64 @@ class Symbols:
                 if (match := expression.fullmatch(name)) and any(s[0] == kind for s in symbols)}
 
 
-def verify_link(image, symbols, scripts):
+@dataclass(frozen=True)
+class SharedFactory:
+    owner: str
+    storage: str
+    count: int
+    stride: int
+    factory: str
+    instance: str
+    implementation: str
+    callbacks: frozenset[str]
+
+
+# Independent ABI expectations. Each array has one ScriptFactory-derived
+# object per public name but the kinds in that array share one vtable.
+EVENT_GROUPS = {
+    "Cue": (21, "Register_Auto_Save_Variables Created Custom Entered Poked Timer_Expired Damaged"),
+    "Timer": (7, "Created Timer_Expired"),
+    "Relay": (26, "Register_Auto_Save_Variables Created Poked Entered Exited Killed Enemy_Seen Damaged Custom"),
+    "Control": (6, "Custom"),
+    "Weather": (6, "Custom Timer_Expired"),
+    "Scene": (9, "Register_Auto_Save_Variables Created Timer_Expired Entered Killed Custom"),
+    "Animation": (3, "Register_Auto_Save_Variables Custom"),
+}
+
+
+def shared_factories():
+    local = "(anonymous namespace)::"
+    for group, (count, callbacks) in EVENT_GROUPS.items():
+        instance = local + group
+        yield SharedFactory("renegade_tt_events.cpp", local + group.lower() + "Bindings",
+                            count, 20, local + "Binding<" + instance + ">", instance,
+                            instance, frozenset(callbacks.split()))
+    ns = "RenegadeMapPoints::" + local
+    for index, storage in enumerate(("patrol", "rally")):
+        instance = ns + f"RoutePoint<(RenegadeMapPoints::Kind){index}>"
+        yield SharedFactory("renegade_tt_map_points.cpp", ns + storage, 1, 16,
+                            f"ScriptRegistrant<{instance} >", instance, ns + "Point",
+                            frozenset({"Destroyed"}))
+
+
+def include_cinematic_alias(scripts, source):
+    """REGISTER_SCRIPT on a derived type is not a DECLARE_SCRIPT."""
+    source = masked(source)
+    descriptor = "ControlFilename=:string,StartPaused=0:int"
+    registrations = re.findall(r'\bREGISTER_SCRIPT\s*\(\s*JFW_Cinematic\s*,\s*"([^"]*)"\s*\)', source)
+    require(registrations == [descriptor], "JFW_Cinematic descriptor or registration drift")
+    name = "JFW_Cinematic"
+    owner = "Test_Cinematic.cpp"
+    require(name not in scripts and "Test_Cinematic" in scripts and scripts["Test_Cinematic"].owner == owner,
+            "cinematic owner drift")
+    match = re.search(r'\bclass\s+JFW_Cinematic\s+final\s*:\s*public\s+Test_Cinematic\s*(?=\{)', source)
+    require(match, "cinematic inheritance drift")
+    alias = registration(dict(name=name, owner=owner, descriptor=descriptor, body=source[match.end():]))
+    require(alias.callbacks == {"Created"}, "cinematic override drift")
+    return {**scripts, name: alias}
+
+
+def verify_link(image, symbols, scripts, shared=()):
     def function(name):
         # readelf preserves the Thumb state bit. Compare exact pointer values.
         address = symbols.lookup(name, "FUNC")
@@ -231,7 +288,7 @@ def verify_link(image, symbols, scripts):
     start = symbols.lookup("__init_array_start", "NOTYPE")
     end = symbols.lookup("__init_array_end", "NOTYPE")
     constructors = Counter(image.words(start, end - start))
-    owners = {s.owner for s in scripts.values()}
+    owners = {s.owner for s in scripts.values()} | {group.owner for group in shared}
     for owner in sorted(owners):
         initializers = symbols.initializers.get(owner, [])
         require(len(initializers) == 1 and constructors[initializers[0]] == 1,
@@ -241,19 +298,37 @@ def verify_link(image, symbols, scripts):
     for index, signature in enumerate(SLOTS, 4):
         require(base[index] == function("ScriptImpClass::" + signature), f"base slot {index} {signature}")
     storage = set()
-    for name, script in sorted(scripts.items()):
-        address = symbols.lookup("_" + name + "Registrant", "OBJECT", 16)
-        require(address % 4 == 0 and image.contains(address, 16, 2), f"registrant storage {name}")
-        words = set(range(address, address + 16, 4))
-        require(storage.isdisjoint(words), f"overlapping registrant storage {name}")
+
+    def check_storage(symbol, size):
+        address = symbols.lookup(symbol, "OBJECT", size)
+        require(address % 4 == 0 and image.contains(address, size, 2), f"registrant storage {symbol}")
+        words = set(range(address, address + size, 4))
+        require(storage.isdisjoint(words), f"overlapping registrant storage {symbol}")
         storage.update(words)
-        factory = "ScriptRegistrant<" + name + ">"
+
+    def check_dispatch(factory, name, implementation, callbacks):
         require(table(factory, 5)[4] == function(factory + "::Create()"), f"factory dispatch {name}")
-        dispatch = table(name, len(SLOTS) + 4)
+        extended = name in ("Test_Cinematic", "JFW_Cinematic")
+        dispatch = table(name, len(SLOTS) + 4 + int(extended))
         for index, signature in enumerate(SLOTS, 4):
-            overridden = signature.partition("(")[0] in script.callbacks
-            expected = function(name + "::" + signature) if overridden else base[index]
+            method = signature.partition("(")[0]
+            if method in callbacks:
+                expected = function(implementation + "::" + signature)
+            elif name == "JFW_Cinematic" and method in scripts["Test_Cinematic"].callbacks:
+                expected = function("Test_Cinematic::" + signature)
+            else:
+                expected = base[index]
             require(dispatch[index] == expected, f"wrong slot {index} for {name}::{signature}")
+        if extended:
+            require(dispatch[-1] == function(name + "::Extended_Command(char*)"),
+                    f"wrong extended command slot for {name}")
+
+    for name, script in sorted(scripts.items()):
+        check_storage("_" + name + "Registrant", 16)
+        check_dispatch("ScriptRegistrant<" + name + ">", name, name, script.callbacks)
+    for group in shared:
+        check_storage(group.storage, group.count * group.stride)
+        check_dispatch(group.factory, group.instance, group.implementation, group.callbacks)
     return len(owners)
 
 
@@ -267,24 +342,29 @@ def check(root, commands, elf, readelf):
     candidate, skipped = registry(scan_registrations(staged, selected))
     require(skipped == excluded, "off-manifest script registration drift")
     additions = compare(original, candidate)
+    candidate = include_cinematic_alias(candidate, (staged / "Test_Cinematic.cpp").read_text(encoding="latin1"))
+    shared = tuple(shared_factories())
     data = elf.read_bytes()
     image = ArmImage(data)
     result = subprocess.run([readelf, "-W", "-s", "--demangle", elf], check=True,
                             stdout=subprocess.PIPE, encoding="latin1", timeout=120)
-    count = verify_link(image, Symbols(result.stdout.splitlines()), candidate)
+    count = verify_link(image, Symbols(result.stdout.splitlines()), candidate, shared)
     return {
         "evidence_class": "static native ARM link", "elf_sha256": hashlib.sha256(data).hexdigest(),
         "compile_commands_sha256": hashlib.sha256(commands.read_bytes()).hexdigest(),
         "steam_scripts_dll_sha256": STEAM_DLL, "steam_surface_sha256": STEAM_SURFACE,
         "staged_surface_sha256": surface_hash(candidate),
         "compiled_script_files": sorted(selected), "registration_initializers": count,
-        "registrations": len(candidate), "slots_per_script": len(SLOTS),
-        "dispatch_slots_checked": len(candidate) * len(SLOTS),
+        "registrations": len(candidate) + sum(g.count for g in shared),
+        "named_registrants": len(candidate), "shared_factories": {g.storage: g.count for g in shared},
+        "slots_per_script": len(SLOTS), "extended_command_slots_checked": 2,
+        "dispatch_slots_checked": (len(candidate) + len(shared)) * len(SLOTS),
         "original_overrides": sum(len(item.callbacks) for item in original.values()),
         "staged_overrides": sum(len(item.callbacks) for item in candidate.values()),
         "staged_additions_for_review": additions, "original_non_overrides": sorted(OVERLOADS),
-        "off_manifest": skipped, "port_scripts": sorted(PORT_SCRIPTS),
-        "limits": "No runtime registration, data binding, callback behavior or hardware acceptance inferred.",
+        "off_manifest": skipped, "port_scripts": sorted([*PORT_SCRIPTS, "JFW_Cinematic"]),
+        "limits": "Shared storage counts verify compiled array sizes. No public names in those arrays, "
+                  "runtime registration, data binding, callback behavior or hardware acceptance inferred.",
     }
 
 

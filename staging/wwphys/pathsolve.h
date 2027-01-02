@@ -190,7 +190,7 @@ protected:
 
 	void		Resolve_Path (unsigned int milliseconds);
 	void		Process_Portals (PathNodeClass *node);
-	void		Submit_Node (float traversal_cost, PathNodeClass *current_node, PathfindPortalClass *portal, PathfindSectorClass *dest_sector, const Matrix3D &current_tm, const Matrix3D &ending_tm);
+	void		Submit_Node (float traversal_cost, PathNodeClass *current_node, PathfindPortalClass *portal, PathfindSectorClass *dest_sector, const Vector3 &current_pos, const Vector3 &dest_pos);
 	
 	void		Reset_Lists (void);
 
@@ -206,7 +206,7 @@ protected:
 	//	Portal access
 	//
 	bool		Does_Object_Have_Access_To_Portal (PathfindPortalClass *portal);
-	bool		Can_Object_Go_Through_Portal (const Matrix3D &current_tm, PathfindSectorClass *sector, PathfindPortalClass *portal, Matrix3D *ending_tm);
+	bool		Can_Object_Go_Through_Portal (const Vector3 &curr_pos, PathfindSectorClass *sector, int portal_index, PathfindPortalClass *portal, Vector3 *dest_point);
 
 	//
 	// Distributed (multi-frame solve) methods
@@ -239,7 +239,7 @@ private:
 	PathfindSectorClass *						m_DestSector;
 	
 	DynamicVectorClass<PathNodeClass *>		m_NodeList;
-	BinaryHeapClass<float>						m_BinaryHeap;
+	BinaryHeapClass<float, PathNodeClass>	m_BinaryHeap;
 
 	PathNodeClass *								m_CompletedNode;
 	PATHPOINT_LIST									m_Path;

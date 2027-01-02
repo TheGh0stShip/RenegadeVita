@@ -28,6 +28,19 @@ int main(int argc, char **argv)
 	MixFileFactoryClass global("Data\\Always.dat", &root);
 	MixFileFactoryClass temp("Data\\network.dat", &root);
 	if (strcmp(argv[2], "valid") == 0) {
+		// The mixed archive remains usable, but a bad extent must never
+		// turn into a biased view of the whole file or its tail.
+		FileFactoryListClass only_temp;
+		for (const char *name : {"Data\\header.dat", "Data\\past.dat",
+			"Data\\length.dat", "Data\\wide.dat"}) {
+			MixFileFactoryClass partial(name, &root);
+			if (!partial.Is_Valid()) fprintf(stderr, "invalid fixture %s\n", name);
+			CHECK(partial.Is_Valid());
+			CHECK(partial.Get_File("broken.txt") == NULL);
+			only_temp.Add_Temp_FileFactory(&partial);
+			Expect(only_temp, "other.txt", "good");
+			CHECK(only_temp.Remove_Temp_FileFactory() == &partial);
+		}
 		MixFileFactoryClass names("Data\\names.dat", &root);
 		DynamicVectorClass<StringClass> values;
 		values.Set_Growth_Step(1000);

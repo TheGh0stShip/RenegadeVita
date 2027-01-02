@@ -1,0 +1,204 @@
+--- a/combat/objectivesviewer.cpp
++++ b/combat/objectivesviewer.cpp
+@@ -329,7 +329,15 @@
+ 		//
+ 		const WCHAR *text1 = TranslateDBClass::Get_String (objective1->ShortDescriptionID);
+ 		const WCHAR *text2 = TranslateDBClass::Get_String (objective2->ShortDescriptionID);
+-		result = ::wcsicmp (text1, text2);
++
++		//
++		//	An objective without a description sorts first
++		//
++		if (text1 == NULL || text2 == NULL) {
++			result = (text1 != NULL) - (text2 != NULL);
++		} else {
++			result = ::wcsicmp (text1, text2);
++		}
+ 	}
+ 
+    return result;
+--- a/wwtranslatedb/stringtwiddler.cpp
++++ b/wwtranslatedb/stringtwiddler.cpp
+@@ -69,7 +69,8 @@
+ //	StringTwiddlerClass
+ //
+ ///////////////////////////////////////////////////////////////////////
+-StringTwiddlerClass::StringTwiddlerClass (void)
++StringTwiddlerClass::StringTwiddlerClass (void)	:
++	HasPick (false)
+ {
+ 	return ;
+ }
+@@ -81,7 +82,8 @@
+ //
+ ///////////////////////////////////////////////////////////////////////
+ StringTwiddlerClass::StringTwiddlerClass (const StringTwiddlerClass &src)	:
+-	TDBObjClass (src)
++	TDBObjClass (src),
++	HasPick (false)
+ {
+ 	(*this) = src;
+ 	return ;
+@@ -109,6 +111,7 @@
+ {
+ 	TDBObjClass::operator= (src);
+ 	StringList = src.StringList;
++	HasPick = src.HasPick;
+ 	return *this;
+ }
+ 
+@@ -232,6 +235,14 @@
+ StringTwiddlerClass::Get_String (uint32 lang_id)
+ {
+ 	//
++	//	Randomize stores the text under this language, and the list grows up to
++	// it. A language that does not exist reads the english text.
++	//
++	if (lang_id > TranslateDBClass::LANGID_KOREAN) {
++		lang_id = TranslateDBClass::LANGID_ENGLISH;
++	}
++
++	//
+ 	//	Copy the contents of one of the string objects
+ 	// into our internal data
+ 	//
+@@ -265,10 +276,14 @@
+ 			//
+ 			//	Copy the string contents into ourselves
+ 			//
+-			Set_String (lang_id, object->Get_String ());
++			// Use the requested locale. Keep device-specific text overrides
++			// on the normal path through the current language.
++			Set_String (lang_id, (uint32)lang_id == TranslateDBClass::Get_Current_Language () ?
++				object->Get_String () : object->Get_String ((uint32)lang_id));
+ 			EnglishString	= object->Get_English_String ();
+ 			SoundID			= object->Get_Sound_ID ();
+ 			AnimationName	= object->Get_Animation_Name ();
++			HasPick			= true;
+ 		}
+ 	}
+ 
+--- a/wwtranslatedb/stringtwiddler.h
++++ b/wwtranslatedb/stringtwiddler.h
+@@ -98,17 +98,15 @@
+ 	// Inherited
+ 	//
+ 	const WideStringClass &		Get_String (uint32 lang_id);
+-	const StringClass &			Get_English_String (void)		{ Randomize (); return TDBObjClass::Get_English_String (); }
+-	const StringClass &			Get_ID_Desc (void)				{ Randomize (); return TDBObjClass::Get_ID_Desc (); }
+-	uint32							Get_Sound_ID (void)				{ Randomize (); return TDBObjClass::Get_Sound_ID (); }
+-	const StringClass &			Get_Animation_Name (void)		{ Randomize (); return TDBObjClass::Get_Animation_Name (); }
+-	uint32							Get_Category_ID (void)			{ Randomize (); return TDBObjClass::Get_Category_ID (); }
++	const StringClass &			Get_English_String (void)		{ Pick_Once (); return TDBObjClass::Get_English_String (); }
++	uint32							Get_Sound_ID (void)				{ Pick_Once (); return TDBObjClass::Get_Sound_ID (); }
++	const StringClass &			Get_Animation_Name (void)		{ Pick_Once (); return TDBObjClass::Get_Animation_Name (); }
+ 
+ 	//
+ 	//	String list access
+ 	//	
+ 	void								Add_String (int string_id)			{ StringList.Add (string_id); }
+-	void								Reset_String_List (void)			{ StringList.Delete_All (); }
++	void								Reset_String_List (void)			{ StringList.Delete_All (); HasPick = false; }
+ 	int								Get_String_Count (void) const		{ return StringList.Count (); }
+ 	int								Get_String (int index) const		{ return StringList[index]; }
+ 	TDBObjClass *					Lookup_String (int index);
+@@ -123,12 +121,17 @@
+ 
+ 	void								Randomize (int lang_id = TranslateDBClass::LANGID_ENGLISH);
+ 
++	// Get_String picks a string. Its sound, animation and english text belong to
++	// that pick, and the caller still holds the text while it asks for them.
++	void								Pick_Once (void)	{ if (HasPick == false) Randomize (); }
++
+ private:
+ 
+ 	//////////////////////////////////////////////////////////////
+ 	//	Private member data
+ 	//////////////////////////////////////////////////////////////
+ 	DynamicVectorClass<int>		StringList;
++	bool								HasPick;
+ };
+ 
+ 
+--- a/wwtranslatedb/translatedb.cpp
++++ b/wwtranslatedb/translatedb.cpp
+@@ -94,7 +94,7 @@
+ 	VARID_LANGUAGE_ID
+ };
+ 
+-static const WCHAR STRING_NOT_FOUND_TEXT[] = { 'T', 'D', 'B', 'E', 'R', 0 };
++static const WCHAR STRING_NOT_FOUND_TEXT[] = { 'T', 'D', 'B', 'E', 'R', 'R', 0 };
+ const WCHAR *	STRING_NOT_FOUND				= STRING_NOT_FOUND_TEXT;
+ const char *	ENGLISH_STRING_NOT_FOUND	= "TDBERR";
+ 
+@@ -425,6 +425,12 @@
+ 		cload.Close_Micro_Chunk ();
+ 	}
+ 
++	// Every string falls back to English for a language that does not exist, so
++	// say so here as well. Callers test for English to choose a device text.
++	if (m_LanguageID > LANGID_KOREAN) {
++		m_LanguageID = LANGID_ENGLISH;
++	}
++
+ 	return retval && fields_seen == 0x03U && !cload.Has_Error();
+ }
+ 
+--- a/wwtranslatedb/translateobj.cpp
++++ b/wwtranslatedb/translateobj.cpp
+@@ -178,15 +178,8 @@
+ 		//
+ 		//	If we don't have the requested language, save the english
+ 		//
+-		int lang_id = TranslateDBClass::Get_Current_Language ();
+-		if (lang_id >= TranslatedStrings.Count ()) {
+-			lang_id = TranslateDBClass::LANGID_ENGLISH;
+-		}
+-		
+-		//
+-		//	Save the string
+-		//
+-		const WideStringClass &string = TranslatedStrings[lang_id];
++		const WideStringClass &string =
++			TDBObjClass::Get_String (TranslateDBClass::Get_Current_Language ());
+ 		WRITE_WIDESTRING_CHUNK (csave, CHUNKID_TRANSLATED_STRING, string);
+ 
+ 	} else {
+@@ -257,6 +250,14 @@
+ 		cload.Close_Chunk ();
+ 	}
+ 
++	//
++	//	An entry may carry its english text only. Its text is then the english
++	// one in every language.
++	//
++	if (loaded && english_seen && TranslatedStrings.Count () == 0) {
++		TranslatedStrings.Add (WideStringClass (EnglishString));
++	}
++
+ 	return loaded && base_seen && variables_seen && english_seen &&
+ 		ID >= TranslateDBClass::ID_MIN && ID <= TranslateDBClass::ID_MAX &&
+ 		!IDDesc.Is_Empty() && !cload.Has_Error();
+@@ -428,6 +429,13 @@
+ TDBObjClass::Get_String (uint32 lang_id)
+ {
+ 	//
++	//	There is always an english entry to fall back to
++	//
++	if (TranslatedStrings.Count () == 0) {
++		TranslatedStrings.Add (WideStringClass (EnglishString));
++	}
++
++	//
+ 	//	Default to english on error
+ 	//
+ 	if (lang_id >= (uint32)TranslatedStrings.Count ()) {
+@@ -483,7 +491,7 @@
+ 	//
+ 	//	Simply check to see if the string contains any data
+ 	//
+-	if (TranslatedStrings.Count () > (int)lang_id) {
++	if (lang_id < (uint32)TranslatedStrings.Count ()) {
+ 		retval = (TranslatedStrings[lang_id].Get_Length () > 0);
+ 	}
+ 	

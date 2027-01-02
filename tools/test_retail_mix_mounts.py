@@ -50,6 +50,14 @@ class RetailMixMountTests(unittest.TestCase):
                         continue
                     write_mix(data / name, members)
                 if mode == 'valid':
+                    for filename, field, value in [('header', 8, 0), ('past', 8, 0xffffffff),
+                                                   ('length', 12, 0xffffffff), ('wide', 12, 2000)]:
+                        path = data / (filename + '.dat')
+                        write_mix(path, [('broken.txt', b'bad'), ('other.txt', b'good')])
+                        content = bytearray(path.read_bytes())
+                        pos = int.from_bytes(content[4:8], 'little') + field
+                        content[pos:pos + 4] = value.to_bytes(4, 'little')
+                        path.write_bytes(content)
                     names = [(f'Item-{i % 100}.TXT', b'x') for i in range(2502)]
                     write_mix(data / 'names.dat', names + [('v' * 254, b'x')])
                     table = (data / 'names.dat').read_bytes()

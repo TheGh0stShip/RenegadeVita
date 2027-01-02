@@ -194,6 +194,7 @@ protected:
 	VehicleGameObj *	Create_Vehicle (void);
 	virtual void		Begin_Generation (void)	{};
 	virtual void		On_Generation_Complete (void);
+	virtual bool		Is_Delivery_Pending (void) const	{ return false; }
 
 	////////////////////////////////////////////////////////////////
 	//	Protected member data
@@ -207,6 +208,7 @@ protected:
 	GameObjReference	Purchaser;
 	int					LastDeliveryPath;
 	float					EndTimer;
+	bool					DeliveryHeld;	// EndTimer ran out before the vehicle was delivered
 
 	static int			MaxVehiclesPerTeam;
 };

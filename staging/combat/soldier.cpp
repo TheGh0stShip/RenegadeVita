@@ -546,6 +546,13 @@ void	SoldierGameObj::Re_Init( const SoldierGameObjDef & definition )
 	}
 
 	//
+	//	Re-initializing removes every observer. A computer player got its innate
+	// AI from cGod and not from the preset, so Copy_Settings won't replace it.
+	//
+	const bool keep_innate = CombatManager::I_Am_Server() && InnateObserver != NULL &&
+			Has_Player() && !Is_Human_Controlled();
+
+	//
 	//	Re-initialize the base class
 	//
 	SmartGameObj::Re_Init( definition );
@@ -563,6 +570,11 @@ void	SoldierGameObj::Re_Init( const SoldierGameObjDef & definition )
 	//	Copy any internal settings from the definition
 	//
 	Copy_Settings( definition );
+
+	if ( keep_innate && InnateObserver == NULL ) {
+		InnateObserver = new SoldierObserverClass;
+		Insert_Observer( InnateObserver );		// Post_Re_Init calls Created
+	}
 
 	//
 	//	"Dirty" the object for networking

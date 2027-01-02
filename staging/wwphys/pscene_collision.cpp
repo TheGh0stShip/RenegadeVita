@@ -83,13 +83,6 @@ WeatherRayBatch::WeatherRayBatch(PhysicsSceneClass *scene, int group, bool reque
 	EmptyScene = scene;
 }
 
-bool PhysicsSceneClass::Do_Groups_Collide(int group0,int group1)
-{
-	int index = group0 | (group1 << COLLISION_FLAG_SHIFT);
-	return AllowCollisionFlags[index];
-}
-
-
 void PhysicsSceneClass::Enable_Collision_Detection(int group0,int group1)
 {
 	WeatherRayBatch::Invalidate();
@@ -463,15 +456,13 @@ bool PhysicsSceneClass::Intersection_Test(PhysMeshIntersectionTestClass & meshte
 
 bool PhysicsSceneClass::Intersection_Test(const AABoxClass & box,int collision_group,int collision_type,bool use_collision_region)
 {
-	NonRefPhysListClass intersect_list;
-	PhysAABoxIntersectionTestClass test(box,collision_group,collision_type,&intersect_list);
+	PhysAABoxIntersectionTestClass test(box,collision_group,collision_type);
 	return Intersection_Test(test,use_collision_region);
 }
 
 bool PhysicsSceneClass::Intersection_Test(const OBBoxClass & box,int collision_group,int collision_type,bool use_collision_region)
 {
-	NonRefPhysListClass intersect_list;
-	PhysOBBoxIntersectionTestClass test(box,collision_group,collision_type,&intersect_list);
+	PhysOBBoxIntersectionTestClass test(box,collision_group,collision_type);
 	return Intersection_Test(test,use_collision_region);
 }
 

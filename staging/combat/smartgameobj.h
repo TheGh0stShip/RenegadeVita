@@ -241,6 +241,7 @@ protected:
 	StealthEffectClass *	StealthEffect;			// possible stealth effect
 
 private:
+	bool	Is_Obj_Visible( PhysicalGameObj *obj, Matrix3D &look_tm, bool &look_ready );
 
 	ActionClass				Action;		 			// for actions
 

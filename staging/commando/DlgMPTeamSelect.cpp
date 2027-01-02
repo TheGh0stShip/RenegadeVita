@@ -55,6 +55,9 @@
 #include <wwtranslatedb\translatedb.h>
 #include "modpackagemgr.h"
 #include "gameinitmgr.h"
+#if defined(RENEGADE_VITA_LAN_FRONTEND)
+#include "dialogmgr.h"
+#endif
 
 
 #if !defined(RENEGADE_VITA_LAN_FRONTEND)
@@ -334,6 +337,9 @@ void DlgMPTeamSelect::On_Init_Dialog(void)
 		{
 		start->Show(true);
 		start->Enable(true);
+		// Confirm with Cross. Keep both team lists available via Tab.
+		LastFocusControl = start;
+		if (Is_Active()) start->Set_Focus();
 		}
 
 	// Team selection must be confirmed before returning to gameplay.
@@ -397,6 +403,28 @@ void DlgMPTeamSelect::On_Init_Dialog(void)
 		menuMode->Activate();
 		}
 	}
+
+#if defined(RENEGADE_VITA_LAN_FRONTEND)
+bool DlgMPTeamSelect::On_Key_Down(uint32 key, uint32 data)
+	{
+	// Follow the row on screen (GDI, Auto, Nod) without moving the
+	// confirmation button. Leave list navigation and locked teams alone.
+	if (mCanChoose && (key == VK_LEFT || key == VK_RIGHT) &&
+		DialogMgrClass::Get_Capture() == NULL &&
+		DialogMgrClass::Get_Focus() == Get_Dlg_Item(IDC_STARTGAME))
+		{
+		if (!(data & 0x40000000U))
+			{
+			const int choices[] = { PLAYERTYPE_GDI, PLAYERTYPE_RENEGADE, PLAYERTYPE_NOD };
+			const int current = GetSideChoice();
+			int slot = current == PLAYERTYPE_GDI ? 0 : current == PLAYERTYPE_NOD ? 2 : 1;
+			SelectSideChoice(choices[(slot + (key == VK_LEFT ? 2 : 1)) % 3]);
+			}
+		return true;
+		}
+	return MenuDialogClass::On_Key_Down(key, data);
+	}
+#endif
 
 
 /******************************************************************************

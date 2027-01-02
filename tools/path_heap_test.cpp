@@ -6,6 +6,7 @@
 #include <cstring>
 #include <random>
 #include "binheap.h"
+#include "renegade_path_width_cache.h"
 
 #define CHECK(e) do { if (!(e)) { std::fprintf(stderr, "line %d: %s\n", __LINE__, #e); std::exit(1); } } while (0)
 
@@ -14,7 +15,7 @@ struct Portal {
 	void Set_Heap_Location(uint32 i) { slot = i; }
 };
 
-struct PathNodeClass : HeapNodeClass<float> {
+struct PathNodeClass final : HeapNodeClass<float> {
 	Portal storage;
 	Portal *m_Portal = &storage;
 	uint32 m_HeapLocation = 0;
@@ -46,10 +47,11 @@ static void Test_Reused_Slot()
 	CHECK(!open.Peek_Node(1));
 }
 
+template<class Heap>
 static void Test_Order_And_Membership()
 {
 	constexpr unsigned int size = 128;
-	BinaryHeapClass<float> open(size + 1);
+	Heap open(size + 1);
 	PathNodeClass nodes[size];
 	bool live[size] = {};
 	std::mt19937 rng(11804);
@@ -114,10 +116,35 @@ static void Test_Flush()
 	CHECK(entry.storage.slot == 0);
 }
 
+static void Test_Passage_Widths()
+{
+	RenegadePath::PassageWidths cache;
+	int sides[2] = {};
+	float width = -1.0f;
+	CHECK(!cache.Find(&sides[0], 0, &width));
+	cache.Store(&sides[0], 0, 2.5f);
+	CHECK(!cache.Find(&sides[1], 0, &width));
+	CHECK(cache.Find(&sides[0], 0, &width) && width == 2.5f);
+
+	// Two portal IDs share a slot. The evicted lookup must recompute
+	// even if both approaches are from the same sector.
+	cache.Store(&sides[0], 2048, 0.0f);
+	CHECK(!cache.Find(&sides[0], 0, &width));
+	CHECK(cache.Find(&sides[0], 2048, &width) && width == 0.0f);
+	cache.Store(&sides[1], 128000, 3.25f);
+	cache.Invalidate();
+	CHECK(!cache.Find(&sides[0], 2048, &width));
+	CHECK(!cache.Find(&sides[1], 128000, &width));
+	cache.Store(&sides[1], 128000, 1.75f);
+	CHECK(cache.Find(&sides[1], 128000, &width) && width == 1.75f);
+}
+
 int main()
 {
 	Test_Reused_Slot();
-	Test_Order_And_Membership();
+	Test_Order_And_Membership<BinaryHeapClass<float>>();
+	Test_Order_And_Membership<BinaryHeapClass<float, PathNodeClass>>();
+	Test_Passage_Widths();
 	Test_Flush();
-	std::puts("PASS path heap 50000 operations, portal membership, slot reuse and both storage modes");
+	std::puts("PASS path heap 50000 operations per heap type, passage widths, portal membership, slot reuse and both storage modes");
 }

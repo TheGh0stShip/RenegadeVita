@@ -298,13 +298,19 @@ class TTFSNativeTests(unittest.TestCase):
                 data += chunk(b'ELIF', struct.pack('<II', zlib.crc32(content), len(content)) + text(name))
             return data
 
-        good = make_mix(FIXTURE_FILES)
+        good = make_mix({**FIXTURE_FILES, r'Textures\Wall.test': b'folder',
+                         r'..\ignore.test': b'ignore', r'bad\..\ignore.test': b'ignore',
+                         r'C:\Root.test': b'ignore', 'bad/ignore.test': b'ignore'})
         index, = struct.unpack_from('<I', good, 4)
         mutations = {'bad-signature': (0, 0), 'negative-index': (4, 0xffffffff),
                      'negative-names': (8, 0xffffffff), 'excess-count': (index, 65537),
                      'outside-offset': (index + 8, len(good) + 1),
                      'outside-size': (index + 12, 0xffffffff)}
         variants = [(suffix, good, True) for suffix in ('mix', 'dat', 'pkg')]
+        # One winning index fits the 65,536-member budget. Two copies do not.
+        large = make_mix({**FIXTURE_FILES, r'Textures\Wall.test': b'folder',
+                          **{f'pad{i}.txt': b'p' for i in range(32769)}})
+        variants.append(('repeat-archive', large, True))
         shuffled = bytearray(good)
         first = index + 4
         shuffled[first:first + 24] = good[first + 12:first + 24] + good[first:first + 12]
@@ -328,7 +334,7 @@ class TTFSNativeTests(unittest.TestCase):
             (cache / 'manifest.tpi').write_bytes(package(files))
             for name, content in files.items():
                 (cache / f'{zlib.crc32(content):08X}.{name}').write_bytes(content)
-            result = subprocess.run([os.environ['TTFS_ENGINE_PROBE'], '--ttfs-cache-selftest', str(cache)],
+            result = subprocess.run([os.environ['TTFS_ENGINE_PROBE'], '--ttfs-archive-selftest', str(cache)],
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0 if passed else 1, (label, result.stdout, result.stderr))
             self.assertNotIn('AddressSanitizer', result.stderr)

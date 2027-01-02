@@ -1240,6 +1240,46 @@ BuildingGameObj::Export_Rare (BitStreamClass &packet)
 
 /////////////////////////////////////////////////////////////////////////////
 //
+//	Import_Occasional
+//
+/////////////////////////////////////////////////////////////////////////////
+void
+BuildingGameObj::Import_Occasional (BitStreamClass &packet)
+{
+	const float old_health = DefenseObject.Get_Health ();
+	const float old_shield = DefenseObject.Get_Shield_Strength ();
+
+	DamageableGameObj::Import_Occasional (packet);
+	if (packet.Has_Read_Error ()) return;
+
+	const float health = DefenseObject.Get_Health ();
+	const float shield = DefenseObject.Get_Shield_Strength ();
+
+	//
+	//	Import_Rare runs first and derives the state from the health we had
+	// before this update, so the state has to follow the new health here.
+	// A destroyed building stays destroyed.
+	//
+	if ((!IsDestroyed || health <= 0.0f) && DefenseObject.Get_Health_Max() > 0.0f) {
+		Update_State ();
+	}
+
+	//
+	//	The base class reports lost health. The server also reports damage
+	// that only reached the shield.
+	//
+	if (	IsDestroyed == false && old_health > 0 &&
+			health >= old_health && (health + shield) < (old_health + old_shield))
+	{
+		On_Damaged ();
+	}
+
+	return ;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
 //	Set_Precision
 //
 /////////////////////////////////////////////////////////////////////////////

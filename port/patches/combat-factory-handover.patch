@@ -1,0 +1,268 @@
+--- a/combat/airstripgameobj.cpp
++++ b/combat/airstripgameobj.cpp
+@@ -460,8 +460,10 @@
+ 				//
+ 				if (Vehicle != NULL) {
+ 					PhysicalGameObj *physical_obj = Vehicle.Get_Ptr ()->As_PhysicalGameObj ();
+-					physical_obj->Peek_Model ()->Set_Hidden (false);
+-					physical_obj->Set_Object_Dirty_Bit (NetworkObjectClass::BIT_RARE, true);
++					if (physical_obj != NULL) {
++						if (physical_obj->Peek_Model ()) physical_obj->Peek_Model ()->Set_Hidden (false);
++						physical_obj->Set_Object_Dirty_Bit (NetworkObjectClass::BIT_RARE, true);
++					}
+ 
+ 				}
+ 				DisplayVehicleTimer = UNITIALIZED_TIMER;
+@@ -477,7 +479,9 @@
+ 		if (ClearDropoffZoneTimer > UNITIALIZED_TIMER) {
+ 			ClearDropoffZoneTimer -= TimeManager::Get_Frame_Seconds ();
+ 			if (ClearDropoffZoneTimer < 0) {
+-				Destroy_Blocking_Objects ();
++				if (Vehicle != NULL) {
++					Destroy_Blocking_Objects ();
++				}
+ 				ClearDropoffZoneTimer = UNITIALIZED_TIMER;
+ 			}
+ 		}
+@@ -488,6 +492,23 @@
+ }
+ 
+ 
++////////////////////////////////////////////////////////////////
++//
++//	Is_Delivery_Pending
++//
++////////////////////////////////////////////////////////////////
++bool
++AirStripGameObj::Is_Delivery_Pending (void) const
++{
++	if (GeneratingVehicleID == 0) {
++		return false;
++	}
++
++	// A destroyed airstrip starts no new flight, but one in the air arrives.
++	return IsCinematicStarted ? (DisplayVehicleTimer > UNITIALIZED_TIMER) : !IsDestroyed;
++}
++
++
+ ////////////////////////////////////////////////////////////////
+ //
+ //	Begin_Generation
+--- a/combat/airstripgameobj.h
++++ b/combat/airstripgameobj.h
+@@ -156,6 +156,7 @@
+ 	void					Load_Variables (ChunkLoadClass &cload);
+ 	void					Begin_Generation (void);
+ 	void					Start_Cinematic (void);
++	bool					Is_Delivery_Pending (void) const;
+ 	void					Attach_Vehicle (void);
+ 
+ 	////////////////////////////////////////////////////////////////
+--- a/combat/transition.cpp
++++ b/combat/transition.cpp
+@@ -381,6 +381,9 @@
+ 			VehicleGameObj * p_vehicle;
+ 			p_vehicle = (VehicleGameObj *) Vehicle.Get_Ptr();
+ 			WWASSERT(p_vehicle != NULL);
++			if (p_vehicle == NULL) {
++				return false;
++			}
+ 
+ 			if (!obj->Is_Permitted_To_Enter_Vehicle() ||
+ 				 !p_vehicle->Is_Entry_Permitted(obj)) {
+@@ -411,7 +414,9 @@
+ 			break;
+ 
+ 		case TransitionDataClass::VEHICLE_EXIT:
+-			if ( !obj->Is_In_Vehicle() ) {
++			// Zones of vehicles parked side by side overlap. Only the vehicle
++			// he sits in may let him out.
++			if ( !obj->Is_In_Vehicle() || Get_Vehicle() == NULL || obj->Get_Vehicle() != Get_Vehicle() ) {
+ 				condition = false;
+ 			}
+ 			break;
+--- a/combat/vehiclefactorygameobj.cpp
++++ b/combat/vehiclefactorygameobj.cpp
+@@ -58,6 +58,7 @@
+ 
+ const float UNITIALIZED_TIMER		= -100.0F;
+ const int	DEFAULT_MAX_VEHICLES_PER_TEAM = 8;
++const float HELD_DELIVERY_DRIVE_TIME	= 4.0F;	// time to leave the pad after a late delivery
+ 
+ ////////////////////////////////////////////////////////////////
+ //	Hacks
+@@ -264,7 +265,8 @@
+ 	GeneratingVehicleID (0),
+ 	GeneratingRegion (Vector3 (0, 0, 0), Vector3 (0, 0, 0)),
+ 	LastDeliveryPath (0),
+-	EndTimer (UNITIALIZED_TIMER)
++	EndTimer (UNITIALIZED_TIMER),
++	DeliveryHeld (false)
+ {
+ 	return ;
+ }
+@@ -471,12 +473,20 @@
+ 	if (EndTimer > UNITIALIZED_TIMER) {
+ 		EndTimer -= TimeManager::Get_Frame_Seconds ();
+ 		if (EndTimer < 0) {
+-			
++
+ 			//
+-			//	Handle the end-condition
++			//	Finishing now would strand a vehicle that is still on its way.
+ 			//
+-			On_Generation_Complete ();	
+-			EndTimer = UNITIALIZED_TIMER;
++			if (Is_Delivery_Pending ()) {
++				EndTimer = 0;
++				DeliveryHeld = true;
++			} else if (DeliveryHeld) {
++				EndTimer = HELD_DELIVERY_DRIVE_TIME;
++				DeliveryHeld = false;
++			} else {
++				On_Generation_Complete ();
++				EndTimer = UNITIALIZED_TIMER;
++			}
+ 		}
+ 	}
+ 	
+@@ -557,14 +567,19 @@
+ 		VehicleGameObj * vehicle_obj = Vehicle.Get_Ptr ()->As_VehicleGameObj();
+ 		if (vehicle_obj != NULL) {
+ 			ActionClass * action = vehicle_obj->Get_Action();
+-			if (action != NULL) {
++			if (action != NULL && vehicle_obj->Get_Driver() == NULL) {
+ 		
+ 				// Change the arrived distance so the vehicles think
+ 				// they've arrived at their destination (complete the action)
+ 				action->Get_Parameters().Set_Movement(Vector3(0,0,0), 0.0f, 1000.0f);
+ 			}
+-			BaseController->On_Vehicle_Generated (vehicle_obj);
++			if (BaseController != NULL) {
++				BaseController->On_Vehicle_Generated (vehicle_obj);
++			}
+ 		}
++
++		// The vehicle is no longer ours to command.
++		Vehicle = NULL;
+ 	}
+ 
+ 	//
+@@ -612,15 +627,17 @@
+ 	//
+ 	//	Start the generation if possible
+ 	//
+-	if (IsBusy == false && definition_id != 0) {
++	if (Is_Available () && definition_id != 0) {
+ 		GeneratingVehicleID	= definition_id;
+ 		GenerationTime			= generation_time;
+ 		IsBusy					= true;		
+ 		Purchaser				= purchaser;
+ 		EndTimer					= Get_Definition().Get_Total_Building_Time();
+ 
++		DeliveryHeld = false;
+ 		Begin_Generation ();
+ 		Set_Object_Dirty_Bit (BIT_RARE, true);
++		retval = true;
+ 	}
+ 
+ 	return retval;
+@@ -712,10 +729,15 @@
+ 					parameters.WaypathID = path->Get_ID();
+ 					parameters.ShutdownEngineOnArrival = true;
+ 
+-					action->Goto(parameters);
++					// Whoever already got in drives it out himself.
++					if (vehicle->Get_Driver() == NULL) {
++						action->Goto(parameters);
++					}
+ 				
+ 					vehicle->Set_Vehicle_Delivered();
+-					BaseController->On_Vehicle_Delivered(vehicle);
++					if (BaseController != NULL) {
++						BaseController->On_Vehicle_Delivered(vehicle);
++					}
+ 				}
+ 			}
+ 			
+--- a/combat/vehiclefactorygameobj.h
++++ b/combat/vehiclefactorygameobj.h
+@@ -194,6 +194,7 @@
+ 	VehicleGameObj *	Create_Vehicle (void);
+ 	virtual void		Begin_Generation (void)	{};
+ 	virtual void		On_Generation_Complete (void);
++	virtual bool		Is_Delivery_Pending (void) const	{ return false; }
+ 
+ 	////////////////////////////////////////////////////////////////
+ 	//	Protected member data
+@@ -207,6 +208,7 @@
+ 	GameObjReference	Purchaser;
+ 	int					LastDeliveryPath;
+ 	float					EndTimer;
++	bool					DeliveryHeld;	// EndTimer ran out before the vehicle was delivered
+ 
+ 	static int			MaxVehiclesPerTeam;
+ };
+--- a/combat/warfactorygameobj.cpp
++++ b/combat/warfactorygameobj.cpp
+@@ -532,6 +532,18 @@
+ 
+ ////////////////////////////////////////////////////////////////
+ //
++//	Is_Delivery_Pending
++//
++////////////////////////////////////////////////////////////////
++bool
++WarFactoryGameObj::Is_Delivery_Pending (void) const
++{
++	return IsDestroyed == false && GeneratingVehicleID != 0 && CreationFinishedTimer > UNITIALIZED_TIMER;
++}
++
++
++////////////////////////////////////////////////////////////////
++//
+ //	Begin_Generation
+ //
+ ////////////////////////////////////////////////////////////////
+@@ -554,7 +566,9 @@
+ 			//	Calculate how long to wait before we start playing the end animations
+ 			//
+ 			AnimCollisionManagerClass &anim_mgr = anim_phys_obj->Get_Animation_Manager ();
+-			CreationFinishedTimer = anim_mgr.Peek_Animation ()->Get_Total_Time () + 2.0f;
++			if (anim_mgr.Peek_Animation ()) {
++				CreationFinishedTimer = anim_mgr.Peek_Animation ()->Get_Total_Time () + 2.0f;
++			}
+ 		}
+ 	}
+ 	return ;
+--- a/combat/warfactorygameobj.h
++++ b/combat/warfactorygameobj.h
+@@ -153,6 +153,7 @@
+ 	void					Load_Variables (ChunkLoadClass &cload);
+ 	void					Play_Creation_Animation (bool onoff);
+ 	void					Begin_Generation (void);
++	bool					Is_Delivery_Pending (void) const;
+ 
+ 
+ 	////////////////////////////////////////////////////////////////
+--- a/commando/pkthandlers.cpp
++++ b/commando/pkthandlers.cpp
+@@ -322,7 +322,7 @@
+ 	bool is_delete_pending	= packet.Get (is_delete_pending);
+ 	if (decode_failed(network_obj_id, "header")) return;
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+-	if (is_delete_pending && Renegade_Client_Uses_TT_Replication())
++	if (is_delete_pending)
+ 		VehicleGameObj::Resolve_TT_Object(network_obj_id, NULL);
+ #endif
+ 	//BYTE app_packet_type		= packet.Get (app_packet_type);
+@@ -435,8 +435,7 @@
+ 		object->Increment_Import_State_Count();
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+ 		if (!is_delete_pending && packet.Is_Flushed() &&
+-			(dirty_bits & NetworkObjectClass::BIT_CREATION) == NetworkObjectClass::BIT_CREATION &&
+-			Renegade_Client_Uses_TT_Replication()) {
++			(dirty_bits & NetworkObjectClass::BIT_CREATION) == NetworkObjectClass::BIT_CREATION) {
+ 			PhysicalGameObj *physical = object->Get_Network_Class_ID() == NETCLASSID_GAMEOBJ ?
+ 				static_cast<BaseGameObj *>(object)->As_PhysicalGameObj() : NULL;
+ 			VehicleGameObj::Resolve_TT_Object(network_obj_id, physical);

@@ -1035,6 +1035,25 @@ PathClass::Is_Point_In_Boxes
 
 /////////////////////////////////////////////////////////////////////////////////
 //
+//	Get_Crossing_Range
+//
+//	Find_Intersection_X and Y only accept a plane met at 0 <= percent < 1. A plane
+// outside this range can't be, so its division can be skipped. The margin keeps
+// planes whose tiny negative percent could round to zero.
+//
+/////////////////////////////////////////////////////////////////////////////////
+static inline void
+Get_Crossing_Range (float start, float end, float *range_min, float *range_max)
+{
+	float margin	= WWMath::Fabs (end - start) * 1.0E-6F;
+	(*range_min)	= min (start, end) - margin;
+	(*range_max)	= max (start, end) + margin;
+	return ;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////////
+//
 //	Clip_Control_Point
 //
 /////////////////////////////////////////////////////////////////////////////////
@@ -1047,12 +1066,30 @@ PathClass::Clip_Control_Point
 	BOX_LIST &		portal_list
 )
 {
+	float min_x, max_x, min_y, max_y;
+	Get_Crossing_Range (start_point.X, point->X, &min_x, &max_x);
+	Get_Crossing_Range (start_point.Y, point->Y, &min_y, &max_y);
+
 	//
 	//	Loop through all the boxes we need to clip against
 	//
 	for (int index = 0; index < sector_list.Count (); index ++) {		
 		AABoxClass &box = *(sector_list[index]);
 
+		//
+		//	Most of the sectors on a route are nowhere near this point
+		//
+		float side_x1 = box.Center.X + box.Extent.X;
+		float side_x2 = box.Center.X - box.Extent.X;
+		float side_y1 = box.Center.Y + box.Extent.Y;
+		float side_y2 = box.Center.Y - box.Extent.Y;
+		bool in_range = (side_x1 >= min_x) & (side_x1 <= max_x);
+		in_range |= (side_x2 >= min_x) & (side_x2 <= max_x);
+		in_range |= (side_y1 >= min_y) & (side_y1 <= max_y);
+		in_range |= (side_y2 >= min_y) & (side_y2 <= max_y);
+		if (in_range == false) {
+			continue;
+		}
 
 		//
 		//	Clip the line to each of the four sides of the box (don't care about
@@ -1072,6 +1109,8 @@ PathClass::Clip_Control_Point
 				//
 				if (Is_Point_In_Boxes (intersect_point, portal_list) == false) {															
 					(*point) = intersect_point;
+					Get_Crossing_Range (start_point.X, point->X, &min_x, &max_x);
+					Get_Crossing_Range (start_point.Y, point->Y, &min_y, &max_y);
 				}
 			}
 		}

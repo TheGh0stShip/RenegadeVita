@@ -60,6 +60,10 @@ class WeatherRayTests(unittest.TestCase):
         end = header.index("}", header.index("Get_Collision_Group(void)", group)) + 1
         methods = scene[scene.index("const PhysicsSceneClass *WeatherRayBatch::"):
                         scene.index("void PhysicsSceneClass::Set_Collision_Region")]
+        # The same group test is now inline in the scene header.
+        scene_header = (root / "pscene.h").read_text("latin1")
+        group_check = scene_header.index("Do_Groups_Collide(int group0,int group1)")
+        methods += "\nbool PhysicsSceneClass::" + scene_header[group_check:scene_header.index("}", group_check)+1] + "\n"
         cast = scene.index("bool PhysicsSceneClass::Cast_Ray(")
         methods += scene[cast:scene.index("\n}", cast)+2]
         for path in ("pscene.cpp", "pscene_saveload.cpp"):

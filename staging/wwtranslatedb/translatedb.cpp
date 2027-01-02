@@ -94,7 +94,7 @@ enum
 	VARID_LANGUAGE_ID
 };
 
-static const WCHAR STRING_NOT_FOUND_TEXT[] = { 'T', 'D', 'B', 'E', 'R', 0 };
+static const WCHAR STRING_NOT_FOUND_TEXT[] = { 'T', 'D', 'B', 'E', 'R', 'R', 0 };
 const WCHAR *	STRING_NOT_FOUND				= STRING_NOT_FOUND_TEXT;
 const char *	ENGLISH_STRING_NOT_FOUND	= "TDBERR";
 
@@ -423,6 +423,12 @@ TranslateDBClass::Load_Variables (ChunkLoadClass &cload)
 		}
 			
 		cload.Close_Micro_Chunk ();
+	}
+
+	// Every string falls back to English for a language that does not exist, so
+	// say so here as well. Callers test for English to choose a device text.
+	if (m_LanguageID > LANGID_KOREAN) {
+		m_LanguageID = LANGID_ENGLISH;
 	}
 
 	return retval && fields_seen == 0x03U && !cload.Has_Error();

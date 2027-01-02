@@ -359,7 +359,7 @@ static bool Check(const std::string &name, const std::string &payload, bool verb
 			std::string why = r.failure;
 			if (why.empty() && r.consumed != expected) why = "consumed lines differ from authored order";
 			if (why.empty() && !(r.effects == ref.effects)) why = "effect sequence differs from reference";
-			if (why.empty() && r.destroy_count < 1) why = "controller not destroyed";
+			if (why.empty() && r.destroy_count != 1) why = "controller must be destroyed exactly once";
 			if (why.empty() && final_line >= 0 && r.destroy_callback != r.last_consume_callback)
 				why = "destroy not in the final line's callback";
 			if (why.empty() && r.max_frame_sync_error > 1e-4) why = "FrameSync differs from overshoot";
@@ -418,8 +418,10 @@ static bool Synthetic()
 		std::vector<std::string> names;
 		for (const Effect &e : r.effects) names.push_back(e.what);
 		const std::vector<std::string> want = {"sound2d:a", "custom:0>77:4242:0:0.000000", "sound2d:tail"};
-		// The nested and the outer Parse_Commands both reach Destroy_Object (original).
-		if (names != want || r.destroy_count != 2 || !r.failure.empty()) {
+		// The original nested parser requested destruction twice. Defer the
+		// tail to the active parser and finish in that same callback exactly once.
+		if (names != want || r.destroy_count != 1 || r.destroy_callback != r.last_consume_callback ||
+			!r.failure.empty()) {
 			ok = false; printf("FAIL reentrant primary kill profile=%s destroy=%d failure=%s\n", profile.name, r.destroy_count, r.failure.c_str());
 			for (const std::string &n : names) printf("  effect %s\n", n.c_str());
 		}

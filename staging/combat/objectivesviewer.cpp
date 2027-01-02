@@ -329,7 +329,15 @@ ObjectivesViewerClass::fnCompareObjectivesCallback
 		//
 		const WCHAR *text1 = TranslateDBClass::Get_String (objective1->ShortDescriptionID);
 		const WCHAR *text2 = TranslateDBClass::Get_String (objective2->ShortDescriptionID);
-		result = ::wcsicmp (text1, text2);
+
+		//
+		//	An objective without a description sorts first
+		//
+		if (text1 == NULL || text2 == NULL) {
+			result = (text1 != NULL) - (text2 != NULL);
+		} else {
+			result = ::wcsicmp (text1, text2);
+		}
 	}
 
    return result;

@@ -460,8 +460,10 @@ AirStripGameObj::Think (void)
 				//
 				if (Vehicle != NULL) {
 					PhysicalGameObj *physical_obj = Vehicle.Get_Ptr ()->As_PhysicalGameObj ();
-					physical_obj->Peek_Model ()->Set_Hidden (false);
-					physical_obj->Set_Object_Dirty_Bit (NetworkObjectClass::BIT_RARE, true);
+					if (physical_obj != NULL) {
+						if (physical_obj->Peek_Model ()) physical_obj->Peek_Model ()->Set_Hidden (false);
+						physical_obj->Set_Object_Dirty_Bit (NetworkObjectClass::BIT_RARE, true);
+					}
 
 				}
 				DisplayVehicleTimer = UNITIALIZED_TIMER;
@@ -477,7 +479,9 @@ AirStripGameObj::Think (void)
 		if (ClearDropoffZoneTimer > UNITIALIZED_TIMER) {
 			ClearDropoffZoneTimer -= TimeManager::Get_Frame_Seconds ();
 			if (ClearDropoffZoneTimer < 0) {
-				Destroy_Blocking_Objects ();
+				if (Vehicle != NULL) {
+					Destroy_Blocking_Objects ();
+				}
 				ClearDropoffZoneTimer = UNITIALIZED_TIMER;
 			}
 		}
@@ -485,6 +489,23 @@ AirStripGameObj::Think (void)
 
 	VehicleFactoryGameObj::Think ();	
 	return ;
+}
+
+
+////////////////////////////////////////////////////////////////
+//
+//	Is_Delivery_Pending
+//
+////////////////////////////////////////////////////////////////
+bool
+AirStripGameObj::Is_Delivery_Pending (void) const
+{
+	if (GeneratingVehicleID == 0) {
+		return false;
+	}
+
+	// A destroyed airstrip starts no new flight, but one in the air arrives.
+	return IsCinematicStarted ? (DisplayVehicleTimer > UNITIALIZED_TIMER) : !IsDestroyed;
 }
 
 

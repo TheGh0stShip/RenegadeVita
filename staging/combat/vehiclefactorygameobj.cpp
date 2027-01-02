@@ -58,6 +58,7 @@
 
 const float UNITIALIZED_TIMER		= -100.0F;
 const int	DEFAULT_MAX_VEHICLES_PER_TEAM = 8;
+const float HELD_DELIVERY_DRIVE_TIME	= 4.0F;	// time to leave the pad after a late delivery
 
 ////////////////////////////////////////////////////////////////
 //	Hacks
@@ -264,7 +265,8 @@ VehicleFactoryGameObj::VehicleFactoryGameObj (void)	:
 	GeneratingVehicleID (0),
 	GeneratingRegion (Vector3 (0, 0, 0), Vector3 (0, 0, 0)),
 	LastDeliveryPath (0),
-	EndTimer (UNITIALIZED_TIMER)
+	EndTimer (UNITIALIZED_TIMER),
+	DeliveryHeld (false)
 {
 	return ;
 }
@@ -471,12 +473,20 @@ VehicleFactoryGameObj::Think (void)
 	if (EndTimer > UNITIALIZED_TIMER) {
 		EndTimer -= TimeManager::Get_Frame_Seconds ();
 		if (EndTimer < 0) {
-			
+
 			//
-			//	Handle the end-condition
+			//	Finishing now would strand a vehicle that is still on its way.
 			//
-			On_Generation_Complete ();	
-			EndTimer = UNITIALIZED_TIMER;
+			if (Is_Delivery_Pending ()) {
+				EndTimer = 0;
+				DeliveryHeld = true;
+			} else if (DeliveryHeld) {
+				EndTimer = HELD_DELIVERY_DRIVE_TIME;
+				DeliveryHeld = false;
+			} else {
+				On_Generation_Complete ();
+				EndTimer = UNITIALIZED_TIMER;
+			}
 		}
 	}
 	
@@ -557,14 +567,19 @@ VehicleFactoryGameObj::On_Generation_Complete (void)
 		VehicleGameObj * vehicle_obj = Vehicle.Get_Ptr ()->As_VehicleGameObj();
 		if (vehicle_obj != NULL) {
 			ActionClass * action = vehicle_obj->Get_Action();
-			if (action != NULL) {
+			if (action != NULL && vehicle_obj->Get_Driver() == NULL) {
 		
 				// Change the arrived distance so the vehicles think
 				// they've arrived at their destination (complete the action)
 				action->Get_Parameters().Set_Movement(Vector3(0,0,0), 0.0f, 1000.0f);
 			}
-			BaseController->On_Vehicle_Generated (vehicle_obj);
+			if (BaseController != NULL) {
+				BaseController->On_Vehicle_Generated (vehicle_obj);
+			}
 		}
+
+		// The vehicle is no longer ours to command.
+		Vehicle = NULL;
 	}
 
 	//
@@ -612,15 +627,17 @@ VehicleFactoryGameObj::Request_Vehicle (int definition_id, float generation_time
 	//
 	//	Start the generation if possible
 	//
-	if (IsBusy == false && definition_id != 0) {
+	if (Is_Available () && definition_id != 0) {
 		GeneratingVehicleID	= definition_id;
 		GenerationTime			= generation_time;
 		IsBusy					= true;		
 		Purchaser				= purchaser;
 		EndTimer					= Get_Definition().Get_Total_Building_Time();
 
+		DeliveryHeld = false;
 		Begin_Generation ();
 		Set_Object_Dirty_Bit (BIT_RARE, true);
+		retval = true;
 	}
 
 	return retval;
@@ -712,10 +729,15 @@ VehicleFactoryGameObj::Deliver_Vehicle(void)
 					parameters.WaypathID = path->Get_ID();
 					parameters.ShutdownEngineOnArrival = true;
 
-					action->Goto(parameters);
+					// Whoever already got in drives it out himself.
+					if (vehicle->Get_Driver() == NULL) {
+						action->Goto(parameters);
+					}
 				
 					vehicle->Set_Vehicle_Delivered();
-					BaseController->On_Vehicle_Delivered(vehicle);
+					if (BaseController != NULL) {
+						BaseController->On_Vehicle_Delivered(vehicle);
+					}
 				}
 			}
 			

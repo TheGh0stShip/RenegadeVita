@@ -954,11 +954,17 @@ int cPlayerManager::Fast_Player_Compare(const void * elem1, const void * elem2)
    WWASSERT(p_player1 != NULL);
    WWASSERT(p_player2 != NULL);
 
-	if (p_player1->Get_Fast_Sort_Key() > p_player2->Get_Fast_Sort_Key()) {
-		return -1;
-	} else {
-		return 1;
+	if (p_player1->Get_Fast_Sort_Key() != p_player2->Get_Fast_Sort_Key()) {
+		return (p_player1->Get_Fast_Sort_Key() > p_player2->Get_Fast_Sort_Key()) ? -1 : 1;
 	}
+
+	//
+	// Every machine must place tied players in the same order.
+	//
+	if (p_player1->Get_Id() != p_player2->Get_Id()) {
+		return (p_player1->Get_Id() > p_player2->Get_Id()) ? -1 : 1;
+	}
+	return 0;
 }
 
 //-----------------------------------------------------------------------------

@@ -897,7 +897,11 @@ int RawFileClass::Size(void)
 		**	If the file wasn't open, then open the file and call this routine again. Count on
 		**	the fact that the open function must succeed.
 		*/
-		if (Open()) {
+		if (!Open()) {
+			// Do not remember a length for a file that could not be measured:
+			// a later open would then read nothing from it.
+			return(0);
+		} else {
 			size = Size();
 
 			/*
@@ -1039,7 +1043,7 @@ unsigned long RawFileClass::Get_Date_Time(void)
 {
 #ifdef _UNIX
 	struct stat statbuf;
-	lstat(Filename, &statbuf);
+	if (lstat(Filename, &statbuf) != 0) return(0);
 	return(statbuf.st_mtime);
 #else
 	BY_HANDLE_FILE_INFORMATION info;

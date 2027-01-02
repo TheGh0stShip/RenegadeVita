@@ -322,7 +322,7 @@ void cNetwork::Client_Packet_Handler(cPacket & packet)
 	bool is_delete_pending	= packet.Get (is_delete_pending);
 	if (decode_failed(network_obj_id, "header")) return;
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
-	if (is_delete_pending && Renegade_Client_Uses_TT_Replication())
+	if (is_delete_pending)
 		VehicleGameObj::Resolve_TT_Object(network_obj_id, NULL);
 #endif
 	//BYTE app_packet_type		= packet.Get (app_packet_type);
@@ -435,8 +435,7 @@ void cNetwork::Client_Packet_Handler(cPacket & packet)
 		object->Increment_Import_State_Count();
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 		if (!is_delete_pending && packet.Is_Flushed() &&
-			(dirty_bits & NetworkObjectClass::BIT_CREATION) == NetworkObjectClass::BIT_CREATION &&
-			Renegade_Client_Uses_TT_Replication()) {
+			(dirty_bits & NetworkObjectClass::BIT_CREATION) == NetworkObjectClass::BIT_CREATION) {
 			PhysicalGameObj *physical = object->Get_Network_Class_ID() == NETCLASSID_GAMEOBJ ?
 				static_cast<BaseGameObj *>(object)->As_PhysicalGameObj() : NULL;
 			VehicleGameObj::Resolve_TT_Object(network_obj_id, physical);

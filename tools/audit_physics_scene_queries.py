@@ -153,6 +153,28 @@ REGISTERED = (
                  'and settled-ray pose checks still guard this single call.'),
     },
     {
+        'path': 'port/patches/physics-box-sweep-axes.patch',
+        'api': 'Cast_AABox',
+        'count': 1,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'once per eligible object reached by an incoming axis-aligned box sweep',
+        'note': ('Cast_Object forwards the existing call from Cast_Box_Node. It retains '
+                 'object order, collision groups and the ignore check.'),
+    },
+    {
+        'path': 'port/patches/physics-box-sweep-axes.patch',
+        'api': 'Cast_OBBox',
+        'count': 1,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'once per eligible object reached by an incoming oriented box sweep',
+        'note': ('Cast_Object forwards the existing call from Cast_Box_Node. It retains '
+                 'object order, collision groups and the ignore check.'),
+    },
+    {
         'path': 'port/patches/ww3d2-pose-mesh-rays.patch',
         'api': 'Cast_Ray',
         'count': 3,

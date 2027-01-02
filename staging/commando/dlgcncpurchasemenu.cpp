@@ -113,6 +113,7 @@ CNCPurchaseMenuClass::On_Init_Dialog (void)
 
 	WWASSERT(COMBAT_STAR != NULL);
 	WWASSERT(COMBAT_STAR->Get_Player_Data() != NULL);
+	Refresh_Purchase_Terms ();
 
 	//
 	//	Get the player's current money
@@ -411,7 +412,14 @@ CNCPurchaseMenuClass::Clear_Shopping_Cart (void)
 ////////////////////////////////////////////////////////////////
 void
 CNCPurchaseMenuClass::Purchase (void)
-{	
+{
+	// A click can precede the next UI tick. Never submit a stale quote.
+	if (Refresh_Purchase_Terms ()) {
+		Clear_Shopping_Cart ();
+		Update_Enabled_Status ();
+		Update_Building_Health ();
+		return;
+	}
 	bool allow_purchase = true;
 	VendorClass::PURCHASE_TYPE vendor_purchase_type = VendorClass::TYPE_CHARACTER;
 
@@ -451,7 +459,7 @@ CNCPurchaseMenuClass::Purchase (void)
 			MerchandiseCtrlClass *ctrl = (MerchandiseCtrlClass *)Get_Dlg_Item (ShoppingList[index]);
 			if (ctrl != NULL) {
 				int item_index		= (int)ctrl->Get_User_Data ();
-				int alt_index		= ctrl->Get_Selected_Alternate ();
+				int alt_index		= Get_Selected_Alt_Index (item_index, ctrl->Get_Selected_Alternate ());
 				VendorClass::Purchase_Item (COMBAT_STAR, vendor_purchase_type, item_index, alt_index);
 			}			
 		}
@@ -463,6 +471,53 @@ CNCPurchaseMenuClass::Purchase (void)
 	End_Dialog ();
 	return ;
 }
+
+////////////////////////////////////////////////////////////////
+//
+//	Get_Selected_Alt_Index
+// The control only lists the alternates that exist, so convert
+// its selection back to a slot in the purchase definition.
+//
+////////////////////////////////////////////////////////////////
+int
+CNCPurchaseMenuClass::Get_Selected_Alt_Index (int item_index, int selection)
+{
+	for (int alt_index = 0; selection >= 0 && alt_index < PURCHASE_ALTERNATES; alt_index ++) {
+		if (Definition->Get_Alt_Definition (item_index, alt_index) != 0 && selection -- == 0) {
+			return alt_index;
+		}
+	}
+
+	return -1;
+}
+
+
+////////////////////////////////////////////////////////////////
+//
+//	Refresh_Purchase_Terms
+// Looks up the price scale and production state the vendor will
+// apply.  Returns true if either has changed.
+//
+////////////////////////////////////////////////////////////////
+bool
+CNCPurchaseMenuClass::Refresh_Purchase_Terms (void)
+{
+	BaseControllerClass *base = BaseControllerClass::Find_Base_For_Star ();
+	if (base == NULL) {
+		return false;
+	}
+
+	bool is_class_page	= (	PurchaseType == PurchaseSettingsDefClass::TYPE_CLASSES ||
+									PurchaseType == PurchaseSettingsDefClass::TYPE_SECRET_CLASSES);
+	float scale				= base->Is_Base_Powered () ? 1.0F : 2.0F;
+	bool is_disabled		= is_class_page && !base->Can_Generate_Soldiers ();
+	bool has_changed		= (scale != CostScalingFactor || is_disabled != IsProductionDisabled);
+
+	CostScalingFactor		= scale;
+	IsProductionDisabled	= is_disabled;
+	return has_changed;
+}
+
 
 ////////////////////////////////////////////////////////////////
 //
@@ -637,6 +692,16 @@ CNCPurchaseMenuClass::On_Frame_Update (void)
 	}
 
 	//
+	//	The base can lose power or its soldier factory while this page is open.
+	// Drop a selection made at the old price and show the new one right away.
+	//
+	if (Refresh_Purchase_Terms ()) {
+		Clear_Shopping_Cart ();
+		HealthUpdateTimer			= 0;
+		EnabledStateUpdateTimer	= 0;
+	}
+
+	//
 	//	Update each building's health once per second
 	//
 	HealthUpdateTimer -= TimeManager::Get_Frame_Seconds ();
@@ -744,14 +809,12 @@ CNCPurchaseMenuClass::Update_Building_Health (void)
 	if (building != NULL) {
 		float life = building->Get_Defense_Object ()->Get_Health () / building->Get_Defense_Object ()->Get_Health_Max ();
 		((HealthBarCtrlClass *)Get_Dlg_Item (IDC_BUILDING02_HEALTHBAR))->Set_Life (life);
-
-		//
-		//	Show the cost doubled text
-		//
-		if (life <= 0) {
-			Get_Dlg_Item (IDC_COST_X2_TEXT)->Show (true);
-		}
 	}
+
+	//
+	//	Show the cost doubled text whenever the prices are doubled
+	//
+	Get_Dlg_Item (IDC_COST_X2_TEXT)->Show (CostScalingFactor > 1.0F);
 
 	return ;
 }
@@ -844,6 +907,9 @@ CNCPurchaseMenuClass::Update_Enabled_Status (void)
 				//	Configure the merchandise settings
 				//
 				int cost = Definition->Get_Cost (index) * CostScalingFactor;
+				if (ctrl->Get_Cost () != cost) {
+					ctrl->Set_Cost (cost);
+				}
 
 				//
 				//	Disable any options that cost money if production is disabled

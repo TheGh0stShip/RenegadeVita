@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-inline int Validate_TTFS_Fixture_Factory(const char *cache) {
+inline int Validate_TTFS_Fixture_Factory(const char *cache, bool archive = false) {
     RenegadeTTFSFactory factory;
     std::string error;
     const std::string path(cache);
@@ -47,9 +47,27 @@ inline int Validate_TTFS_Fixture_Factory(const char *cache) {
         file->Close();
     }
     if (file) chain.Return_File(file);
-    ok = factory.Get_File("../vita_bytes.bin") == nullptr && ok;
+    // The original fixture is a loose payload. The nested MIX fixtures add
+    // one valid subdirectory plus invalid names that must never resolve.
+    for (const char *name : {"../vita_bytes.bin", "..\\ignore.test", "bad\\..\\ignore.test",
+                             "C:\\Root.test", "bad/ignore.test"})
+        if (FileClass *unexpected = factory.Get_File(name)) {
+            factory.Return_File(unexpected);
+            ok = false;
+        }
+    if (archive) {
+        FileClass *nested = factory.Get_File("textures\\WALL.test");
+        ok = nested && nested->Open(FileClass::READ) && nested->Size() == 6 &&
+             nested->Read(bytes, sizeof(bytes)) == 6 && !memcmp(bytes, "folder", 6) &&
+             nested->Read(bytes, 1) == 0 && ok;
+        if (nested) factory.Return_File(nested);
+    }
     ok = !factory.Mount(cache, 0x12345678U, error) && factory.Get_File("vita_bytes.bin") == nullptr && ok;
     ok = factory.Mount(cache, 0x2b1cb7bdU, error) && ok;
+    if (archive) {
+        std::vector<RenegadeTTFS::CachedPackage> repeated{{0x2b1cb7bdU, cache}, {0x2b1cb7bdU, cache}};
+        ok = factory.Mount(repeated, error) && ok;
+    }
     factory.Unmount();
     ok = factory.Get_File("vita_bytes.bin") == nullptr && ok;
     printf("ttfs.original_file_factory_read_seek_readonly_remount=%s\n", ok ? "PASS" : "FAIL");

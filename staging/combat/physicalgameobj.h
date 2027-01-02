@@ -203,6 +203,8 @@ public:
 	const		Vector3 & Get_Tint(void) {return TintColor;}
 	*/
 
+	bool Is_Team_Visible();
+
 	// Hibernation
 	virtual	bool	Is_Hibernating( void )					{ return HibernationTimer <= 0; }
 	void				Set_Hidden_By_Script( bool onoff )	{ HiddenByScript = onoff; }
@@ -290,6 +292,7 @@ private:
 	bool					HUDPokableIndicatorEnabled;
 	bool					IsInnateConversationsEnabled;
 	bool					HiddenByScript;			// Set_Is_Rendered, saved with the object
+	unsigned char TeamVisibility = 0;  // local TT client only, never saved
 };
 
 

@@ -122,6 +122,7 @@ private:
 
 	int											FileCount;
 	int											NamesOffset;
+	int											ArchiveSize;
 	bool											IsValid;
 	DynamicVectorClass<StringClass>		FilenameList;
 

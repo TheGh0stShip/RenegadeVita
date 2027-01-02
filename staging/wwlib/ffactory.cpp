@@ -238,6 +238,8 @@ FileClass * SimpleFileFactoryClass::Get_File( char const *filename )
 	StringClass stripped_name(true);
 	if (IsStripPath) {
 		const char * ptr = ::strrchr( filename, '\\' );
+		const char * slash = ::strrchr( filename, '/' );
+		if (slash != 0 && (ptr == 0 || slash > ptr)) ptr = slash;
 
 		if (ptr != 0) {
 			ptr++;

@@ -1,0 +1,78 @@
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -546,6 +546,13 @@
+ 	}
+ 
+ 	//
++	//	Re-initializing removes every observer. A computer player got its innate
++	// AI from cGod and not from the preset, so Copy_Settings won't replace it.
++	//
++	const bool keep_innate = CombatManager::I_Am_Server() && InnateObserver != NULL &&
++			Has_Player() && !Is_Human_Controlled();
++
++	//
+ 	//	Re-initialize the base class
+ 	//
+ 	SmartGameObj::Re_Init( definition );
+@@ -564,6 +571,11 @@
+ 	//
+ 	Copy_Settings( definition );
+ 
++	if ( keep_innate && InnateObserver == NULL ) {
++		InnateObserver = new SoldierObserverClass;
++		Insert_Observer( InnateObserver );		// Post_Re_Init calls Created
++	}
++
+ 	//
+ 	//	"Dirty" the object for networking
+ 	//
+--- a/combat/soldierobserver.cpp
++++ b/combat/soldierobserver.cpp
+@@ -130,7 +130,9 @@
+ SoldierObserverClass::SoldierObserverClass( void ) : 
+ 	State( SOLDIER_AI_RELAXED_IDLE ),
+ 	StateTimer( 0 ),
++	HomeLocation( 0,0,0 ),
+ 	HomeRadius( 9999999 ),
++	AlertPosition( 0,0,0 ),
+ 	ActionTimer( 0 ),
+ 	CoverPosition( NULL ),
+ 	CoveredAttack( false ),
+@@ -281,6 +283,24 @@
+ 		cload.Close_Chunk();
+ 	}
+ 
++	// State indexes the tables above and LastWeaponIndex the weapon bag. A timer
++	// that is not a number never runs out. Repair these instead of refusing a level.
++	if ( State < 0 || State >= NUM_SOLDIER_AI_STATES ) {
++		State = SOLDIER_AI_RELAXED_IDLE;
++	}
++	if ( LastWeaponIndex < 0 ) {
++		LastWeaponIndex = 0;
++	}
++	if ( !WWMath::Is_Valid_Float( StateTimer ) ) {
++		StateTimer = 0;
++	}
++	if ( !WWMath::Is_Valid_Float( ActionTimer ) ) {
++		ActionTimer = 0;
++	}
++	if ( !WWMath::Is_Valid_Float( ConversationTimer ) ) {
++		Reset_Conversation_Timer();
++	}
++
+ 	if ( CoverPosition ) {
+ 		REQUEST_POINTER_REMAP( (void **)&CoverPosition );
+ 		SaveLoadSystemClass::Expect_Pointer( (void **)&CoverPosition,
+@@ -921,6 +941,12 @@
+ 	WWPROFILE( "SoldierObserver Think" );
+ 	WWASSERT( soldier != NULL );
+ 
++	// A body keeps its timers until it is removed. It must not plan paths, or
++	// take a cover spot again after Killed has given it up.
++	if ( soldier->Is_Dead() || soldier->Is_Destroyed() || soldier->Is_Delete_Pending() ) {
++		return ;
++	}
++
+ 	//
+ 	//	We can't switch states if the soldier is "busy".  Busy usually
+ 	// means he's going up an elevator, climbing a ladder, or opening a door.

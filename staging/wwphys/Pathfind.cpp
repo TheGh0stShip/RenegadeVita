@@ -179,6 +179,7 @@ PathfindClass::Add_Sector (PathfindSectorClass *sector, bool add_to_tree)
 		//	Add this sector to our linear list (for housekeeping)
 		//
 		m_SectorList.Add (sector);
+		PathfindSectorClass::Invalidate_Portal_Data ();
 
 		//
 		//	For debugging purposes, add this object to our
@@ -204,6 +205,7 @@ PathfindClass::Add_Portal (PathfindPortalClass *portal)
 	//
 	portal->Add_Ref ();
 	m_PortalList.Add (portal);
+	PathfindSectorClass::Invalidate_Portal_Data ();
 
 	//
 	//	Assign the portal a unique ID
@@ -233,6 +235,7 @@ PathfindClass::Add_Waypath_Portal (PathfindWaypathPortalClass *portal)
 	//
 	portal->Add_Ref ();
 	m_WaypathPortalList.Add (portal);
+	PathfindSectorClass::Invalidate_Portal_Data ();
 	
 	//
 	//	Assign the portal a unique ID
@@ -334,6 +337,7 @@ PathfindClass::Add_Temporary_Portal
 					//	Remove the portal from our list and free our hold on it
 					//
 					m_TemporaryPortalList.Delete (0);
+					PathfindSectorClass::Invalidate_Portal_Data ();
 					old_portal->Release_Ref ();
 				}
 			}
@@ -520,7 +524,61 @@ PathfindClass::Load (ChunkLoadClass &cload)
 	}
 
 	cload.Close_Chunk ();
+	if (retval) Prepare_Load_Region ();
 	return retval;
+}
+
+
+///////////////////////////////////////////////////////////////////////////
+//
+// Prepare_Load_Region
+//
+// Start in a well-connected sector. Follow *every* outgoing link, even
+// locked doors, narrow openings and waypaths the actor cannot use. This
+// builds a superset of possible travel. No actor inside it can reach a
+// sector outside it. The reverse need not be true. Neither membership
+// nor this temporary queue is part of the map or save format.
+//
+///////////////////////////////////////////////////////////////////////////
+void
+PathfindClass::Prepare_Load_Region (void)
+{
+	PathfindSectorClass::RegionReady = false;
+	const int count = m_SectorList.Count ();
+	if (count == 0 || Get_Instance () != this) return;
+
+	PathfindSectorClass *seed = NULL;
+	for (int i = 0; i < count; ++i) {
+		PathfindSectorClass *sector = m_SectorList[i];
+		if (!sector) return;
+		sector->LoadRegion = PathfindSectorClass::OUTSIDE_REGION;
+		if (!seed || sector->Get_Portal_Count () > seed->Get_Portal_Count ()) seed = sector;
+	}
+
+	// A failed allocation or incomplete map leaves the regular solver in charge.
+	DynamicVectorClass<PathfindSectorClass *> queue (count);
+	if (queue.Length () < count || !queue.Add (seed)) return;
+	seed->LoadRegion = PathfindSectorClass::INSIDE_REGION;
+	for (int i = 0; i < queue.Count (); ++i) {
+		PathfindSectorClass *from = queue[i];
+		for (int j = 0; j < from->Get_Portal_Count (); ++j) {
+			const uint32 id = from->Get_Portal_ID (j);
+			if (id >= TEMP_PORTAL_ID_START) return;
+			if (id < WAYPATH_PORTAL_ID_START) {
+				if (id >= static_cast<uint32>(m_PortalList.Count ())) return;
+			} else if (id - WAYPATH_PORTAL_ID_START >= static_cast<uint32>(m_WaypathPortalList.Count ())) {
+				return;
+			}
+			PathfindPortalClass *portal = Peek_Portal (id);
+			if (!portal) return;
+			PathfindSectorClass *to = portal->Peek_Dest_Sector (from);
+			if (!to || to->LoadRegion == PathfindSectorClass::INSIDE_REGION) continue;
+			if (to->LoadRegion != PathfindSectorClass::OUTSIDE_REGION ||
+				queue.Count () >= count || !queue.Add (to)) return;
+			to->LoadRegion = PathfindSectorClass::INSIDE_REGION;
+		}
+	}
+	PathfindSectorClass::RegionReady = true;
 }
 
 
@@ -655,6 +713,7 @@ PathfindClass::Load_Portal (ChunkLoadClass &cload, PathfindPortalClass *portal)
 		} else {
 			m_WaypathPortalList.Add (portal->As_PathfindWaypathPortalClass ());
 		}
+		PathfindSectorClass::Invalidate_Portal_Data ();
 
 		//
 		//	Add the size of this portal to the pool.
@@ -852,6 +911,7 @@ PathfindClass::Reset_Sectors (void)
 	}
 
 	m_SectorList.Delete_All ();
+	PathfindSectorClass::Invalidate_Portal_Data ();
 
 	_MemoryFootprint = 0;
 	return ;
@@ -898,6 +958,7 @@ PathfindClass::Reset_Portals (void)
 	m_PortalList.Delete_All ();
 	m_TemporaryPortalList.Delete_All ();
 	m_WaypathPortalList.Delete_All ();
+	PathfindSectorClass::Invalidate_Portal_Data ();
 
 	//
 	//	Reset the starting IDs
@@ -1274,11 +1335,11 @@ PathfindClass::Re_Partition_Sector_Tree (void)
 
 /////////////////////////////////////////////////////////////////////////
 //
-// Peek_Portal
+// Peek_Other_Portal
 //
 /////////////////////////////////////////////////////////////////////////
 PathfindPortalClass *
-PathfindClass::Peek_Portal (int portal_index)
+PathfindClass::Peek_Other_Portal (int portal_index)
 {
 	PathfindPortalClass *portal = NULL;
 	
@@ -1305,8 +1366,6 @@ PathfindClass::Peek_Portal (int portal_index)
 		//
 		portal = m_WaypathPortalList[portal_index - WAYPATH_PORTAL_ID_START];
 
-	} else if (portal_index >= 0) {
-		portal = m_PortalList[portal_index];
 	}
 
 	return portal;
@@ -1488,6 +1547,7 @@ PathfindClass::Free_Waypath_Sectors_And_Portals (void)
 	//	Reset the portal list
 	//
 	m_WaypathPortalList.Delete_All ();	
+	PathfindSectorClass::Invalidate_Portal_Data ();
 	return ;
 }
 

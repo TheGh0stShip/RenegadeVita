@@ -1,0 +1,282 @@
+--- a/commando/bioevent.cpp
++++ b/commando/bioevent.cpp
+@@ -170,7 +170,7 @@
+ 				//
+ 				if (stricmp(MapName, The_Game()->Get_Map_Name().Peek_Buffer()) != 0) {
+ 					cWinEvent * p_win = new cWinEvent;
+-					p_win->Init(The_Game()->Get_Winner_ID(), SenderId, The_Game()->Is_Map_Cycle_Over());
++					p_win->Init_For_Client(SenderId, The_Game()->Get_Winner_ID(), The_Game()->Is_Map_Cycle_Over());
+ 					cNetwork::Send_Object_Update(p_win, SenderId);
+ 				} else {
+ 					p_player->Set_Is_In_Game(false);
+@@ -235,4 +235,4 @@
+ 	WWDEBUG_SAY(("cBioEvent recd\n"));
+ 
+ 	Act();
+-}
+\ No newline at end of file
++}
+--- a/commando/changeteamevent.cpp
++++ b/commando/changeteamevent.cpp
+@@ -94,6 +94,9 @@
+ 
+ 	if (p_player != NULL && 
+ 		 The_Game() != NULL && 
++		 // A late request must not clear a score on the results screen. Someone
++		 // who joined for the next map has no result yet and can still choose.
++		 (The_Game()->IsIntermission.Is_False() || p_player->Get_Is_Waiting_For_Intermission().Is_True()) &&
+ 		 //The_Game()->Is_Team_Game() && 
+ 		 (The_Game()->IsTeamChangingAllowed.Is_True() || p_player->Invulnerable.Is_True()))
+ 	{
+@@ -215,6 +218,7 @@
+ 		GameModeManager::Find("Combat")->Is_Active() &&
+ 		The_Game() != NULL && 
+ 		//The_Game()->Is_Team_Game() && 
++		The_Game()->IsIntermission.Is_False() &&
+ 		The_Game()->IsTeamChangingAllowed.Is_True();
+ }
+ 
+--- a/commando/playerkill.cpp
++++ b/commando/playerkill.cpp
+@@ -90,6 +90,8 @@
+ 	if (IS_MISSION || 
+ 		GameModeManager::Find("Menu")->Is_Active() ||
+ 		!GameModeManager::Find("Combat")->Is_Active()) {
++		// Without a message to show the event is still finished here.
++		Set_Delete_Pending();
+ 		return;
+ 	}
+ 
+--- a/commando/playermanager.cpp
++++ b/commando/playermanager.cpp
+@@ -954,11 +954,17 @@
+    WWASSERT(p_player1 != NULL);
+    WWASSERT(p_player2 != NULL);
+ 
+-	if (p_player1->Get_Fast_Sort_Key() > p_player2->Get_Fast_Sort_Key()) {
+-		return -1;
+-	} else {
+-		return 1;
++	if (p_player1->Get_Fast_Sort_Key() != p_player2->Get_Fast_Sort_Key()) {
++		return (p_player1->Get_Fast_Sort_Key() > p_player2->Get_Fast_Sort_Key()) ? -1 : 1;
+ 	}
++
++	//
++	// Every machine must place tied players in the same order.
++	//
++	if (p_player1->Get_Id() != p_player2->Get_Id()) {
++		return (p_player1->Get_Id() > p_player2->Get_Id()) ? -1 : 1;
++	}
++	return 0;
+ }
+ 
+ //-----------------------------------------------------------------------------
+--- a/commando/winevent.cpp
++++ b/commando/winevent.cpp
+@@ -93,10 +93,31 @@
+ }
+ 
+ //-----------------------------------------------------------------------------
++//
++// Repeats the result for one client that joined with the finished map loaded.
++// The others have it already and are counting down to the next map.
++//
++void
++cWinEvent::Init_For_Client(int client_id, int winner, bool is_cycle_over)
++{
++	WWASSERT(cNetwork::I_Am_Server());
++
++	Winner			= winner;
++	Loser				= client_id;
++	IsMapCycleOver	= is_cycle_over;
++
++	WWASSERT(The_Game() != NULL);
++	HostedGameNumber = The_Game()->Get_Hosted_Game_Number();
++
++	Set_Object_Dirty_Bit(client_id, BIT_CREATION, true);
++}
++
++//-----------------------------------------------------------------------------
+ void
+ cWinEvent::Act(void)
+ {
+ 	if (IS_MISSION || !GameModeManager::Find("Combat")->Is_Active()) {
++		Set_Delete_Pending();
+ 		return;
+ 	}
+ 
+@@ -198,26 +219,21 @@
+ 	packet.Get_Wide_Terminated_String(mvp_name.Get_Buffer(256), 256, true);
+ 	packet.Get(mvp_count);
+ 
+-	//TSS092601
+-	WWASSERT(The_Game() != NULL);
++#ifndef MULTIPLAYERDEMO
++	ULONG mod_name_crc = packet.Get(mod_name_crc);
++	ULONG map_name_crc = packet.Get(map_name_crc);
++#endif
+ 
+-	//
+-	// This is just causing no end of trouble so I'm going to simplify it.
+-	// The host has no business sending win events to people not in the same game anyway. ST - 1/18/2002 2:33PM
+-	//
+-#pragma message("(TSS) Could this be causing problems?")
+-	The_Game()->Set_Hosted_Game_Number(HostedGameNumber + 1);
+-#if (0)
+-	if (HostedGameNumber != The_Game()->Get_Hosted_Game_Number())
+-	{
++	// Consume the whole event, including both CRCs. A retransmitted
++	// result must not change the chosen next map or restart intermission.
++	const unsigned next_round = static_cast<unsigned>(HostedGameNumber) + 1u;
++	if (packet.Has_Read_Error() || !The_Game() ||
++		(The_Game()->IsIntermission.Is_True() &&
++		 static_cast<unsigned>(The_Game()->Get_Hosted_Game_Number()) == next_round)) {
++		Set_Delete_Pending();
+ 		return;
+ 	}
+-	else
+-	{
+-		The_Game()->Increment_Hosted_Game_Number();//TSS092901
+-	}
+-#endif //(0)
+-
++	The_Game()->Set_Hosted_Game_Number(static_cast<int>(next_round));
+ 	The_Game()->Set_Winner_ID(Winner);
+ 	The_Game()->Set_Win_Type((cGameData::WinTypeEnum) win_type);
+ 	The_Game()->Set_Game_Duration_S(duration_s);
+@@ -225,9 +241,6 @@
+ 	The_Game()->Set_Mvp_Count(mvp_count);
+ 
+ #ifndef MULTIPLAYERDEMO
+-	ULONG mod_name_crc = packet.Get(mod_name_crc);
+-	ULONG map_name_crc = packet.Get(map_name_crc);
+-
+ 	//
+ 	//	Try to find the map from its CRC
+ 	//
+@@ -257,4 +270,4 @@
+ 	The_Game()->Begin_Intermission();
+ 
+ 	Act();
+-}
+\ No newline at end of file
++}
+--- a/commando/winevent.h
++++ b/commando/winevent.h
+@@ -50,6 +50,7 @@
+    cWinEvent(void);
+ 
+ 	void						Init(int winner, int loser, bool is_cycle_over);
++	void						Init_For_Client(int client_id, int winner, bool is_cycle_over);
+ 
+ 	virtual void			Export_Creation(BitStreamClass &packet);
+ 	virtual void			Import_Creation(BitStreamClass &packet);
+--- a/wwnet/networkobject.cpp
++++ b/wwnet/networkobject.cpp
+@@ -109,6 +109,9 @@
+ 	//	Unregister this object from network updates
+ 	//
+ 	NetworkObjectMgrClass::Unregister_Object (this);
++	if (IsDeletePending) {
++		NetworkObjectMgrClass::Forget_Object_For_Deletion (this);
++	}
+ 	return ;
+ }
+ 
+--- a/wwnet/networkobjectmgr.cpp
++++ b/wwnet/networkobjectmgr.cpp
+@@ -68,6 +68,8 @@
+ 			//	Insert the object into the list
+ 			//
+ 			_ObjectList.Insert (index, object);
++		} else if (_ObjectList[index] != object) {
++			WWDEBUG_SAY(("NetworkObjectMgrClass::Register_Object: id %d is already in use\n", object_id));
+ 		}
+ 	}
+ 
+@@ -90,7 +92,9 @@
+ 		//	Try to find the object in the list
+ 		//
+ 		int index = 0;
+-		if (Find_Object (object_id, &index)) {
++		// An object whose ID was already taken was never added. It must not
++		// remove the object that does own the ID.
++		if (Find_Object (object_id, &index) && _ObjectList[index] == object) {
+ 					
+ 			//
+ 			//	Remove the object from the list
+@@ -318,10 +322,12 @@
+ //	Delete_Pending
+ //
+ ////////////////////////////////////////////////////////////////
++static int PendingCursor = -1;
++
+ void
+ NetworkObjectMgrClass::Delete_Pending (void)
+ {
+-	if (_IsLevelLoading) {
++	if (_IsLevelLoading || PendingCursor >= 0) {
+ 		return ;
+ 	}
+ 
+@@ -330,9 +336,10 @@
+ 	//
+ 	//	Delete each object that is pending...
+ 	//
+-	for (int index = 0; index < _DeletePendingList.Count (); index ++) {
+-		WWASSERT(_DeletePendingList[index] != NULL);
+-		if (_DeletePendingList[index]->Is_Delete_Pending ()) {
++	for (PendingCursor = 0; PendingCursor < _DeletePendingList.Count (); ++PendingCursor) {
++		const int index = PendingCursor;
++		// Its owner may have destroyed the object first.
++		if (_DeletePendingList[index] != NULL && _DeletePendingList[index]->Is_Delete_Pending ()) {
+ 			_DeletePendingList[index]->Delete ();
+ 		}
+ 	}
+@@ -340,6 +347,7 @@
+ //	if (_DeletePendingList.Count()) {
+ //		_DeletePendingList.Delete_All ();
+ //	}
++	PendingCursor = -1;
+ 	_DeletePendingList.Reset_Active();	// No need to resize the vector back to zero...
+ 	return ;
+ }
+@@ -411,6 +419,28 @@
+ 	}
+ 
+ 	return ;
++}
++
++
++////////////////////////////////////////////////////////////////
++//
++//	Forget_Object_For_Deletion
++//
++////////////////////////////////////////////////////////////////
++void
++NetworkObjectMgrClass::Forget_Object_For_Deletion (NetworkObjectClass *object)
++{
++	// The usual destructor runs at the cursor. Look up a different slot
++	// only when another owner destroys an object before its turn.
++	int index = PendingCursor;
++	if (index < 0 || _DeletePendingList[index] != object) {
++		index = _DeletePendingList.ID (object);
++	}
++	if (index != -1) {
++		_DeletePendingList[index] = NULL;
++	}
++
++	return ;
+ }
+ 
+ 
+--- a/wwnet/networkobjectmgr.h
++++ b/wwnet/networkobjectmgr.h
+@@ -95,6 +95,7 @@
+ 	//	Delete registration support
+ 	//
+ 	static void							Register_Object_For_Deletion (NetworkObjectClass *object);
++	static void							Forget_Object_For_Deletion (NetworkObjectClass *object);
+ 	static void							Set_Is_Level_Loading (bool onoff)	{ _IsLevelLoading = onoff; }
+ 
+ 	//

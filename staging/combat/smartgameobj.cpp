@@ -45,6 +45,7 @@
 #include "renegade_client_effects.h"
 #include "gameobjmanager.h"
 #include "renegade_pickup_candidates.h"
+#include "renegade_sight_candidates.h"
 #include "weapons.h"
 #include "bittype.h"
 #include "combat.h"
@@ -191,6 +192,7 @@ SmartGameObj::SmartGameObj( void ) :
 {
 	GameObjManager::Add_Smart( this );
 	RenegadePickupFrame::Invalidate();
+	RenegadeSightWalk::Invalidate();
 	Listener = WWAudioClass::Get_Instance()->Create_Logical_Listener();
 	SET_REF_OWNER( Listener );
 
@@ -202,6 +204,7 @@ SmartGameObj::~SmartGameObj( void )
 {
 	RenegadePickupFrame::Invalidate();
 	GameObjManager::Remove_Smart( this );
+	RenegadeSightWalk::Invalidate();
 	Listener->Remove_From_Scene();
 	Listener->Release_Ref();
 	REF_PTR_RELEASE(StealthEffect);
@@ -766,26 +769,27 @@ void SmartGameObj::Think()
 
 			// if I have sight, see who I see
 			if ( Is_Enemy_Seen_Enabled() ) {
-				// for all physicalgameobjs
-				SLNode<BaseGameObj> *objnode;
-				for (	objnode = GameObjManager::Get_Game_Obj_List()->Head(); objnode; objnode = objnode->Next()) {
-					SmartGameObj *obj = objnode->Data()->As_SmartGameObj();
-					if ( obj ) {
-						if ( obj == this )	continue;
-						if ( !Is_Enemy( obj ) ) continue;
-						if ( !obj->Is_Visible() ) continue;
-						// Don't see hidden models
-						if ( obj != COMBAT_STAR && obj->Peek_Model() && obj->Peek_Model()->Is_Hidden() ) {
-							continue;
-						}
-						if ( Is_Obj_Visible( obj ) ) {
-							const GameObjObserverList & observer_list = Get_Observers();
-							for( int index = 0; index < observer_list.Count(); index++ ) {
-								observer_list[ index ]->Enemy_Seen( this, obj );
-							}		
-						}
+				// for all smartgameobjs, in the order of the master list
+				Matrix3D look_tm;
+				bool look_ready = false;
+				RenegadeSightWalk::Visit<SmartGameObj>( *GameObjManager::Get_Smart_Game_Obj_List(),
+						*GameObjManager::Get_Game_Obj_List(), [&]( SmartGameObj *obj ) {
+					if ( obj == this )	return;
+					if ( !Is_Enemy( obj ) ) return;
+					if ( !obj->Is_Visible() ) return;
+					// Don't see hidden models
+					if ( obj != COMBAT_STAR && obj->Peek_Model() && obj->Peek_Model()->Is_Hidden() ) {
+						return;
 					}
-				}
+					if ( Is_Obj_Visible( obj, look_tm, look_ready ) ) {
+						const GameObjObserverList & observer_list = Get_Observers();
+						for( int index = 0; index < observer_list.Count(); index++ ) {
+							observer_list[ index ]->Enemy_Seen( this, obj );
+						}
+						// an observer may have moved or turned this object
+						look_ready = false;
+					}
+				} );
 			}
 		}
 
@@ -857,10 +861,22 @@ void	SmartGameObj::Apply_Damage(const OffenseObjectClass & damager, float scale,
 
 bool	SmartGameObj::Is_Obj_Visible( PhysicalGameObj *obj ) 
 {
-	if (Practice_Target_Cloaked(this, obj)) return false;
-	Vector3 diff = obj->Get_Bullseye_Position();
+	Matrix3D look_tm;
+	bool look_ready = false;
+	return Is_Obj_Visible( obj, look_tm, look_ready );
+}
 
-	Matrix3D	look_tm = Get_Look_Transform();
+// A sight pass uses the same view until an observer has run. Individual
+// queries still start with a fresh transform. Keep the ray in this owner.
+bool	SmartGameObj::Is_Obj_Visible( PhysicalGameObj *obj, Matrix3D &look_tm, bool &look_ready )
+{
+	if (Practice_Target_Cloaked(this, obj)) return false;
+	const Vector3 him = obj->Get_Bullseye_Position();
+	Vector3 diff = him;
+	if (!look_ready) {
+		look_tm = Get_Look_Transform();
+		look_ready = true;
+	}
 	Matrix3D::Inverse_Transform_Vector( look_tm, diff, &diff );
 
 	float dist = diff.Length();
@@ -874,7 +890,6 @@ bool	SmartGameObj::Is_Obj_Visible( PhysicalGameObj *obj )
 
 			// if it passes this test, do a raycast to see if we see it.
 			Vector3	me = look_tm.Get_Translation();
-			Vector3	him = obj->Get_Bullseye_Position();
 
 			Peek_Physical_Object()->Inc_Ignore_Counter();
 

@@ -50,6 +50,7 @@ public:
    cWinEvent(void);
 
 	void						Init(int winner, int loser, bool is_cycle_over);
+	void						Init_For_Client(int client_id, int winner, bool is_cycle_over);
 
 	virtual void			Export_Creation(BitStreamClass &packet);
 	virtual void			Import_Creation(BitStreamClass &packet);

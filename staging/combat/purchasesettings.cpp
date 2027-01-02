@@ -189,19 +189,30 @@ PurchaseSettingsDefClass::~PurchaseSettingsDefClass (void)
 	//
 	//	Remove this entry from the static array
 	//
-	if (PublishedType >= 0 && PublishedType < TYPE_COUNT && PublishedTeam >= 0 &&
-		PublishedTeam < TEAM_COUNT && DefinitionArray[PublishedType][PublishedTeam] == this) {
-		DefinitionArray[PublishedType][PublishedTeam] = PreviousDefinition;
-	}
+	PurchaseSettingsDefClass::On_Load_Rejected ();
 	return ;
 }
 
 void PurchaseSettingsDefClass::On_Load_Rejected (void)
 {
-	if (PublishedType >= 0 && PublishedType < TYPE_COUNT && PublishedTeam >= 0 &&
-		PublishedTeam < TEAM_COUNT && DefinitionArray[PublishedType][PublishedTeam] == this) {
-		DefinitionArray[PublishedType][PublishedTeam] = PreviousDefinition;
+	if (PublishedType < 0 || PublishedType >= TYPE_COUNT || PublishedTeam < 0 || PublishedTeam >= TEAM_COUNT) {
+		return ;
 	}
+
+	//
+	//	Definitions are freed in ID order, so a newer entry can still refer to
+	// this one. Unlink it wherever it is, not only from the front.
+	//
+	PurchaseSettingsDefClass **link = &DefinitionArray[PublishedType][PublishedTeam];
+	while (*link != NULL && *link != this) {
+		link = &(*link)->PreviousDefinition;
+	}
+	if (*link == this) {
+		*link = PreviousDefinition;
+	}
+
+	PublishedType = PublishedTeam = -1;
+	PreviousDefinition = NULL;
 }
 
 

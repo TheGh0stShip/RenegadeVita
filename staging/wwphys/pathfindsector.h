@@ -105,6 +105,22 @@ public:
 	//
 	int						Get_Portal_Count (void);
 	PathfindPortalClass *Peek_Portal (int index);
+	uint32					Get_Portal_ID (int index) const	{ return m_PortalList[index]; }
+
+	//
+	//	Width of each portal once its neighbours in this sector are joined to it.
+	// The path solver fills these in on demand. Anything that changes a portal's
+	// box, a sector's portal list or the meaning of a portal ID must call
+	// Invalidate_Portal_Data.
+	//
+	static void				Invalidate_Portal_Data (void);
+	static bool Known_Disconnected (const PathfindSectorClass *start, const PathfindSectorClass *dest)
+	{
+		return RegionReady && start && dest &&
+			start->LoadRegion == INSIDE_REGION && dest->LoadRegion == OUTSIDE_REGION;
+	}
+	bool						Get_Passage_Width (int index, float *width);
+	void						Set_Passage_Width (int index, float width);
 
 	//
 	//	Validity managment
@@ -132,6 +148,10 @@ protected:
 	bool									m_IsValid;
 
 private:
+	friend class PathfindClass;
+	enum LoadMark : unsigned char { UNKNOWN_REGION, INSIDE_REGION, OUTSIDE_REGION };
+	LoadMark LoadRegion = UNKNOWN_REGION;
+	static bool RegionReady;
 
 	//////////////////////////////////////////////////////////////////////
 	//	Private methods
@@ -161,6 +181,7 @@ inline void
 PathfindSectorClass::Add_Portal (uint32 portal_id)
 {
 	m_PortalList.Add (portal_id);
+	Invalidate_Portal_Data ();
 	return ;
 }
 
@@ -221,6 +242,13 @@ public:
 	//	From PathfindSectorClass
 	//
 	bool					Can_Access_Portal (PathfindPortalClass *last_portal, PathfindPortalClass *test_portal);
+
+	//
+	//	The two halves of Can_Access_Portal, so that a loop over the portals only
+	// has to look the waypath up once.
+	//
+	bool					Is_One_Way (void) const;
+	bool					Is_Portal_Ahead (PathfindPortalClass *last_portal, PathfindPortalClass *test_portal) const;
 	bool					Save (ChunkSaveClass &csave);
 	bool					Load (ChunkLoadClass &cload);		
 

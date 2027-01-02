@@ -352,6 +352,13 @@ bool ChunkSaveClass::End_Micro_Chunk(void)
  *=============================================================================================*/
 uint32 ChunkSaveClass::Write(const void * buf, uint32 nbytes)
 {
+	// The header stores one byte of payload length, including a script
+	// string's terminator. Reject an oversized field before appending it.
+	if (InMicroChunk && nbytes > 255U - MCHeader.Get_Size()) {
+		Error = true;
+		return 0;
+	}
+
 	// If this assert hits, you mixed data and chunks within the same chunk NO NO!
 	assert(HeaderStack[StackIndex-1].Get_Sub_Chunk_Flag() == 0);
 	
@@ -369,7 +376,6 @@ uint32 ChunkSaveClass::Write(const void * buf, uint32 nbytes)
 	
 	// track them if you are using a micro-chunk too.
 	if (InMicroChunk) {
-		assert(MCHeader.Get_Size() < 255 - nbytes);	// micro chunks can only be 255 bytes
 		MCHeader.Add_Size(nbytes);
 	}
 

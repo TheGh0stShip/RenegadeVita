@@ -78,6 +78,9 @@ class DlgMPTeamSelect :
 		bool FinalizeCreate(void);
 
 		void On_Init_Dialog(void);
+#if defined(RENEGADE_VITA_LAN_FRONTEND)
+		bool On_Key_Down(uint32 key, uint32 data) override;
+#endif
 		void On_Frame_Update(void);
 		void On_Command(int ctrlID, int message, DWORD param);
 		void On_Last_Menu_Ending(void);

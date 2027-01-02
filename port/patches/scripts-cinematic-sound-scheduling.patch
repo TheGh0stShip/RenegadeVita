@@ -1,0 +1,594 @@
+--- a/scripts/Test_Cinematic.cpp
++++ b/scripts/Test_Cinematic.cpp
+@@ -140,8 +140,10 @@
+ 	float				Time = 0.0f;
+ 	float				FrameSync = 0.0f;
+ 	bool				PrimaryKilled = false;
++	bool				IsParsing = false;	// a command is running; never saved
+ 
+ 	bool				IsCameraCinematic = false;
++	bool				WaitingForStart = false;
+ 
+ 
+ 	/*
+@@ -314,6 +316,7 @@
+ #define	CHUNKID_CONTROL_COMMAND						6
+ #define	CHUNKID_PRIMARY_KILLED						7
+ #define CHUNKID_CAMERA_CINEMATIC 8
++#define CHUNKID_WAITING_FOR_START 9
+ 
+ 	/*
+ 	**
+@@ -332,6 +335,8 @@
+ //Commands->Debug_Message( "Saving Time %f\n", Time );
+ 			Commands->Save_Data(saver, CHUNKID_PRIMARY_KILLED, sizeof( PrimaryKilled ), &PrimaryKilled );
+ 			Commands->Save_Data(saver, CHUNKID_CAMERA_CINEMATIC, sizeof(IsCameraCinematic), &IsCameraCinematic);
++			if (WaitingForStart)
++				Commands->Save_Data(saver, CHUNKID_WAITING_FOR_START, sizeof(WaitingForStart), &WaitingForStart);
+ 		Commands->End_Chunk(saver);
+ 
+ 		// Save the Object Slots
+@@ -364,6 +369,7 @@
+ 		Controls = NULL;
+ 		// Legacy saves omit this field; never read an uninitialized bool.
+ 		IsCameraCinematic = false;
++		WaitingForStart = false;
+ 		NextParameter = NULL;
+ 
+ 		for ( int i = 0; i < NUM_SLOTS; i++ ) {
+@@ -401,6 +407,9 @@
+ //Commands->Debug_Message( "Loading Time %f\n", Time );
+ 								break;
+ 
++							case CHUNKID_WAITING_FOR_START:
++								Commands->Load_Data(loader, sizeof(WaitingForStart), &WaitingForStart);
++								break;
+ 							case CHUNKID_CAMERA_CINEMATIC:
+ 								Commands->Load_Data(loader, sizeof(IsCameraCinematic), &IsCameraCinematic);
+ 								break;
+@@ -466,6 +475,13 @@
+ 	char * Get_First_Parameter( char * str ) { return Get_Command_Parameter( str ); }
+ 	char * Get_Next_Parameter( void ) { return Get_Command_Parameter(); }
+ 
++	// A control file may name a slot that does not exist. That is a missing host.
++	GameObject * Find_Slot_Object( int slot )
++	{
++		if ( (slot < 0) || ( slot >= NUM_SLOTS ) ) return NULL;
++		return Commands->Find_Object( ObjectSlots[ slot ] );
++	}
++
+ 	/*
+ 	**
+ 	*/
+@@ -562,7 +578,7 @@
+ #endif
+ 		if (( host_slot_name != NULL ) && ( *host_slot_name != 0 ) ) {
+ 			int host_slot = atoi( host_slot_name );
+-			GameObject * host_obj = Commands->Find_Object( ObjectSlots[ host_slot ] );
++			GameObject * host_obj = Find_Slot_Object( host_slot );
+ 			obj = Commands->Create_Object_At_Bone( host_obj, preset_name, host_bone_name );
+ 		} else {
+ 			obj = Commands->Create_Object( preset_name, Commands->Get_Position( Owner() ) );
+@@ -609,7 +625,7 @@
+ 		int host_slot = atoi( Get_Next_Parameter() );
+ 		char * host_bone_name = Get_Next_Parameter();
+ 
+-		GameObject * host_obj = Commands->Find_Object( ObjectSlots[ host_slot ] );
++		GameObject * host_obj = Find_Slot_Object( host_slot );
+ 		Commands->Create_Explosion_At_Bone( preset_name, host_obj, host_bone_name );
+ 	}
+ 
+@@ -984,12 +1000,13 @@
+ 		return false;
+ 	}
+ 
+-	void	Parse_Command( char *command ) 
++	virtual void Extended_Command(char *) {}
++
++	void	Parse_Command( char *command )
+ 	{
+ #if defined(__vita__) && defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+-		/* Copy the text before dispatch. A command whose callee kills the
+-		** primary re-enters Parse_Commands through Custom, and that inner call
+-		** frees this control line before the slow-command record below. */
++		/* Copy the text before dispatch. Reading the parameters cuts the
++		** control line apart before the slow-command record below. */
+ 		char vita_original_command[161];
+ 		strncpy(vita_original_command, command, sizeof(vita_original_command) - 1U);
+ 		vita_original_command[sizeof(vita_original_command) - 1U] = '\0';
+@@ -1032,7 +1049,7 @@
+ 		else	if ( Title_Match( &command, "Set_Screen_Fade_Color" ) )	Command_Set_Screen_Fade_Color( command );
+ 		else	if ( Title_Match( &command, "Set_Screen_Fade_Opacity" ) )	Command_Set_Screen_Fade_Opacity( command );
+ 		else {
+-//			Commands->Debug_Message( "Failed to parse %s\n", (int)command );
++			Extended_Command(command);
+ 		}
+ #if defined(__vita__) && defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+ 		const uint64_t vita_command_us = sceKernelGetProcessTimeWide() - vita_command_start_us;
+@@ -1053,6 +1070,7 @@
+ 
+ 
+ 	void	Parse_Commands( GameObject* obj ) {
++		if (WaitingForStart) return;
+ 
+ 		unsigned int sync_diff = Commands->Get_Sync_Time() - LastSyncTime;
+ 		LastSyncTime += sync_diff;
+@@ -1064,26 +1082,26 @@
+ 
+ //		Commands->Debug_Message( "Cinematic Time %1.3f Frame %1.3f Bump Time %1.3f\n", Time, Time * 30.0f, bump_time );
+ 
+-
+-		// If Primary Destroyed, 
+-		if ( PrimaryKilled ) {
+-			// skip all timestamps < LAST_VALID_TIMESTAMP  
+-			while ( Controls != NULL && Controls->Time <= LAST_VALID_TIMESTAMP ) {
+-				Remove_Head_Control_Line();
+-			}
+-
+-			// Run all remaining commands
+-			while ( Controls != NULL ) {
+-				Parse_Command( Controls->Command );
+-				Remove_Head_Control_Line();
++		// A command can kill the primary (Destroy_Object, Create_Explosion, a script
++		// it attaches). Custom only records that while a command is running, so the
++		// running line and its slots stay valid and the skip starts at the next line.
++		IsParsing = true;
++		while ( Controls != NULL ) {
++			if ( PrimaryKilled ) {
++				// Only commands beyond the last regular timestamp survive.
++				if ( Controls->Time <= LAST_VALID_TIMESTAMP ) {
++					Remove_Head_Control_Line();
++					continue;
++				}
++			} else if ( Controls->Time <= Time ) {
++				FrameSync = (Time - Controls->Time) * 30.0f;
++			} else {
++				break;
+ 			}
+-		}
+-
+-		while ( Controls != NULL && Controls->Time <= Time ) {
+-			FrameSync = (Time - Controls->Time) * 30.0f;
+ 			Parse_Command( Controls->Command );
+ 			Remove_Head_Control_Line();
+ 		}
++		IsParsing = false;
+ 
+ 		if ( Controls != NULL ) {
+ 			// if the next command is > than the LAST_VALID_TIMESTAMP, we are done
+@@ -1133,11 +1151,17 @@
+ 
+ 	void	Custom( GameObject * obj, int type, int param, GameObject * sender )
+ 	{
++		if (WaitingForStart && type == 99000) {
++			WaitingForStart = false;
++			LastSyncTime = Commands->Get_Sync_Time();
++			Parse_Commands(obj);
++			return;
++		}
+ 		if ( type == M00_CUSTOM_CINEMATIC_PRIMARY_KILLED ) {
+ 			if ( !PrimaryKilled ) {		// Prevent loops
+ 				Commands->Debug_Message("Cinematic:Primary Killed\n");
+ 				PrimaryKilled = true;
+-				Parse_Commands( obj );
++				if ( !IsParsing ) Parse_Commands( obj );
+ 			}
+ 		}
+ 		if ( type >= M00_CUSTOM_CINEMATIC_SET_SLOT ) {
+@@ -1155,6 +1179,49 @@
+ 
+ };
+ 
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) || defined(RENEGADE_TT_CINEMATIC_TEST)
++#include "renegade_tt_scene.h"
++
++// JFW control files use the same scheduled lines, forty slots and end
++// commands as the retail script. Keep additions local to that registration.
++class JFW_Cinematic final : public Test_Cinematic {
++public:
++	void Created(GameObject *obj) override
++	{
++		WaitingForStart = Get_Parameter_Count() >= 2 && Get_Int_Parameter(1) != 0;
++		Test_Cinematic::Created(obj);
++	}
++
++	void Extended_Command(char *line) override
++	{
++		if (Title_Match(&line, "Add_Object")) {
++			const int slot = atoi(Get_First_Parameter(line));
++			if (slot < 0 || slot >= NUM_SLOTS) return;
++			const int id = RenegadeScene::Nearest(Owner(), Get_Next_Parameter());
++			if (id) ObjectSlots[slot] = id;
++		} else if (Title_Match(&line, "Show_Message")) {
++			const char *text = Get_First_Parameter(line);
++			const char *team = Get_Next_Parameter();
++			const char *red = Get_Next_Parameter();
++			const char *green = Get_Next_Parameter();
++			const char *blue = Get_Next_Parameter();
++			const bool color = *red && *green && *blue;
++			RenegadeScene::Message(text, *team ? atoi(team) : 2,
++				color ? atoi(red) : 255, color ? atoi(green) : 255, color ? atoi(blue) : 255);
++		} else {
++			const bool stop = Title_Match(&line, "Stop_Animation");
++			if (!stop && !Title_Match(&line, "Play_Complete_Animation")) return;
++			GameObject *obj = Find_Slot_Object(atoi(Get_First_Parameter(line)));
++			if (!obj) return;
++			if (stop) RenegadeScene::Stop(obj);
++			else Commands->Set_Animation(obj, Get_Next_Parameter(), false, NULL, 0, -1, false);
++			if (IsCameraCinematic) Commands->Innate_Disable(obj);
++		}
++	}
++};
++REGISTER_SCRIPT(JFW_Cinematic, "ControlFilename=:string,StartPaused=0:int")
++#endif
++
+ #if 0
+ ;_________________________________________
+ ;
+--- a/scripts/Toolkit_Sounds.cpp
++++ b/scripts/Toolkit_Sounds.cpp
+@@ -84,19 +84,42 @@
+ 	float		delay_time_max;
+ 	float		delay_time;
+ 	bool		debug_mode;
++	bool		settings_read;	// false again after a load
++	bool		counts_saved;	// false in a save without the counts
+ 
+-	void Created(GameObject* obj)
++	REGISTER_VARIABLES()
++	{
++		SAVE_VARIABLE( play_count, 1 );
++		SAVE_VARIABLE( current_count, 2 );
++		SAVE_VARIABLE( counts_saved, 3 );
++	}
++
++	// Created is not called after a load, but a pending timer still expires.
++	void Read_Settings(void)
+ 	{
++		if (settings_read)
++		{
++			return;
++		}
++		settings_read = true;
+ 		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;
+-		play_count = Get_Int_Parameter("Play_Count");
+ 		delay_time_min = Get_Float_Parameter("Sound_Delay_Min");
+ 		delay_time_max = Get_Float_Parameter("Sound_Delay_Max");
+-		current_count = 0;
+-
+ 		if (delay_time_max < delay_time_min)
+ 		{
+ 			delay_time_max = delay_time_min;
+ 		}
++		if (!counts_saved)
++		{
++			counts_saved = true;
++			play_count = Get_Int_Parameter("Play_Count");
++			current_count = 0;
++		}
++	}
++
++	void Created(GameObject* obj)
++	{
++		Read_Settings();
+ 		if (Get_Int_Parameter("Start_Now"))
+ 		{
+ 			delay_time = 0.1f;
+@@ -107,6 +130,7 @@
+ 
+ 	void Custom(GameObject* obj, int type, int param, GameObject* sender)
+ 	{
++		Read_Settings();
+ 		SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_2D_RAD received custom type %d, param %d.\n", type, param));
+ 		if (type == Get_Int_Parameter("Receive_Type"))
+ 		{
+@@ -136,6 +160,7 @@
+ 
+ 	void Timer_Expired(GameObject* obj, int timer_id)
+ 	{
++		Read_Settings();
+ 		if (timer_id == M00_TIMER_SOUND_PLAY_2D_RAD)
+ 		{
+ 			current_count++;
+@@ -191,19 +216,42 @@
+ 	float		delay_time;
+ 	Vector3		my_position;
+ 	bool		debug_mode;
++	bool		settings_read;	// false again after a load
++	bool		counts_saved;	// false in a save without the counts
+ 
+-	void Created (GameObject* obj)
++	REGISTER_VARIABLES()
++	{
++		SAVE_VARIABLE( play_count, 1 );
++		SAVE_VARIABLE( current_count, 2 );
++		SAVE_VARIABLE( counts_saved, 3 );
++	}
++
++	// Created is not called after a load, but a pending timer still expires.
++	void Read_Settings(void)
+ 	{
+-		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;		
+-		play_count = Get_Int_Parameter("Play_Count");
++		if (settings_read)
++		{
++			return;
++		}
++		settings_read = true;
++		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;
+ 		delay_time_min = Get_Float_Parameter("Sound_Delay_Min");
+ 		delay_time_max = Get_Float_Parameter("Sound_Delay_Max");
+-		current_count = 0;
+-
+ 		if (delay_time_max < delay_time_min)
+ 		{
+ 			delay_time_max = delay_time_min;
+ 		}
++		if (!counts_saved)
++		{
++			counts_saved = true;
++			play_count = Get_Int_Parameter("Play_Count");
++			current_count = 0;
++		}
++	}
++
++	void Created (GameObject* obj)
++	{
++		Read_Settings();
+ 		if (Get_Int_Parameter("Start_Now"))
+ 		{
+ 			delay_time = 0.1f;
+@@ -214,6 +262,7 @@
+ 
+ 	void Custom (GameObject* obj, int type, int param, GameObject* sender)
+ 	{
++		Read_Settings();
+ 		SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_3D_On_Object_RAD received custom type %d, param %d.\n", type, param));
+ 		if (type == Get_Int_Parameter("Receive_Type"))
+ 		{
+@@ -259,6 +308,7 @@
+ 
+ 	void Timer_Expired (GameObject* obj, int timer_id)
+ 	{
++		Read_Settings();
+ 		if (timer_id == M00_TIMER_SOUND_PLAY_3D_ON_OBJECT_RAD)
+ 		{
+ 			current_count++;
+@@ -337,20 +387,43 @@
+ 	float		delay_time;
+ 	Vector3		my_position;
+ 	bool		debug_mode;
++	bool		settings_read;	// false again after a load
++	bool		counts_saved;	// false in a save without the counts
+ 
+-	void Created(GameObject* obj)
++	REGISTER_VARIABLES()
+ 	{
++		SAVE_VARIABLE( play_count, 1 );
++		SAVE_VARIABLE( current_count, 2 );
++		SAVE_VARIABLE( counts_saved, 3 );
++	}
++
++	// Created is not called after a load, but a pending timer still expires.
++	void Read_Settings(void)
++	{
++		if (settings_read)
++		{
++			return;
++		}
++		settings_read = true;
+ 		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;
+-		play_count = Get_Int_Parameter("Play_Count");
+ 		delay_time_min = Get_Float_Parameter("Sound_Delay_Min");
+ 		delay_time_max = Get_Float_Parameter("Sound_Delay_Max");
+ 		my_position = Get_Vector3_Parameter("Origin");
+-		current_count = 0;
+-
+ 		if (delay_time_max < delay_time_min)
+ 		{
+ 			delay_time_max = delay_time_min;
+ 		}
++		if (!counts_saved)
++		{
++			counts_saved = true;
++			play_count = Get_Int_Parameter("Play_Count");
++			current_count = 0;
++		}
++	}
++
++	void Created(GameObject* obj)
++	{
++		Read_Settings();
+ 		if (Get_Int_Parameter("Start_Now"))
+ 		{
+ 			delay_time = 0.1f;
+@@ -361,6 +434,7 @@
+ 
+ 	void Custom(GameObject* obj, int type, int param, GameObject* sender)
+ 	{
++		Read_Settings();
+ 		SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_3D_At_Location_RMV received custom type %d, param %d.\n", type, param));
+ 		if (type == Get_Int_Parameter("Receive_Type"))
+ 		{
+@@ -389,6 +463,7 @@
+ 
+ 	void Timer_Expired(GameObject* obj, int timer_id)
+ 	{
++		Read_Settings();
+ 		if (timer_id == M00_TIMER_SOUND_PLAY_3D_RAD)
+ 		{
+ 			current_count++;
+@@ -439,19 +514,42 @@
+ 	float		delay_time;
+ 	Vector3		my_position;
+ 	bool		debug_mode;
++	bool		settings_read;	// false again after a load
++	bool		counts_saved;	// false in a save without the counts
+ 
+-	void Created(GameObject* obj)
++	REGISTER_VARIABLES()
+ 	{
++		SAVE_VARIABLE( play_count, 1 );
++		SAVE_VARIABLE( current_count, 2 );
++		SAVE_VARIABLE( counts_saved, 3 );
++	}
++
++	// Created is not called after a load, but a pending timer still expires.
++	void Read_Settings(void)
++	{
++		if (settings_read)
++		{
++			return;
++		}
++		settings_read = true;
+ 		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;
+-		play_count = Get_Int_Parameter("Play_Count");
+ 		delay_time_min = Get_Float_Parameter("Sound_Delay_Min");
+ 		delay_time_max = Get_Float_Parameter("Sound_Delay_Max");
+-		current_count = 0;
+-
+ 		if (delay_time_max < delay_time_min)
+ 		{
+ 			delay_time_max = delay_time_min;
+ 		}
++		if (!counts_saved)
++		{
++			counts_saved = true;
++			play_count = Get_Int_Parameter("Play_Count");
++			current_count = 0;
++		}
++	}
++
++	void Created(GameObject* obj)
++	{
++		Read_Settings();
+ 		if (Get_Int_Parameter("Start_Now"))
+ 		{
+ 			SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_3D_At_Bone_RMV ACTIVATED.\n"));
+@@ -462,6 +560,7 @@
+ 
+ 	void Custom(GameObject* obj, int type, int param, GameObject* sender)
+ 	{
++		Read_Settings();
+ 		SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_3D_At_Bone_RMV received custom type %d, param %d.\n", type, param));
+ 		if (type == Get_Int_Parameter("Receive_Type"))
+ 		{
+@@ -496,6 +595,7 @@
+ 
+ 	void Timer_Expired(GameObject* obj, int timer_id)
+ 	{
++		Read_Settings();
+ 		if (timer_id == M00_TIMER_SOUND_PLAY_3D_ON_OBJECT_RAD)
+ 		{
+ 			current_count++;
+@@ -660,16 +760,20 @@
+ {
+ 	bool is3d;
+ 	int c_type, c_param;
+-	
++	bool configured = false;
++
+ 	void Created(GameObject * obj)
+ 	{
+ 		is3d = (Get_Int_Parameter("Is_3D") == 1) ? true : false;
+ 		c_type = Get_Int_Parameter("Custom_Type");
+ 		c_param = Get_Int_Parameter("Custom_Param");
++		configured = true;
+ 	}
+ 
+ 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
+ 	{
++		// Restored observers can receive events without a creation notification.
++		if (!configured) Created(obj);
+ 		if ((c_type == type) && (c_param == param))
+ 		{
+ 			const char *sound;
+@@ -690,16 +794,20 @@
+ {
+ 	Vector3 origin;
+ 	int c_type, c_param;
+-	
++	bool configured = false;
++
+ 	void Created(GameObject * obj)
+ 	{
+ 		origin = Get_Vector3_Parameter("Sound_Origin");
+ 		c_type = Get_Int_Parameter("Custom_Type");
+ 		c_param = Get_Int_Parameter("Custom_Param");
++		configured = true;
+ 	}
+ 
+ 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
+ 	{
++		// Restored observers can receive events without a creation notification.
++		if (!configured) Created(obj);
+ 		if ((c_type == type) && (c_param == param))
+ 		{
+ 			const char *sound;
+@@ -712,29 +820,42 @@
+ DECLARE_SCRIPT(RMV_Sound_Play_Near_Player, "Receive_Type:int, Receive_Param:int, Max_Offset:vector3, Sound_Preset:string, Frequency_Min:float, Frequency_Max=0.0:float")
+ {
+ 	Vector3 offset, current;
+-	bool enabled;
++	bool enabled = false, pending = false;
+ 	float freq_min, freq_max, freq;
+ 	enum {SOUND_PLAYER_TIMER};
+-	
++
++	REGISTER_VARIABLES()
++	{
++		SAVE_VARIABLE( enabled, 1 );
++		SAVE_VARIABLE( pending, 2 );
++	}
++
+ 	void Created(GameObject * obj)
+ 	{
+ 		enabled = false;
+-		offset = Get_Vector3_Parameter("Max_Offset");
+-		freq_min = Get_Float_Parameter("Frequency_Min");
+-		freq_max = Get_Float_Parameter("Frequency_Max");
+ 	}
+ 
+ 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
+ 	{
+ 		if ((type == Get_Int_Parameter("Receive_Type")) && (param == Get_Int_Parameter("Receive_Param")))
++		{
++			// Another event must not start a second chain of timers.
+ 			enabled = !enabled;
+-		Timer_Expired(obj, SOUND_PLAYER_TIMER);
++			if (enabled && !pending) Timer_Expired(obj, SOUND_PLAYER_TIMER);
++		}
+ 	}
+ 
+ 	void Timer_Expired(GameObject * obj, int timer_id)
+ 	{
+-		if ((enabled) && (timer_id == SOUND_PLAYER_TIMER))
+-		{
++		if (timer_id != SOUND_PLAYER_TIMER) return;
++		pending = false;
++		if (enabled)
++		{
++			// Created is not called after a load, so read these where they are used.
++			offset = Get_Vector3_Parameter("Max_Offset");
++			freq_min = Get_Float_Parameter("Frequency_Min");
++			freq_max = Get_Float_Parameter("Frequency_Max");
++
+ 			const char *preset;
+ 			preset = Get_Parameter("Sound_Preset");
+ 			GameObject *player;
+@@ -748,6 +869,7 @@
+ 				freq = freq_min;
+ 			else freq = Commands->Get_Random(freq_min, freq_max);
+ 			Commands->Create_Sound(preset, sound_pos, obj);
++			pending = true;
+ 			Commands->Start_Timer(obj, this, freq, SOUND_PLAYER_TIMER);
+ 		}
+ 	}
+@@ -780,6 +902,7 @@
+ 	{
+ 		SAVE_VARIABLE( sound_int, 1 );
+ 		SAVE_VARIABLE( building_destroyed, 3);
++		SAVE_VARIABLE( building_explode, 4 );
+ 	}
+ 
+ 	void Created( GameObject * obj )

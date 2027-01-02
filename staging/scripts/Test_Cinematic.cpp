@@ -140,8 +140,10 @@ public:
 	float				Time = 0.0f;
 	float				FrameSync = 0.0f;
 	bool				PrimaryKilled = false;
+	bool				IsParsing = false;	// a command is running; never saved
 
 	bool				IsCameraCinematic = false;
+	bool				WaitingForStart = false;
 
 
 	/*
@@ -314,6 +316,7 @@ public:
 #define	CHUNKID_CONTROL_COMMAND						6
 #define	CHUNKID_PRIMARY_KILLED						7
 #define CHUNKID_CAMERA_CINEMATIC 8
+#define CHUNKID_WAITING_FOR_START 9
 
 	/*
 	**
@@ -332,6 +335,8 @@ public:
 //Commands->Debug_Message( "Saving Time %f\n", Time );
 			Commands->Save_Data(saver, CHUNKID_PRIMARY_KILLED, sizeof( PrimaryKilled ), &PrimaryKilled );
 			Commands->Save_Data(saver, CHUNKID_CAMERA_CINEMATIC, sizeof(IsCameraCinematic), &IsCameraCinematic);
+			if (WaitingForStart)
+				Commands->Save_Data(saver, CHUNKID_WAITING_FOR_START, sizeof(WaitingForStart), &WaitingForStart);
 		Commands->End_Chunk(saver);
 
 		// Save the Object Slots
@@ -364,6 +369,7 @@ public:
 		Controls = NULL;
 		// Legacy saves omit this field; never read an uninitialized bool.
 		IsCameraCinematic = false;
+		WaitingForStart = false;
 		NextParameter = NULL;
 
 		for ( int i = 0; i < NUM_SLOTS; i++ ) {
@@ -401,6 +407,9 @@ public:
 //Commands->Debug_Message( "Loading Time %f\n", Time );
 								break;
 
+							case CHUNKID_WAITING_FOR_START:
+								Commands->Load_Data(loader, sizeof(WaitingForStart), &WaitingForStart);
+								break;
 							case CHUNKID_CAMERA_CINEMATIC:
 								Commands->Load_Data(loader, sizeof(IsCameraCinematic), &IsCameraCinematic);
 								break;
@@ -465,6 +474,13 @@ public:
 
 	char * Get_First_Parameter( char * str ) { return Get_Command_Parameter( str ); }
 	char * Get_Next_Parameter( void ) { return Get_Command_Parameter(); }
+
+	// A control file may name a slot that does not exist. That is a missing host.
+	GameObject * Find_Slot_Object( int slot )
+	{
+		if ( (slot < 0) || ( slot >= NUM_SLOTS ) ) return NULL;
+		return Commands->Find_Object( ObjectSlots[ slot ] );
+	}
 
 	/*
 	**
@@ -562,7 +578,7 @@ public:
 #endif
 		if (( host_slot_name != NULL ) && ( *host_slot_name != 0 ) ) {
 			int host_slot = atoi( host_slot_name );
-			GameObject * host_obj = Commands->Find_Object( ObjectSlots[ host_slot ] );
+			GameObject * host_obj = Find_Slot_Object( host_slot );
 			obj = Commands->Create_Object_At_Bone( host_obj, preset_name, host_bone_name );
 		} else {
 			obj = Commands->Create_Object( preset_name, Commands->Get_Position( Owner() ) );
@@ -609,7 +625,7 @@ public:
 		int host_slot = atoi( Get_Next_Parameter() );
 		char * host_bone_name = Get_Next_Parameter();
 
-		GameObject * host_obj = Commands->Find_Object( ObjectSlots[ host_slot ] );
+		GameObject * host_obj = Find_Slot_Object( host_slot );
 		Commands->Create_Explosion_At_Bone( preset_name, host_obj, host_bone_name );
 	}
 
@@ -984,12 +1000,13 @@ public:
 		return false;
 	}
 
-	void	Parse_Command( char *command ) 
+	virtual void Extended_Command(char *) {}
+
+	void	Parse_Command( char *command )
 	{
 #if defined(__vita__) && defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
-		/* Copy the text before dispatch. A command whose callee kills the
-		** primary re-enters Parse_Commands through Custom, and that inner call
-		** frees this control line before the slow-command record below. */
+		/* Copy the text before dispatch. Reading the parameters cuts the
+		** control line apart before the slow-command record below. */
 		char vita_original_command[161];
 		strncpy(vita_original_command, command, sizeof(vita_original_command) - 1U);
 		vita_original_command[sizeof(vita_original_command) - 1U] = '\0';
@@ -1032,7 +1049,7 @@ public:
 		else	if ( Title_Match( &command, "Set_Screen_Fade_Color" ) )	Command_Set_Screen_Fade_Color( command );
 		else	if ( Title_Match( &command, "Set_Screen_Fade_Opacity" ) )	Command_Set_Screen_Fade_Opacity( command );
 		else {
-//			Commands->Debug_Message( "Failed to parse %s\n", (int)command );
+			Extended_Command(command);
 		}
 #if defined(__vita__) && defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
 		const uint64_t vita_command_us = sceKernelGetProcessTimeWide() - vita_command_start_us;
@@ -1053,6 +1070,7 @@ public:
 
 
 	void	Parse_Commands( GameObject* obj ) {
+		if (WaitingForStart) return;
 
 		unsigned int sync_diff = Commands->Get_Sync_Time() - LastSyncTime;
 		LastSyncTime += sync_diff;
@@ -1064,26 +1082,26 @@ public:
 
 //		Commands->Debug_Message( "Cinematic Time %1.3f Frame %1.3f Bump Time %1.3f\n", Time, Time * 30.0f, bump_time );
 
-
-		// If Primary Destroyed, 
-		if ( PrimaryKilled ) {
-			// skip all timestamps < LAST_VALID_TIMESTAMP  
-			while ( Controls != NULL && Controls->Time <= LAST_VALID_TIMESTAMP ) {
-				Remove_Head_Control_Line();
+		// A command can kill the primary (Destroy_Object, Create_Explosion, a script
+		// it attaches). Custom only records that while a command is running, so the
+		// running line and its slots stay valid and the skip starts at the next line.
+		IsParsing = true;
+		while ( Controls != NULL ) {
+			if ( PrimaryKilled ) {
+				// Only commands beyond the last regular timestamp survive.
+				if ( Controls->Time <= LAST_VALID_TIMESTAMP ) {
+					Remove_Head_Control_Line();
+					continue;
+				}
+			} else if ( Controls->Time <= Time ) {
+				FrameSync = (Time - Controls->Time) * 30.0f;
+			} else {
+				break;
 			}
-
-			// Run all remaining commands
-			while ( Controls != NULL ) {
-				Parse_Command( Controls->Command );
-				Remove_Head_Control_Line();
-			}
-		}
-
-		while ( Controls != NULL && Controls->Time <= Time ) {
-			FrameSync = (Time - Controls->Time) * 30.0f;
 			Parse_Command( Controls->Command );
 			Remove_Head_Control_Line();
 		}
+		IsParsing = false;
 
 		if ( Controls != NULL ) {
 			// if the next command is > than the LAST_VALID_TIMESTAMP, we are done
@@ -1133,11 +1151,17 @@ public:
 
 	void	Custom( GameObject * obj, int type, int param, GameObject * sender )
 	{
+		if (WaitingForStart && type == 99000) {
+			WaitingForStart = false;
+			LastSyncTime = Commands->Get_Sync_Time();
+			Parse_Commands(obj);
+			return;
+		}
 		if ( type == M00_CUSTOM_CINEMATIC_PRIMARY_KILLED ) {
 			if ( !PrimaryKilled ) {		// Prevent loops
 				Commands->Debug_Message("Cinematic:Primary Killed\n");
 				PrimaryKilled = true;
-				Parse_Commands( obj );
+				if ( !IsParsing ) Parse_Commands( obj );
 			}
 		}
 		if ( type >= M00_CUSTOM_CINEMATIC_SET_SLOT ) {
@@ -1154,6 +1178,49 @@ public:
 	}
 
 };
+
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) || defined(RENEGADE_TT_CINEMATIC_TEST)
+#include "renegade_tt_scene.h"
+
+// JFW control files use the same scheduled lines, forty slots and end
+// commands as the retail script. Keep additions local to that registration.
+class JFW_Cinematic final : public Test_Cinematic {
+public:
+	void Created(GameObject *obj) override
+	{
+		WaitingForStart = Get_Parameter_Count() >= 2 && Get_Int_Parameter(1) != 0;
+		Test_Cinematic::Created(obj);
+	}
+
+	void Extended_Command(char *line) override
+	{
+		if (Title_Match(&line, "Add_Object")) {
+			const int slot = atoi(Get_First_Parameter(line));
+			if (slot < 0 || slot >= NUM_SLOTS) return;
+			const int id = RenegadeScene::Nearest(Owner(), Get_Next_Parameter());
+			if (id) ObjectSlots[slot] = id;
+		} else if (Title_Match(&line, "Show_Message")) {
+			const char *text = Get_First_Parameter(line);
+			const char *team = Get_Next_Parameter();
+			const char *red = Get_Next_Parameter();
+			const char *green = Get_Next_Parameter();
+			const char *blue = Get_Next_Parameter();
+			const bool color = *red && *green && *blue;
+			RenegadeScene::Message(text, *team ? atoi(team) : 2,
+				color ? atoi(red) : 255, color ? atoi(green) : 255, color ? atoi(blue) : 255);
+		} else {
+			const bool stop = Title_Match(&line, "Stop_Animation");
+			if (!stop && !Title_Match(&line, "Play_Complete_Animation")) return;
+			GameObject *obj = Find_Slot_Object(atoi(Get_First_Parameter(line)));
+			if (!obj) return;
+			if (stop) RenegadeScene::Stop(obj);
+			else Commands->Set_Animation(obj, Get_Next_Parameter(), false, NULL, 0, -1, false);
+			if (IsCameraCinematic) Commands->Innate_Disable(obj);
+		}
+	}
+};
+REGISTER_SCRIPT(JFW_Cinematic, "ControlFilename=:string,StartPaused=0:int")
+#endif
 
 #if 0
 ;_________________________________________

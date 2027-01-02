@@ -69,7 +69,8 @@ enum
 //	StringTwiddlerClass
 //
 ///////////////////////////////////////////////////////////////////////
-StringTwiddlerClass::StringTwiddlerClass (void)
+StringTwiddlerClass::StringTwiddlerClass (void)	:
+	HasPick (false)
 {
 	return ;
 }
@@ -81,7 +82,8 @@ StringTwiddlerClass::StringTwiddlerClass (void)
 //
 ///////////////////////////////////////////////////////////////////////
 StringTwiddlerClass::StringTwiddlerClass (const StringTwiddlerClass &src)	:
-	TDBObjClass (src)
+	TDBObjClass (src),
+	HasPick (false)
 {
 	(*this) = src;
 	return ;
@@ -109,6 +111,7 @@ StringTwiddlerClass::operator= (const StringTwiddlerClass &src)
 {
 	TDBObjClass::operator= (src);
 	StringList = src.StringList;
+	HasPick = src.HasPick;
 	return *this;
 }
 
@@ -232,6 +235,14 @@ const WideStringClass &
 StringTwiddlerClass::Get_String (uint32 lang_id)
 {
 	//
+	//	Randomize stores the text under this language, and the list grows up to
+	// it. A language that does not exist reads the english text.
+	//
+	if (lang_id > TranslateDBClass::LANGID_KOREAN) {
+		lang_id = TranslateDBClass::LANGID_ENGLISH;
+	}
+
+	//
 	//	Copy the contents of one of the string objects
 	// into our internal data
 	//
@@ -265,10 +276,14 @@ StringTwiddlerClass::Randomize (int lang_id)
 			//
 			//	Copy the string contents into ourselves
 			//
-			Set_String (lang_id, object->Get_String ());
+			// Use the requested locale. Keep device-specific text overrides
+			// on the normal path through the current language.
+			Set_String (lang_id, (uint32)lang_id == TranslateDBClass::Get_Current_Language () ?
+				object->Get_String () : object->Get_String ((uint32)lang_id));
 			EnglishString	= object->Get_English_String ();
 			SoundID			= object->Get_Sound_ID ();
 			AnimationName	= object->Get_Animation_Name ();
+			HasPick			= true;
 		}
 	}
 

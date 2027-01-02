@@ -1669,6 +1669,31 @@ static bool Restart_Mission_After_Death(GameModeClass *combat_mode, const char *
 constexpr int kNextSession = -1;
 static int Run_Session(int argc, char **argv);
 
+#if !defined(__vita__)
+// Enumerate the linked provider without loading a level or creating a script.
+// Byte encoding keeps parameter lists with whitespace unambiguous.
+static int Report_Script_Registry()
+{
+	extern int Get_Script_Count();
+	extern const char *Get_Script_Name(int);
+	extern const char *Get_Script_Param_Description(int);
+	const int count = Get_Script_Count();
+	if (count <= 0 || Get_Script_Name(count)) return 1;
+	for (int i = 0; i < count; ++i) {
+		const char *name = Get_Script_Name(i);
+		const char *params = Get_Script_Param_Description(i);
+		if (!name || !*name) return 1;
+		printf("a31.script_factory %d ", i);
+		for (const char *p = name; *p; ++p) printf("%02x", (unsigned char)*p);
+		putchar(' ');
+		for (const char *p = params; p && *p; ++p) printf("%02x", (unsigned char)*p);
+		putchar('\n');
+	}
+	printf("a31.script_factories=%d\n", count);
+	return ferror(stdout) ? 1 : 0;
+}
+#endif
+
 int main(int argc, char **argv)
 {
 	int result;
@@ -1679,6 +1704,8 @@ int main(int argc, char **argv)
 static int Run_Session(int argc, char **argv)
 {
 #if !defined(__vita__)
+	if (argc == 2 && strcmp(argv[1], "--script-registry") == 0)
+		return Report_Script_Registry();
 	if (argc == 2 && strcmp(argv[1], "--m01-reinforcements-selftest") == 0)
 		return Run_M01_Reinforcements_Probe();
 	if (argc == 2 && strcmp(argv[1], "--script-autosave-selftest") == 0)
@@ -1828,6 +1855,8 @@ static int Run_Session(int argc, char **argv)
 		return MissionRankProbe::Run();
 	if (argc == 3 && strcmp(argv[1], "--ttfs-cache-selftest") == 0)
 		return Validate_TTFS_Fixture_Factory(argv[2]);
+	if (argc == 3 && strcmp(argv[1], "--ttfs-archive-selftest") == 0)
+		return Validate_TTFS_Fixture_Factory(argv[2], true);
 	const unsigned cycle = ++interactive_cycle;
 	if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
 		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_AUTOSAVE|CAMPAIGN_RESTART|CAMPAIGN_HANDOFF|CAMPAIGN_FINALE|CAMPAIGN_PILOT]\n", argv[0]);
@@ -3740,7 +3769,7 @@ static int Run_Session(int argc, char **argv)
 			int previous_star_id = 0, requested_side = PLAYERTYPE_GDI;
 			auto select_practice_team = [&]() {
 				DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
-				if (!skirmish_smoke || !dialog || dialog->Get_Dlg_ID() != IDD_MP_TEAM_SELECT) return;
+				if (!passed || !skirmish_smoke || !dialog || dialog->Get_Dlg_ID() != IDD_MP_TEAM_SELECT) return;
 				if (check_team_switch) {
 					auto *star = CombatManager::Get_The_Star();
 					if (!star) return;
@@ -3750,15 +3779,31 @@ static int Run_Session(int argc, char **argv)
 						previous_star_id, int(star->Get_Player_Type()), requested_side);
 				}
 				dialog->Add_Ref();
-				dialog->On_Command(requested_side == PLAYERTYPE_GDI ? IDC_TEAM_GDI_CHECK : IDC_TEAM_NOD_CHECK, BN_CLICKED, 0);
-				dialog->On_Command(IDC_STARTGAME, BN_CLICKED, 0);
+				auto press = [](int key) {
+					A4_Frontend_Set_Test_WWUI_Key_State(key, true);
+					A4_Frontend_Pump_WWUI_Key_Transitions();
+					A4_Frontend_Set_Test_WWUI_Key_State(key, false);
+					A4_Frontend_Pump_WWUI_Key_Transitions();
+				};
+				DialogControlClass *start = dialog->Get_Dlg_Item(IDC_STARTGAME);
+				const bool ready = start && DialogMgrClass::Get_Focus() == start;
+				const int target = requested_side == PLAYERTYPE_GDI ? IDC_TEAM_GDI_CHECK : IDC_TEAM_NOD_CHECK;
+				if (check_team_switch) {
+					for (int i = 0; i < 2 && !dialog->Is_Dlg_Button_Checked(target); ++i)
+						press(requested_side == PLAYERTYPE_GDI ? VK_LEFT : VK_RIGHT);
+				}
+				const bool selected = !check_team_switch || dialog->Is_Dlg_Button_Checked(target);
+				const bool focused = DialogMgrClass::Get_Focus() == start;
+				press(VK_RETURN);
+				const bool confirmed = ready && selected && focused && DialogMgrClass::Get_Active_Dialog() != dialog;
 				dialog->Release_Ref();
-				Print("practice_team_dialog_confirmed", true);
+				Print("practice_team_dialog_confirmed", confirmed);
+				passed = passed && confirmed;
 			};
 			if (purchase_smoke) {
 				A31_Interactive_Run_Simulation_Frame();
 				select_practice_team();
-				passed = Validate_Original_Purchases();
+				passed = passed && Validate_Original_Purchases();
 				break;
 			}
 			const bool starting_weapon_revealed = EncyclopediaMgrClass::Is_Object_Revealed(

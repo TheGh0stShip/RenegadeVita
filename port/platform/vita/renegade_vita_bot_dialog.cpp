@@ -201,6 +201,7 @@ private:
 		text.Format(Extra == 1 ? L"<  %d extra bot  >" : L"<  %d extra bots  >", Extra);
 		Set_Dlg_Item_Text(IDC_MP_NICKNAME_STATIC, text);
 		Set_Dlg_Item_Text(Hint, Extra > 8 ? L"Left / Right    More bots can lower FPS" :
+			Extra == 8 ? L"Left / Right    Recommended" :
 			L"Left / Right    Map bots stay in play");
 #if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		A30_Vita_Log("A4 local bots: lan=0 extra=%d\n", Extra);

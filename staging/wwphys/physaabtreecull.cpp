@@ -183,47 +183,68 @@ bool PhysAABTreeCullClass::Cast_Ray_Recursive
 }
 
 
+static inline bool Cast_Object(PhysClass *obj,PhysAABoxCollisionTestClass &boxtest)
+{
+	return obj->Cast_AABox(boxtest);
+}
+
+static inline bool Cast_Object(PhysClass *obj,PhysOBBoxCollisionTestClass &boxtest)
+{
+	return obj->Cast_OBBox(boxtest);
+}
+
+
+/*
+** The comparisons of AABoxCollisionTestClass::Cull and OBBoxCollisionTestClass::Cull, one axis
+** at a time. A cast never moves the sweep it was given: the meshes shift a copy of the test.
+*/
+template<class BoxTest>
+static inline bool Sweep_Misses(const BoxTest &boxtest,const AABoxClass &box)
+{
+	return	(boxtest.SweepMin.X > box.Center.X + box.Extent.X) ||
+				(boxtest.SweepMax.X < box.Center.X - box.Extent.X) ||
+				(boxtest.SweepMin.Y > box.Center.Y + box.Extent.Y) ||
+				(boxtest.SweepMax.Y < box.Center.Y - box.Extent.Y) ||
+				(boxtest.SweepMin.Z > box.Center.Z + box.Extent.Z) ||
+				(boxtest.SweepMax.Z < box.Center.Z - box.Extent.Z);
+}
+
+
+/*
+** The caller has already found that the sweep reaches this node. Objects, back, front is the
+** original order and decides ties. A cast may bring a pose up to date and relink an object, which
+** can widen a box, so front is tested only once back is done. Only back needs a call of its own.
+*/
+template<class BoxTest>
+static bool Cast_Box_Node(PhysicsSceneClass *scene,AABTreeNodeClass *node,BoxTest &boxtest)
+{
+	bool res = false;
+	for (;;) {
+		if (node->Object) {
+			for (PhysClass *obj = get_first_object(node); obj; obj = get_next_object(obj)) {
+				if (scene->Do_Groups_Collide(obj->Get_Collision_Group(),boxtest.CollisionGroup) &&
+					!obj->Is_Ignore_Me()) {
+					res |= Cast_Object(obj,boxtest);
+				}
+			}
+		}
+		AABTreeNodeClass *back = node->Back;
+		if (back && !Sweep_Misses(boxtest,back->Box)) {
+			res |= Cast_Box_Node(scene,back,boxtest);
+		}
+		node = node->Front;
+		if (!node || Sweep_Misses(boxtest,node->Box)) return res;
+	}
+}
+
+
 bool PhysAABTreeCullClass::Cast_AABox_Recursive
 (
 	AABTreeNodeClass *					node,
 	PhysAABoxCollisionTestClass &		boxtest
 )
 {
-	/*
-	** Cull the collision test against the bounding volume of this node
-	** If it is culled, stop descending the tree.
-	*/
-	if (boxtest.Cull(node->Box)) {
-		return false;
-	}
-
-	/*
-	** Test any objects in this node
-	*/
-	bool res = false;
-	if (node->Object) {
-		PhysClass * obj = get_first_object(node);
-		while (obj) {
-			if (	Scene->Do_Groups_Collide(obj->Get_Collision_Group(),boxtest.CollisionGroup) && 
-					!obj->Is_Ignore_Me()	) 
-			{
-				res |= obj->Cast_AABox(boxtest);
-			}
-			obj = get_next_object(obj);
-		}
-	}
-
-	/*
-	** If it wasn't culled, collision test on to the children
-	*/
-	if (node->Back) {
-		res = res | Cast_AABox_Recursive(node->Back,boxtest);
-	}
-	if (node->Front) {
-		res = res | Cast_AABox_Recursive(node->Front,boxtest);
-	}
-
-	return res;
+	return !Sweep_Misses(boxtest,node->Box) && Cast_Box_Node(Scene,node,boxtest);
 }
 
 bool PhysAABTreeCullClass::Cast_OBBox_Recursive
@@ -232,41 +253,7 @@ bool PhysAABTreeCullClass::Cast_OBBox_Recursive
 	PhysOBBoxCollisionTestClass &		boxtest
 )
 {
-	/*
-	** Cull the collision test against the bounding volume of this node
-	** If it is culled, stop descending the tree.
-	*/
-
-	if (boxtest.Cull(node->Box)) {
-		return false;
-	}
-
-	/*
-	** Test any objects in this node
-	*/
-	bool res = false;
-	if (node->Object) {
-		PhysClass * obj = get_first_object(node);
-		while (obj) {
-			if (	Scene->Do_Groups_Collide(obj->Get_Collision_Group(),boxtest.CollisionGroup) && 
-					!obj->Is_Ignore_Me()	) {
-				res |= obj->Cast_OBBox(boxtest);
-			}
-			obj = get_next_object(obj);
-		}
-	}
-
-	/*
-	** If it wasn't culled, collision test on to the children
-	*/
-	if (node->Back) {
-		res = res | Cast_OBBox_Recursive(node->Back,boxtest);
-	}
-	if (node->Front) {
-		res = res | Cast_OBBox_Recursive(node->Front,boxtest);
-	}
-
-	return res;
+	return !Sweep_Misses(boxtest,node->Box) && Cast_Box_Node(Scene,node,boxtest);
 }
 
 bool PhysAABTreeCullClass::Intersection_Test(PhysAABoxIntersectionTestClass & boxtest)

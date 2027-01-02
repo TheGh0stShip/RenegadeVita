@@ -119,6 +119,21 @@ enum
 
 ******************************************************************************************/
 
+/*
+** Vita port: the unit normal of a triangle. Callers may leave it out, as most triangles are done
+** with before anyone needs the square root. It is then computed here, the way they would have. Kept
+** away from the scratchpad, so that the compiler can hold that one in registers.
+*/
+static __attribute__((noinline)) Vector3 obbtri_unit_normal(const TriClass & tri)
+{
+	if (tri.N != NULL) return *tri.N;
+	Vector3 normal;
+	TriClass copy(tri);
+	copy.N = &normal;
+	copy.Compute_Normal();
+	return normal;
+}
+
 /**
 ** BoxTriColStruct
 ** Scratchpad variables for the OBBox-Triangle collision detection functions.  One instance
@@ -136,7 +151,8 @@ enum
 */
 struct BTCollisionStruct
 {
-	BTCollisionStruct(const OBBoxClass &box,const Vector3 &move,const TriClass &tri,const Vector3 &trimove) :
+	BTCollisionStruct(const OBBoxClass &box,const Vector3 &move,const TriClass &tri,const Vector3 &trimove,float limit) :
+		Limit(limit),
 		Box(box),															
 		Tri(tri),
 		BoxMove(move),
@@ -158,15 +174,20 @@ struct BTCollisionStruct
 
 		Vector3::Subtract(*Tri.V[1],*Tri.V[0],&E[0]);			
 		Vector3::Subtract(*Tri.V[2],*Tri.V[0],&E[1]);			
-		Vector3::Subtract(E[1],E[0],&E[2]);
 
 		A[0].Set(Box.Basis[0][0],Box.Basis[1][0],Box.Basis[2][0]);
 		A[1].Set(Box.Basis[0][1],Box.Basis[1][1],Box.Basis[2][1]);
 		A[2].Set(Box.Basis[0][2],Box.Basis[1][2],Box.Basis[2][2]);
-	
+	}
+
+	// Vita port: the rest is only needed when the axes of the box do not settle the test
+	void Init_Edge2_And_Normal(void)
+	{
+		Vector3::Subtract(E[1],E[0],&E[2]);
 		Vector3::Cross_Product(E[0],E[1],&N);	
 	}
 
+	float						Limit;				// Fraction allowed by the nearest hit so far
 	bool						StartBad;			// Inital configuration is intersecting?
 	float						MaxFrac;				// Longest move allowed so far
 	int						AxisId;				// Last separating axis
@@ -180,6 +201,8 @@ struct BTCollisionStruct
 
 	Vector3					D;						// Vector from the center of the box to v0
 	Vector3					Move;					// Move vector relative to stationary triangle
+	float						DA[3];				// Dot products of the Basis vectors and D
+	float						MA[3];				// Dot products of the Basis vectors and the move
 	float						AE[3][3];			// Dot products of the Basis vectors and edges
 	float						AN[3];				// Dot products of the Basis vectors and the normal
 	Vector3					AxE[3][3];			// Cross produts of the Basis vectors and edges
@@ -249,8 +272,8 @@ static inline bool obbtri_collision_separation_test
 		context.StartBad = false;
 		if (leb1 - leb0 > 0.0f) {
 			float frac = (lp-leb0)/(leb1-leb0);	
-			if (frac >= 1.0f) {
-				/* moving toward but not hitting triangle */ 
+			if ((frac >= 1.0f) || (frac > context.Limit)) {
+				/* moving toward but not hitting triangle, or only behind the nearest hit */
 				context.AxisId = context.TestAxisId;
 				context.MaxFrac = 1.0f; 
 				return true;  
@@ -290,7 +313,8 @@ static inline bool obbtri_collision_separation_test
  * HISTORY:                                                                                    *
  *   4/8/99     GTH : Created.                                                                 *
  *=============================================================================================*/
-static inline bool obbtri_check_collision_axis(BTCollisionStruct & context)
+// Vita port: forced, an outlined copy would push the whole context to memory for every triangle
+static __forceinline bool obbtri_check_collision_axis(BTCollisionStruct & context)
 {
 	float		dist;						// separation along the axis
 	float		axismove;				// size of the move along the axis.
@@ -405,17 +429,14 @@ static inline bool obbtri_check_collision_basis_axis
 (
 	BTCollisionStruct & context,
 	float leb0,
+	float dist,
+	float axismove,
 	float dp1,
 	float dp2
 )
 {
-	float		dist;						// separation along the axis
-	float		axismove;				// size of the move along the axis.
 	float		leb1;						// final coordinate of the leading edge of the box
 	float		lp;						// leading edge of the polygon.
-
-	dist = Vector3::Dot_Product(context.D,context.TestAxis);
-	axismove = Vector3::Dot_Product(context.Move,context.TestAxis);
 
 	// we want the axis centered at the box, pointing towards the triangle
 	if (dist < 0) {		
@@ -536,7 +557,7 @@ static inline void obbtri_compute_contact_normal
 //			WWASSERT(0);
 			break;
 		case AXIS_N:
-			*set_normal = -context.Side * *context.Tri.N;
+			*set_normal = -context.Side * obbtri_unit_normal(context.Tri);
 			break;
 		case AXIS_A0:
 			*set_normal = -context.Side * context.A[0];
@@ -867,6 +888,41 @@ static inline void obbtri_compute_contact_point
 
 
 
+/*
+** Vita port: project onto one of the axes of the box and tell whether that settles the whole test.
+** It does when the box can make its entire move along the axis, or when the axis only blocks the
+** move behind the nearest hit so far: the other axes can raise the allowed fraction but never lower
+** it, and any axis that clears the start clears it for good. Both ways the original ends without
+** touching the result, whatever axis it met first. The sums are those of
+** obbtri_check_collision_basis_axis, and the projections are kept for it.
+*/
+static inline bool obbtri_box_axis_settles(const Vector3 & axis,float dist,float axismove,float dp1,float dp2,float leb0,float fraction)
+{
+	if (dist < 0) {
+		dist = -dist;
+		axismove = -axismove;
+		dp1 = -dp1;
+		dp2 = -dp2;
+	}
+	float lp = 0.0f;
+	if (dp1 < lp) lp = dp1;
+	if (dp2 < lp) lp = dp2;
+	lp = dist + lp;
+
+	// The length is only needed close to the epsilon. An axis longer than two may reach past this
+	// bound; that only leaves the triangle to the full test below.
+	const float room = lp - leb0;
+	if (!(room > 0.0f)) {
+		if (!(room > -2.0f * COLLISION_EPSILON)) return false;
+		if (!(room > -(COLLISION_EPSILON * axis.Length()))) return false;
+	}
+	const float run = (leb0 + axismove) - leb0;
+	if (!(run > 0.0f)) return true;
+	const float frac = room / run;
+	return (frac >= 1.0f) || (frac > fraction);
+}
+
+
 /***********************************************************************************************
  * CollisionMath::Collide -- collide an obbox into a triangle                                  *
  *                                                                                             *
@@ -890,7 +946,24 @@ bool CollisionMath::Collide
 {
 	TRACK_COLLISION_OBBOX_TRI;
 	float dp,leb0;
-	BTCollisionStruct	context(box,move,tri,trimove);
+	BTCollisionStruct	context(box,move,tri,trimove,result->Fraction);
+
+	context.DA[0] = Vector3::Dot_Product(context.D,context.A[0]);
+	context.MA[0] = Vector3::Dot_Product(context.Move,context.A[0]);
+	context.AE[0][0] = Vector3::Dot_Product(context.A[0],context.E[0]);
+	context.AE[0][1] = Vector3::Dot_Product(context.A[0],context.E[1]);
+	if (obbtri_box_axis_settles(context.A[0],context.DA[0],context.MA[0],context.AE[0][0],context.AE[0][1],box.Extent.X,result->Fraction)) return false;
+	context.DA[1] = Vector3::Dot_Product(context.D,context.A[1]);
+	context.MA[1] = Vector3::Dot_Product(context.Move,context.A[1]);
+	context.AE[1][0] = Vector3::Dot_Product(context.A[1],context.E[0]);
+	context.AE[1][1] = Vector3::Dot_Product(context.A[1],context.E[1]);
+	if (obbtri_box_axis_settles(context.A[1],context.DA[1],context.MA[1],context.AE[1][0],context.AE[1][1],box.Extent.Y,result->Fraction)) return false;
+	context.DA[2] = Vector3::Dot_Product(context.D,context.A[2]);
+	context.MA[2] = Vector3::Dot_Product(context.Move,context.A[2]);
+	context.AE[2][0] = Vector3::Dot_Product(context.A[2],context.E[0]);
+	context.AE[2][1] = Vector3::Dot_Product(context.A[2],context.E[1]);
+	if (obbtri_box_axis_settles(context.A[2],context.DA[2],context.MA[2],context.AE[2][0],context.AE[2][1],box.Extent.Z,result->Fraction)) return false;
+	context.Init_Edge2_And_Normal();
 
 	/*
 	** AXIS_N
@@ -907,27 +980,21 @@ bool CollisionMath::Collide
 	*/
 	context.TestAxis = context.A[0];
 	context.TestAxisId = AXIS_A0;
-	context.AE[0][0] = Vector3::Dot_Product(context.A[0],context.E[0]);
-	context.AE[0][1] = Vector3::Dot_Product(context.A[0],context.E[1]);
-	if (obbtri_check_collision_basis_axis(context,box.Extent.X,context.AE[0][0],context.AE[0][1])) goto exit;
+	if (obbtri_check_collision_basis_axis(context,box.Extent.X,context.DA[0],context.MA[0],context.AE[0][0],context.AE[0][1])) goto exit;
 
 	/*
 	** AXIS_A1
 	*/
 	context.TestAxis = context.A[1];
 	context.TestAxisId = AXIS_A1;
-	context.AE[1][0] = Vector3::Dot_Product(context.A[1],context.E[0]);
-	context.AE[1][1] = Vector3::Dot_Product(context.A[1],context.E[1]);
-	if (obbtri_check_collision_basis_axis(context,box.Extent.Y,context.AE[1][0],context.AE[1][1])) goto exit;
+	if (obbtri_check_collision_basis_axis(context,box.Extent.Y,context.DA[1],context.MA[1],context.AE[1][0],context.AE[1][1])) goto exit;
 
 	/*
 	** AXIS_A2
 	*/
 	context.TestAxis = context.A[2];
 	context.TestAxisId = AXIS_A2;
-	context.AE[2][0] = Vector3::Dot_Product(context.A[2],context.E[0]);
-	context.AE[2][1] = Vector3::Dot_Product(context.A[2],context.E[1]);
-	if (obbtri_check_collision_basis_axis(context,box.Extent.Z,context.AE[2][0],context.AE[2][1])) goto exit;
+	if (obbtri_check_collision_basis_axis(context,box.Extent.Z,context.DA[2],context.MA[2],context.AE[2][0],context.AE[2][1])) goto exit;
 
 	/*
 	** AXIS_A0xE0
@@ -1079,7 +1146,7 @@ exit:
 	if (context.StartBad) {
 		result->StartBad = true;
 		result->Fraction = 0.0f;
-		result->Normal = *tri.N;
+		result->Normal = obbtri_unit_normal(tri);
 		TRACK_COLLISION_OBBOX_TRI_HIT;
 		return true;
 	}

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "e844b48a436898e75b07652942bdb54af03c1bbd68ccb0aff64fd32e492835c0",
-  "patch_count": 979,
+  "stage_script_sha256": "60ce3f603981f6b98a3851f972f627b6332d9cd3f28135ba5bc4a3736384e9d0",
+  "patch_count": 996,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4898,7 +4898,92 @@
       "path": "port/patches/wwphys-waypath-portal-pairs.patch",
       "stage_directory": "",
       "sha256": "2ffc0befb040268421e01a42bbca91839541be65cfd081f56985a574d9ecf7af"
+    },
+    {
+      "path": "port/patches/commando-practice-team-confirm.patch",
+      "stage_directory": "",
+      "sha256": "3a12717616fed5970095ee8e17066944f991b3743876bef79f3e9ee96718523c"
+    },
+    {
+      "path": "port/patches/wwphys-path-portal-cost.patch",
+      "stage_directory": "",
+      "sha256": "2a87d60bbe10daeb99f43b6aeced19d2de8df91b6a498b16ea212fac02ff4839"
+    },
+    {
+      "path": "port/patches/combat-sight-membership.patch",
+      "stage_directory": "",
+      "sha256": "41e094998615a2a5fbd09194ef8c2bb873ba60eb5121f7010e792db3e2cf6cf4"
+    },
+    {
+      "path": "port/patches/scripts-factory-parameter-bounds.patch",
+      "stage_directory": "",
+      "sha256": "c4def124d370a16fb9e4a53d6de047970e22641d80f86ca9105d4983a85de8dd"
+    },
+    {
+      "path": "port/patches/commando-team-radio-orders.patch",
+      "stage_directory": "",
+      "sha256": "014bdb5d91e37ef7db9afe2c11d3cb044cdfa5315abaa686877dec04728ad223"
+    },
+    {
+      "path": "port/patches/physics-box-sweep-axes.patch",
+      "stage_directory": "",
+      "sha256": "ddc5df61588706a9db1aa1deca9c82283d376bf02bab338c77c623812298b5f6"
+    },
+    {
+      "path": "port/patches/combat-host-observer-timers.patch",
+      "stage_directory": "",
+      "sha256": "7680abd5fdbeb86c2660591183ab8deb09d27f1c59e77172536fc6842e14f907"
+    },
+    {
+      "path": "port/patches/combat-innate-observer-lifetime.patch",
+      "stage_directory": "",
+      "sha256": "3895294a0af9e60365dd4067d7a27556bf4313a607d0a209923f55eac6408188"
+    },
+    {
+      "path": "port/patches/combat-client-building-state.patch",
+      "stage_directory": "",
+      "sha256": "0cb76c487cd7951e1a206b7ceabef3f50af68c9a73d0a1299b0e10b6d52e09d9"
+    },
+    {
+      "path": "port/patches/scripts-cinematic-sound-scheduling.patch",
+      "stage_directory": "",
+      "sha256": "c4a9641fc16378e0ad01e56f58e625237708345ee943019358adc7a1018598a2"
+    },
+    {
+      "path": "port/patches/wwnet-round-result-ownership.patch",
+      "stage_directory": "",
+      "sha256": "2310100242e88383842d588f59eea648044ce9bf5a4d4d0d1722ea1d4d8d6f6b"
+    },
+    {
+      "path": "port/patches/combat-factory-handover.patch",
+      "stage_directory": "",
+      "sha256": "e96dd1ff0666d8838ad7077cd07d978623c8b10f13bacbce93598e30b914747b"
+    },
+    {
+      "path": "port/patches/commando-purchase-state.patch",
+      "stage_directory": "",
+      "sha256": "c265b7bab9c59ab18790ce10be05a538fed0abbc4b72e65c2fcfcb36d95fb9e0"
+    },
+    {
+      "path": "port/patches/combat-tt-team-visibility.patch",
+      "stage_directory": "",
+      "sha256": "ddc6fa5b8e9eeabc823e66c396a807b2392c332625bdaea4c67b40bd62c2024c"
+    },
+    {
+      "path": "port/patches/translatedb-voice-selection.patch",
+      "stage_directory": "",
+      "sha256": "230ea803d9619a3bb001371b9572c425b775319ad615f720dfae58bd4b597209"
+    },
+    {
+      "path": "port/patches/mix-member-file-bounds.patch",
+      "stage_directory": "",
+      "sha256": "8001bae55d2591c0a36420ae3c9b4a00bf4bd3b2295d7a5967094c6e6fb562d3"
+    },
+    {
+      "path": "port/patches/scripts-wwmath-float-layout.patch",
+      "stage_directory": "",
+      "sha256": "ebd003da27f00768f4e46e68733ccc54b3880b1eec3112dce116946dbeee2f20"
     }
   ],
-  "registry_sha256": "09f0b7aa6e43978e6122b3425b387fc8476b26d83664e3241fe57b95ad611852"
+  "registry_sha256": "10014fb326eaa41338cdc3bf9244ee99b4b2c224abf7337dd38b8b2339b2b536"
 }

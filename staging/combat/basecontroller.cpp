@@ -255,7 +255,9 @@ void BaseControllerClass::On_Building_Destroyed(BuildingGameObj* building)
 {	
 	const BuildingGameObjDef& def = building->Get_Definition();
 
-	if (COMBAT_STAR) {
+	// A joining client first learns about buildings lost before it arrived.
+	if (COMBAT_STAR && (CombatManager::I_Am_Server() ||
+		building->Get_Last_Clientside_Update_Time() != 0)) {
 		int playersTeam = COMBAT_STAR->Get_Player_Type();
 		Play_Announcement(def.Get_Destroy_Report(playersTeam));
 	}
@@ -1036,7 +1038,7 @@ BaseControllerClass::Import_Occasional (BitStreamClass &packet)
 
 	// If the base was powered but now is not then report that
 	// power is offline.
-	if (wasBasePowered && !BasePowered) {
+	if (wasBasePowered && !BasePowered && !packet.Has_Read_Error() && Get_Last_Clientside_Update_Time() != 0) {
 		const CNCModeSettingsDef* cncDef = CNCModeSettingsDef::Get_Instance();
 
 		if (cncDef) {

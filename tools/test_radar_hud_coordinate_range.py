@@ -182,6 +182,7 @@ enum RadarModeEnum { RADAR_NOBODY, RADAR_TEAMMATES, RADAR_ALL };
 struct DefenseMock { float Get_Health() { return 1; } };
 struct SmartGameObj { bool Is_Stealthed() { return false; } int Get_Player_Type() { return 0; } };
 struct PhysicalGameObj {
+	bool Is_Team_Visible() const { return true; }
 	void *Peek_Physical_Object() { return NULL; }
 	void *As_SoldierGameObj() { return NULL; }
 	SmartGameObj *As_SmartGameObj() { return NULL; }

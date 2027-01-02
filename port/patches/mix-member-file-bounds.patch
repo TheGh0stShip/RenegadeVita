@@ -1,0 +1,125 @@
+--- a/combat/ffactorylist.cpp
++++ b/combat/ffactorylist.cpp
+@@ -191,7 +191,12 @@
+ void FileFactoryListClass::Return_File( FileClass *file )
+ {
+ 	// This is kinda bad. Just return it to the first one.  (Since they all do the same thing)
+-	FactoryList[0]->Return_File( file );
++	// The temporary factory can be the only one left.
++	if ( FactoryList.Count() > 0 ) {
++		FactoryList[0]->Return_File( file );
++	} else if ( TempFactory != NULL ) {
++		TempFactory->Return_File( file );
++	}
+ }
+ 
+ 
+--- a/commando/modpackage.cpp
++++ b/commando/modpackage.cpp
+@@ -120,7 +120,7 @@
+ 		//
+ 		//	Add this file to our list if it matches the mask
+ 		//
+-		if (::strstr (filename, ".lsd") != 0) {
++		if (::strstr (temp_str, ".lsd") != 0) {
+ 			list.Add (filename);
+ 		}
+ 	}
+--- a/wwlib/ffactory.cpp
++++ b/wwlib/ffactory.cpp
+@@ -238,6 +238,8 @@
+ 	StringClass stripped_name(true);
+ 	if (IsStripPath) {
+ 		const char * ptr = ::strrchr( filename, '\\' );
++		const char * slash = ::strrchr( filename, '/' );
++		if (slash != 0 && (ptr == 0 || slash > ptr)) ptr = slash;
+ 
+ 		if (ptr != 0) {
+ 			ptr++;
+--- a/wwlib/mixfile.cpp
++++ b/wwlib/mixfile.cpp
+@@ -68,6 +68,7 @@
+ MixFileFactoryClass::MixFileFactoryClass( const char * mix_filename, FileFactoryClass * factory )	:
+ 	FileCount (0),
+ 	NamesOffset (0),
++	ArchiveSize (0),
+ 	IsValid (false),
+ 	BaseOffset (0),
+ 	Factory (NULL),
+@@ -151,6 +152,7 @@
+ 			}
+ 			BaseOffset	= 0;
+ 			NamesOffset	= header.names_offset;
++			ArchiveSize	= archive_size;
+ 			WWDEBUG_SAY(( "MixFileFactory( %s ) loaded successfully  %d files\n", MixFilename, FileInfo.Length() ));
+ 		} else {
+ 			FileInfo.Resize(0);
+@@ -215,7 +217,7 @@
+ 
+ FileClass * MixFileFactoryClass::Get_File( char const *filename )
+ {
+-	if ( FileInfo.Length() == 0 ) {
++	if ( !IsValid || !filename || !*filename || FileInfo.Length() == 0 ) {
+ 		return NULL;
+ 	}
+ //	WWDEBUG_SAY(( "MixFileFactoryClass::Get_File( %s )\n", filename ));
+@@ -244,6 +246,18 @@
+ 		}
+ 	}		
+ 
++	// Bias() treats offset 0 and size -1 as "the whole archive" and does not
++	// subtract the offset from its limit. Skip a member that is not inside the
++	// archive, so that the next factory can still supply it.
++	if ( info != NULL ) {
++		const uint32 archive_size = static_cast<uint32>(ArchiveSize);
++		if ( info->Offset < sizeof(MIXFILE_HEADER) || info->Offset > archive_size ||
++			  info->Size > archive_size - info->Offset ) {
++			WWDEBUG_SAY(( "MixFileFactory( %s ) member outside archive: %s\n", (const char *)MixFilename, filename ));
++			info = NULL;
++		}
++	}
++
+ 	if ( info != NULL) {
+ //		WWDEBUG_SAY(( "MixFileFactoryClass::Get_File( %s ) FOUND\n", filename ));
+ 		file = (RawFileClass *)Factory->Get_File( MixFilename );
+--- a/wwlib/mixfile.h
++++ b/wwlib/mixfile.h
+@@ -122,6 +122,7 @@
+ 
+ 	int											FileCount;
+ 	int											NamesOffset;
++	int											ArchiveSize;
+ 	bool											IsValid;
+ 	DynamicVectorClass<StringClass>		FilenameList;
+ 
+@@ -164,4 +165,4 @@
+ */
+ void	Setup_Mix_File( void );
+ 
+-#endif
+\ No newline at end of file
++#endif
+--- a/wwlib/rawfile.cpp
++++ b/wwlib/rawfile.cpp
+@@ -897,7 +897,11 @@
+ 		**	If the file wasn't open, then open the file and call this routine again. Count on
+ 		**	the fact that the open function must succeed.
+ 		*/
+-		if (Open()) {
++		if (!Open()) {
++			// Do not remember a length for a file that could not be measured:
++			// a later open would then read nothing from it.
++			return(0);
++		} else {
+ 			size = Size();
+ 
+ 			/*
+@@ -1039,7 +1043,7 @@
+ {
+ #ifdef _UNIX
+ 	struct stat statbuf;
+-	lstat(Filename, &statbuf);
++	if (lstat(Filename, &statbuf) != 0) return(0);
+ 	return(statbuf.st_mtime);
+ #else
+ 	BY_HANDLE_FILE_INFORMATION info;

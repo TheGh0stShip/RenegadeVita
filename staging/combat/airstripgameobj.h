@@ -156,6 +156,7 @@ protected:
 	void					Load_Variables (ChunkLoadClass &cload);
 	void					Begin_Generation (void);
 	void					Start_Cinematic (void);
+	bool					Is_Delivery_Pending (void) const;
 	void					Attach_Vehicle (void);
 
 	////////////////////////////////////////////////////////////////

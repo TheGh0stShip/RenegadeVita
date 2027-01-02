@@ -1,0 +1,238 @@
+--- a/combat/radar.cpp
++++ b/combat/radar.cpp
+@@ -338,8 +338,30 @@
+ float	RadarIntensity;
+ long	RadarColor;
+ 
++// The shape and color can come from a server, a map definition, a script or a
++// save. TT 4.8 has eight more shapes after the original five, and this client has
++// no artwork for them. They would index the bracket, the sweep or past the table.
++enum	{ LAST_SERVER_BLIP_SHAPE = 12 };
++
++static int	Drawable_Blip_Shape( int shape_type )
++{
++	if ( shape_type < 0 || shape_type > LAST_SERVER_BLIP_SHAPE ) {
++		return RadarManager::BLIP_SHAPE_TYPE_NONE;
++	}
++	return shape_type < RadarManager::NUM_BLIP_SHAPE_TYPES ? shape_type : RadarManager::BLIP_SHAPE_TYPE_STATIONARY;
++}
++
++static int	Drawable_Blip_Color( int color_type )
++{
++	return color_type >= 0 && color_type < RadarManager::NUM_BLIP_COLOR_TYPES ?
++		color_type : RadarManager::BLIP_COLOR_TYPE_NEUTRAL;
++}
++
+ float	RadarManager::Add_Blip( const Vector3 & pos, int shape_type, int color_type, float intensity, bool bracket, bool altitude_fade ) 
+ {
++	shape_type = Drawable_Blip_Shape( shape_type );
++	color_type = Drawable_Blip_Color( color_type );
++
+ 	if ( shape_type != BLIP_SHAPE_TYPE_NONE ) {
+ 
+ 		Vector3	screen = RadarTM * pos;
+@@ -548,6 +570,7 @@
+ 		if ( obj ) {
+ 			if ( obj == COMBAT_STAR ) continue;	// Don't draw the star
+ 			if ( obj->Peek_Physical_Object() == NULL ) continue;
++			if ( !obj->Is_Team_Visible() ) continue;
+ 
+ 			// Don't draw dead soldiers
+ 			if (	obj->As_SoldierGameObj() && 
+--- a/combat/physicalgameobj.cpp
++++ b/combat/physicalgameobj.cpp
+@@ -751,8 +751,20 @@
+ 	}
+ }
+ 
++bool PhysicalGameObj::Is_Team_Visible()
++{
++	if ( TeamVisibility == 0 || this == COMBAT_STAR ) return true;
++	return COMBAT_STAR && Renegade_Team_Can_See( TeamVisibility,
++		Get_Player_Type(), COMBAT_STAR->Get_Player_Type() );
++}
++
+ void PhysicalGameObj::Post_Think( void )
+ {
++	// The local player can change teams or arrive after the object.
++	if ( TeamVisibility && Peek_Model() ) {
++		Peek_Model()->Set_Team_Hidden( !Is_Team_Visible() );
++	}
++
+ 	if ( AnimControl != NULL ) {
+ 		if ( AnimControl->Peek_Model() != Peek_Model() ) {
+ 			Debug_Say(( "Anim control doesn't match Model\n" ));
+@@ -785,7 +797,7 @@
+ 
+ 	WWPROFILE( "Physical PostThink" );
+ 
+-	if ( HibernationEnable && HibernationTimer > 0 ) {
++	if ( HibernationEnable && HibernationTimer > 0 && TeamVisibility == 0 ) {
+ 		HibernationTimer -= TimeManager::Get_Frame_Seconds();
+ 
+ 		if ( HibernationTimer <= 0 ) {
+@@ -1312,6 +1324,13 @@
+ 	if (modern) {
+ 		RadarBlipColorType = prefix.RadarColor;
+ 		RadarBlipShapeType = prefix.RadarShape;
++		TeamVisibility = prefix.TeamVisibility;
++		if ( TeamVisibility ) {
++			Reset_Hibernating();
++			Do_Not_Hibernate();
++		}
++		// Refresh on a transition back to ALL too.
++		if ( Peek_Model() ) Peek_Model()->Set_Team_Hidden( !Is_Team_Visible() );
+ 	}
+ 
+ 	HUDPokableIndicatorEnabled = packet.Get( HUDPokableIndicatorEnabled );
+--- a/combat/physicalgameobj.h
++++ b/combat/physicalgameobj.h
+@@ -203,6 +203,8 @@
+ 	const		Vector3 & Get_Tint(void) {return TintColor;}
+ 	*/
+ 
++	bool Is_Team_Visible();
++
+ 	// Hibernation
+ 	virtual	bool	Is_Hibernating( void )					{ return HibernationTimer <= 0; }
+ 	void				Set_Hidden_By_Script( bool onoff )	{ HiddenByScript = onoff; }
+@@ -290,6 +292,7 @@
+ 	bool					HUDPokableIndicatorEnabled;
+ 	bool					IsInnateConversationsEnabled;
+ 	bool					HiddenByScript;			// Set_Is_Rendered, saved with the object
++	unsigned char TeamVisibility = 0;  // local TT client only, never saved
+ };
+ 
+ 
+--- a/ww3d2/rendobj.h
++++ b/ww3d2/rendobj.h
+@@ -386,10 +386,14 @@
+    virtual int						Get_Sort_Level(void) const													{ return 0; /* SORT_LEVEL_NONE */ }
+    virtual void					Set_Sort_Level(int level)													{ }
+ 	
+-	virtual int						Is_Really_Visible(void)														{ return ((Bits & IS_REALLY_VISIBLE) == IS_REALLY_VISIBLE); }
+-	virtual int						Is_Not_Hidden_At_All(void)													{ return ((Bits & IS_NOT_HIDDEN_AT_ALL) == IS_NOT_HIDDEN_AT_ALL); }
++	virtual int						Is_Really_Visible(void)														{ return ((Bits & (IS_REALLY_VISIBLE | IS_TEAM_HIDDEN)) == IS_REALLY_VISIBLE); }
++	virtual int						Is_Not_Hidden_At_All(void)													{ return ((Bits & (IS_NOT_HIDDEN_AT_ALL | IS_TEAM_HIDDEN)) == IS_NOT_HIDDEN_AT_ALL); }
+ 	virtual int						Is_Visible(void) const														{ return (Bits & IS_VISIBLE); }
+ 	virtual void					Set_Visible(int onoff)														{ if (onoff) { Bits |= IS_VISIBLE; } else { Bits &= ~IS_VISIBLE; } }
++	// A local display filter. Set_Hidden and animation changes must remain
++	// independent, including owners that temporarily save and restore Is_Hidden.
++	bool Is_Team_Hidden() const { return (Bits & IS_TEAM_HIDDEN) != 0; }
++	void Set_Team_Hidden(bool hide) { if (hide) Bits |= IS_TEAM_HIDDEN; else Bits &= ~IS_TEAM_HIDDEN; }
+ 	virtual int						Is_Hidden(void) const														{ return !(Bits & IS_NOT_HIDDEN); }
+ 	virtual void					Set_Hidden(int onoff)														{ if (onoff) { Bits &= ~IS_NOT_HIDDEN; } else { Bits |= IS_NOT_HIDDEN; } }
+ 	virtual int						Is_Animation_Hidden(void) const											{ return !(Bits & IS_NOT_ANIMATION_HIDDEN); }
+@@ -468,6 +472,7 @@
+ 		SUBOBJS_MATCH_LOD =			0x00010000,			// force sub-objects to have same LOD level
+ 		MESH_RAY_GROUP_VALID =			0x00080000,
+ 		MESH_RAY_TRACKED =				0x00100000,
++		IS_TEAM_HIDDEN =				0x00200000,
+ 		SUBOBJ_TRANSFORMS_DIRTY =	0x00020000,			// my sub-objects need me to update their transform
+ 		HAS_USER_LIGHTING =			0x00040000,			// the user has installed a static lighting solve.
+ 		
+@@ -582,4 +587,4 @@
+ 
+ 
+ 
+-#endif
+\ No newline at end of file
++#endif
+--- a/ww3d2/rendobj.cpp
++++ b/ww3d2/rendobj.cpp
+@@ -189,7 +189,7 @@
+  *   1/28/98    EHC : Created.                                                                 *
+  *=============================================================================================*/
+ RenderObjClass::RenderObjClass(const RenderObjClass & src) :
+-	Bits(src.Bits & ~(MESH_RAY_GROUP_VALID | MESH_RAY_TRACKED)),
++	Bits(src.Bits & ~(MESH_RAY_GROUP_VALID | MESH_RAY_TRACKED | IS_TEAM_HIDDEN)),
+ 	Transform(src.Transform),
+ 	NativeScreenSize(src.NativeScreenSize),
+ 	Scene(NULL),
+--- a/wwphys/dynamicshadowmanager.cpp
++++ b/wwphys/dynamicshadowmanager.cpp
+@@ -105,7 +105,7 @@
+ 	{
+ 		posed = (HLodClass *)model;
+ 	}
+-	if (	!contained && ((model == NULL) || model->Is_Hidden() ||
++	if (	!contained && ((model == NULL) || (model->Is_Hidden() || model->Is_Team_Hidden()) ||
+ 			(shadow_mode == PhysicsSceneClass::SHADOW_MODE_NONE) ||
+ 			(Parent.Is_Shadow_Generation_Enabled() == false) ||
+ 			(Parent.Do_Any_Effects_Suppress_Shadows())) )
+@@ -169,7 +169,7 @@
+ 			(shadow_mode == PhysicsSceneClass::SHADOW_MODE_NONE) ||
+ 			(shadow_dist2 > shadow_shutoff2) || 
+ 			(model == NULL) ||
+-			(model->Is_Hidden()) ||
++			(model->Is_Hidden() || model->Is_Team_Hidden()) ||
+ 			(objbox.Extent.Length2() < 0.1f) )
+ 	{
+ 		if (Shadow != NULL) {
+--- a/commando/multihud.cpp
++++ b/commando/multihud.cpp
+@@ -236,7 +236,7 @@
+ 		// avoid deep conditional nesting here
+ 		//
+ 
+-		if (p_smart_obj->Is_Delete_Pending()) {
++		if (p_smart_obj->Is_Delete_Pending() || !p_smart_obj->Is_Team_Visible()) {
+ 			continue;
+       }
+ 
+@@ -1021,4 +1021,4 @@
+ 			DIE;
+ 			break;
+ 	}
+-}
+\ No newline at end of file
++}
+--- a/combat/hudinfo.cpp
++++ b/combat/hudinfo.cpp
+@@ -36,6 +36,7 @@
+ 
+ #include "hudinfo.h"
+ #include "combat.h"
++#include "physicalgameobj.h"
+ #include "ccamera.h"
+ #include "gametype.h"
+ #include "debug.h"
+@@ -61,6 +62,12 @@
+ /*
+ **
+ */
++static bool Hidden_From_Team( DamageableGameObj *obj )
++{
++	PhysicalGameObj *physical = obj ? obj->As_PhysicalGameObj() : NULL;
++	return physical && !physical->Is_Team_Visible();
++}
++
+ void	HUDInfo::Set_Info_Object( DamageableGameObj * obj, bool is_mct )
+ { 
+ 	static void * last_info_object = NULL;
+@@ -68,6 +75,7 @@
+ 
+ //	Debug_Say(( "--- Info Object %s\n", obj ? obj->Get_Definition().Get_Name() : "NONE" ));
+ 
++	if ( Hidden_From_Team( obj ) ) obj = NULL;
+ 	IsMCT	= is_mct;
+ 
+ 	if ( obj != NULL && obj->As_BuildingGameObj() != NULL ) {
+@@ -100,6 +108,10 @@
+ {
+ 	// Timeout info for buildings	only
+ 	DamageableGameObj * info = Get_Info_Object();
++	if ( Hidden_From_Team( info ) ) {
++		InfoObject = NULL;
++		return;
++	}
+ 
+ 	// Forget Building as soon as we are off them (in MP)
+ 	if ( !IS_MISSION && info != NULL && info->As_BuildingGameObj() != NULL ) {
+@@ -158,5 +170,5 @@
+ void	HUDInfo::Set_Weapon_Target_Object( DamageableGameObj * obj )
+ { 
+ //	Debug_Say(( "Set Weapon Target %s\n", obj ? obj->Get_Definition().Get_Name() : "NONE" ));
+-	WeaponTargetObject = obj; 
++	WeaponTargetObject = Hidden_From_Team( obj ) ? NULL : obj;
+ }

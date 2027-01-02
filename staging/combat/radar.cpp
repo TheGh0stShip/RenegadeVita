@@ -338,8 +338,30 @@ Vector2	RadarCenter(0.0f,0.0f);
 float	RadarIntensity;
 long	RadarColor;
 
+// The shape and color can come from a server, a map definition, a script or a
+// save. TT 4.8 has eight more shapes after the original five, and this client has
+// no artwork for them. They would index the bracket, the sweep or past the table.
+enum	{ LAST_SERVER_BLIP_SHAPE = 12 };
+
+static int	Drawable_Blip_Shape( int shape_type )
+{
+	if ( shape_type < 0 || shape_type > LAST_SERVER_BLIP_SHAPE ) {
+		return RadarManager::BLIP_SHAPE_TYPE_NONE;
+	}
+	return shape_type < RadarManager::NUM_BLIP_SHAPE_TYPES ? shape_type : RadarManager::BLIP_SHAPE_TYPE_STATIONARY;
+}
+
+static int	Drawable_Blip_Color( int color_type )
+{
+	return color_type >= 0 && color_type < RadarManager::NUM_BLIP_COLOR_TYPES ?
+		color_type : RadarManager::BLIP_COLOR_TYPE_NEUTRAL;
+}
+
 float	RadarManager::Add_Blip( const Vector3 & pos, int shape_type, int color_type, float intensity, bool bracket, bool altitude_fade ) 
 {
+	shape_type = Drawable_Blip_Shape( shape_type );
+	color_type = Drawable_Blip_Color( color_type );
+
 	if ( shape_type != BLIP_SHAPE_TYPE_NONE ) {
 
 		Vector3	screen = RadarTM * pos;
@@ -548,6 +570,7 @@ void	RadarManager::Update( const Matrix3D & player_tm, const Vector2 & center )
 		if ( obj ) {
 			if ( obj == COMBAT_STAR ) continue;	// Don't draw the star
 			if ( obj->Peek_Physical_Object() == NULL ) continue;
+			if ( !obj->Is_Team_Visible() ) continue;
 
 			// Don't draw dead soldiers
 			if (	obj->As_SoldierGameObj() && 

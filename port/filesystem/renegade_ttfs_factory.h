@@ -28,7 +28,8 @@ private:
     bool Commit_Index(PendingIndex &index, std::string &error, const RenegadeTTFS::Progress &progress);
     class PayloadFactory;
     FileClass *Get_Payload(const char *name);
-    std::map<std::string, std::string> Paths;
+    struct Cached { std::string path; uint32_t size; };
+    std::map<std::string, Cached> Paths;
     std::unique_ptr<PayloadFactory> Payload;
     std::vector<std::unique_ptr<MixFileFactoryClass>> Archives;
 };

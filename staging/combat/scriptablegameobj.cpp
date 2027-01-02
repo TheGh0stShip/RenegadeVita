@@ -739,6 +739,16 @@ void ScriptableGameObj::Remove_All_Observers(void)
 	}
 }
 
+#ifdef RENEGADE_HOST_ABI_TEST
+int ScriptableGameObj::Diagnostic_Observer_Timers(int observer_id) const
+{
+	int count = 0;
+	for (int i = 0; i < ObserverTimerList.Count(); ++i)
+		if (ObserverTimerList[i]->ObserverID == observer_id) ++count;
+	return count;
+}
+#endif
+
 void	ScriptableGameObj::Start_Observer_Timer( int observer_id, float duration, int timer_id )
 {
 	ObserverTimerList.Add( new GameObjObserverTimerClass( observer_id, duration, timer_id ) );

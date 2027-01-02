@@ -381,6 +381,9 @@ bool	TransitionInstanceClass::Check( SoldierGameObj *obj, bool action_trigger )
 			VehicleGameObj * p_vehicle;
 			p_vehicle = (VehicleGameObj *) Vehicle.Get_Ptr();
 			WWASSERT(p_vehicle != NULL);
+			if (p_vehicle == NULL) {
+				return false;
+			}
 
 			if (!obj->Is_Permitted_To_Enter_Vehicle() ||
 				 !p_vehicle->Is_Entry_Permitted(obj)) {
@@ -411,7 +414,9 @@ bool	TransitionInstanceClass::Check( SoldierGameObj *obj, bool action_trigger )
 			break;
 
 		case TransitionDataClass::VEHICLE_EXIT:
-			if ( !obj->Is_In_Vehicle() ) {
+			// Zones of vehicles parked side by side overlap. Only the vehicle
+			// he sits in may let him out.
+			if ( !obj->Is_In_Vehicle() || Get_Vehicle() == NULL || obj->Get_Vehicle() != Get_Vehicle() ) {
 				condition = false;
 			}
 			break;

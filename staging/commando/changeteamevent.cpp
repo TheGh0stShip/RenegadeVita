@@ -94,6 +94,9 @@ cChangeTeamEvent::Act(void)
 
 	if (p_player != NULL && 
 		 The_Game() != NULL && 
+		 // A late request must not clear a score on the results screen. Someone
+		 // who joined for the next map has no result yet and can still choose.
+		 (The_Game()->IsIntermission.Is_False() || p_player->Get_Is_Waiting_For_Intermission().Is_True()) &&
 		 //The_Game()->Is_Team_Game() && 
 		 (The_Game()->IsTeamChangingAllowed.Is_True() || p_player->Invulnerable.Is_True()))
 	{
@@ -215,6 +218,7 @@ cChangeTeamEvent::Is_Change_Team_Possible(void)
 		GameModeManager::Find("Combat")->Is_Active() &&
 		The_Game() != NULL && 
 		//The_Game()->Is_Team_Game() && 
+		The_Game()->IsIntermission.Is_False() &&
 		The_Game()->IsTeamChangingAllowed.Is_True();
 }
 

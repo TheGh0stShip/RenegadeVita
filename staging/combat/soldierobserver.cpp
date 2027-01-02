@@ -130,7 +130,9 @@ Vector3	Random_Vector(float size)
 SoldierObserverClass::SoldierObserverClass( void ) : 
 	State( SOLDIER_AI_RELAXED_IDLE ),
 	StateTimer( 0 ),
+	HomeLocation( 0,0,0 ),
 	HomeRadius( 9999999 ),
+	AlertPosition( 0,0,0 ),
 	ActionTimer( 0 ),
 	CoverPosition( NULL ),
 	CoveredAttack( false ),
@@ -279,6 +281,24 @@ bool	SoldierObserverClass::Load (ChunkLoadClass &cload)
 
 		}
 		cload.Close_Chunk();
+	}
+
+	// State indexes the tables above and LastWeaponIndex the weapon bag. A timer
+	// that is not a number never runs out. Repair these instead of refusing a level.
+	if ( State < 0 || State >= NUM_SOLDIER_AI_STATES ) {
+		State = SOLDIER_AI_RELAXED_IDLE;
+	}
+	if ( LastWeaponIndex < 0 ) {
+		LastWeaponIndex = 0;
+	}
+	if ( !WWMath::Is_Valid_Float( StateTimer ) ) {
+		StateTimer = 0;
+	}
+	if ( !WWMath::Is_Valid_Float( ActionTimer ) ) {
+		ActionTimer = 0;
+	}
+	if ( !WWMath::Is_Valid_Float( ConversationTimer ) ) {
+		Reset_Conversation_Timer();
 	}
 
 	if ( CoverPosition ) {
@@ -920,6 +940,12 @@ void SoldierObserverClass::Think( SoldierGameObj * soldier, bool is_new_state )
 {
 	WWPROFILE( "SoldierObserver Think" );
 	WWASSERT( soldier != NULL );
+
+	// A body keeps its timers until it is removed. It must not plan paths, or
+	// take a cover spot again after Killed has given it up.
+	if ( soldier->Is_Dead() || soldier->Is_Destroyed() || soldier->Is_Delete_Pending() ) {
+		return ;
+	}
 
 	//
 	//	We can't switch states if the soldier is "busy".  Busy usually

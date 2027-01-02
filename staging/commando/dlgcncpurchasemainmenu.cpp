@@ -75,6 +75,27 @@ bool CNCPurchaseMainMenuClass::SecretsEnabled = false;
 
 ////////////////////////////////////////////////////////////////
 //
+//	Find_Team_Settings
+// A mutant terminal without settings of its own uses those of the
+// base team, as PurchaseSettingsDefClass::Find_Definition does.
+//
+////////////////////////////////////////////////////////////////
+static TeamPurchaseSettingsDefClass *
+Find_Team_Settings (PurchaseSettingsDefClass::TEAM team)
+{
+	TeamPurchaseSettingsDefClass *definition = TeamPurchaseSettingsDefClass::Get_Definition ((TeamPurchaseSettingsDefClass::TEAM)team);
+	if (definition == NULL && team == PurchaseSettingsDefClass::TEAM_MUTANT_GDI) {
+		definition = TeamPurchaseSettingsDefClass::Get_Definition (TeamPurchaseSettingsDefClass::TEAM_GDI);
+	} else if (definition == NULL && team == PurchaseSettingsDefClass::TEAM_MUTANT_NOD) {
+		definition = TeamPurchaseSettingsDefClass::Get_Definition (TeamPurchaseSettingsDefClass::TEAM_NOD);
+	}
+
+	return definition;
+}
+
+
+////////////////////////////////////////////////////////////////
+//
 //	CNCPurchaseMainMenuClass
 //
 ////////////////////////////////////////////////////////////////
@@ -247,8 +268,10 @@ CNCPurchaseMainMenuClass::Configure_Purchase_Controls (void)
 	//
 	//	Lookup the purchase settings for this team
 	//
-	TeamPurchaseSettingsDefClass *definition = NULL;
-	definition = TeamPurchaseSettingsDefClass::Get_Definition ((TeamPurchaseSettingsDefClass::TEAM)Team);
+	TeamPurchaseSettingsDefClass *definition = Find_Team_Settings (Team);
+	if (definition == NULL) {
+		return ;
+	}
 
 	for (int index = 0; index < 4; index ++) {
 
@@ -715,8 +738,11 @@ CNCPurchaseMainMenuClass::Refresh_Beacon_State (void)
 	//
 	//	Lookup the purchase settings for this team
 	//
-	TeamPurchaseSettingsDefClass *definition = NULL;
-	definition = TeamPurchaseSettingsDefClass::Get_Definition ((TeamPurchaseSettingsDefClass::TEAM)Team);
+	TeamPurchaseSettingsDefClass *definition = Find_Team_Settings (Team);
+	if (definition == NULL) {
+		Get_Dlg_Item (IDC_BEACON_PURCHASE)->Enable (false);
+		return ;
+	}
 
 	//
 	//	Get the beacon cost and the player's current cash supply

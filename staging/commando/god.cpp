@@ -200,9 +200,9 @@ void cGod::Think(void)
 			 cPlayerManager::Get_Player_Object_List()->Head() != NULL ) {
 
 			cPlayer * p_player = cPlayerManager::Get_Player_Object_List()->Head()->Data();
-			if ( p_player != NULL ) {
-		   		SmartGameObj * p_soldier = GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
-				if ( p_soldier && p_player->Get_GameObj() == NULL ) {
+			if ( p_player != NULL && p_player->Get_GameObj() == NULL ) {
+				SmartGameObj * p_soldier = GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
+				if ( p_soldier ) {
 					// Remap
 					p_soldier->Set_Player_Data( p_player );
 					Debug_Say(( "Fixing up player data after load\n" ));
@@ -240,9 +240,10 @@ void cGod::Think(void)
 
 			SmartGameObj * p_soldier =
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
-				bots && !p_player->Is_Human() ? RenegadeMatchBots::Session::Body(*p_player) :
-#endif
+				RenegadeMatchBots::Session::Body(*p_player);
+#else
 				GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
+#endif
 
 			if (p_soldier == NULL) {
 				//
@@ -402,7 +403,9 @@ SoldierGameObj * cGod::Create_Commando(int client_id, int player_type/*, int mod
 		transform = SpawnManager::Get_Multiplayer_Spawn_Location(player_type,p_soldier);
 	}
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
-	auto *bots = client_id < -1 ? RenegadeMatchBots::Session::Active() : NULL;
+	// Humans can join or switch teams while a bot occupies the last
+	// start. The same physical clearance rule applies to either arrival.
+	auto *bots = RenegadeMatchBots::Session::Active();
 	if (bots) bots->Clear_Spawn(*p_soldier, transform);
 #endif
 	p_soldier->Set_Transform(transform);
@@ -425,12 +428,14 @@ SoldierGameObj * cGod::Create_Commando(int client_id, int player_type/*, int mod
 	//
 	//p_soldier->Remove_All_Observers();
 
-	if (!p_soldier->Is_Human_Controlled()) {
+	if (!p_soldier->Is_Human_Controlled() && p_soldier->Get_Innate_Observer() == NULL) {
 		//
-		// Add an observer to do innate AI
+		// Add an observer to do innate AI. Start_Observers below reports the
+		// creation; Add_Observer would report it here as well and leave the
+		// observer with two think timers.
 		//
 		p_soldier->Set_Innate_Observer(new SoldierObserverClass);
-		p_soldier->Add_Observer(p_soldier->Get_Innate_Observer());
+		p_soldier->Insert_Observer(p_soldier->Get_Innate_Observer());
 	}
 
 	//
@@ -440,7 +445,7 @@ SoldierGameObj * cGod::Create_Commando(int client_id, int player_type/*, int mod
 
 	The_Game()->Soldier_Added(p_soldier);
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
-	if (bots) bots->Spawned(*p_soldier);
+	if (bots && client_id < -1) bots->Spawned(*p_soldier);
 #endif
 
 	if (cNetwork::I_Am_Client() && client_id == cNetwork::Get_My_Id()) {

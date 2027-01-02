@@ -597,6 +597,9 @@ set(RENEGADE_A30_PORT_SOURCES
 	${RENEGADE_ROOT}/port/platform/renegade_tt_weapon_event.cpp
 	${RENEGADE_ROOT}/port/platform/renegade_tt_purchase_network.cpp
 	${RENEGADE_ROOT}/port/platform/renegade_script_static_provider.cpp
+	${RENEGADE_ROOT}/port/platform/renegade_tt_map_points.cpp
+	${RENEGADE_ROOT}/port/platform/renegade_tt_events.cpp
+	${RENEGADE_ROOT}/port/platform/renegade_tt_scene.cpp
 	${RENEGADE_ROOT}/port/platform/vita/a30_main.cpp
 )
 list(LENGTH RENEGADE_A30_PORT_SOURCES RENEGADE_A30_PORT_SOURCE_COUNT)
@@ -766,6 +769,8 @@ set_source_files_properties(
   ${RENEGADE_STAGE}/combat/scripts.cpp
   ${RENEGADE_STAGE}/combat/scriptcommands.cpp
   ${RENEGADE_ROOT}/port/platform/renegade_script_static_provider.cpp
+  ${RENEGADE_ROOT}/port/platform/renegade_tt_map_points.cpp
+  ${RENEGADE_ROOT}/port/platform/renegade_tt_events.cpp
   PROPERTIES
   COMPILE_OPTIONS "-fpermissive"
 )

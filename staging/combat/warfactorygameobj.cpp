@@ -532,6 +532,18 @@ WarFactoryGameObj::Play_Creation_Animation (bool onoff)
 
 ////////////////////////////////////////////////////////////////
 //
+//	Is_Delivery_Pending
+//
+////////////////////////////////////////////////////////////////
+bool
+WarFactoryGameObj::Is_Delivery_Pending (void) const
+{
+	return IsDestroyed == false && GeneratingVehicleID != 0 && CreationFinishedTimer > UNITIALIZED_TIMER;
+}
+
+
+////////////////////////////////////////////////////////////////
+//
 //	Begin_Generation
 //
 ////////////////////////////////////////////////////////////////
@@ -554,7 +566,9 @@ WarFactoryGameObj::Begin_Generation (void)
 			//	Calculate how long to wait before we start playing the end animations
 			//
 			AnimCollisionManagerClass &anim_mgr = anim_phys_obj->Get_Animation_Manager ();
-			CreationFinishedTimer = anim_mgr.Peek_Animation ()->Get_Total_Time () + 2.0f;
+			if (anim_mgr.Peek_Animation ()) {
+				CreationFinishedTimer = anim_mgr.Peek_Animation ()->Get_Total_Time () + 2.0f;
+			}
 		}
 	}
 	return ;

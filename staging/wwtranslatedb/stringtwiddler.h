@@ -98,17 +98,15 @@ public:
 	// Inherited
 	//
 	const WideStringClass &		Get_String (uint32 lang_id);
-	const StringClass &			Get_English_String (void)		{ Randomize (); return TDBObjClass::Get_English_String (); }
-	const StringClass &			Get_ID_Desc (void)				{ Randomize (); return TDBObjClass::Get_ID_Desc (); }
-	uint32							Get_Sound_ID (void)				{ Randomize (); return TDBObjClass::Get_Sound_ID (); }
-	const StringClass &			Get_Animation_Name (void)		{ Randomize (); return TDBObjClass::Get_Animation_Name (); }
-	uint32							Get_Category_ID (void)			{ Randomize (); return TDBObjClass::Get_Category_ID (); }
+	const StringClass &			Get_English_String (void)		{ Pick_Once (); return TDBObjClass::Get_English_String (); }
+	uint32							Get_Sound_ID (void)				{ Pick_Once (); return TDBObjClass::Get_Sound_ID (); }
+	const StringClass &			Get_Animation_Name (void)		{ Pick_Once (); return TDBObjClass::Get_Animation_Name (); }
 
 	//
 	//	String list access
 	//	
 	void								Add_String (int string_id)			{ StringList.Add (string_id); }
-	void								Reset_String_List (void)			{ StringList.Delete_All (); }
+	void								Reset_String_List (void)			{ StringList.Delete_All (); HasPick = false; }
 	int								Get_String_Count (void) const		{ return StringList.Count (); }
 	int								Get_String (int index) const		{ return StringList[index]; }
 	TDBObjClass *					Lookup_String (int index);
@@ -123,12 +121,17 @@ protected:
 
 	void								Randomize (int lang_id = TranslateDBClass::LANGID_ENGLISH);
 
+	// Get_String picks a string. Its sound, animation and english text belong to
+	// that pick, and the caller still holds the text while it asks for them.
+	void								Pick_Once (void)	{ if (HasPick == false) Randomize (); }
+
 private:
 
 	//////////////////////////////////////////////////////////////
 	//	Private member data
 	//////////////////////////////////////////////////////////////
 	DynamicVectorClass<int>		StringList;
+	bool								HasPick;
 };
 
 

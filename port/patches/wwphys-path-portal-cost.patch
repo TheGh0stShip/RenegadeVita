@@ -1,0 +1,1239 @@
+--- a/wwlib/binheap.h
++++ b/wwlib/binheap.h
+@@ -68,13 +68,15 @@
+ // WARNING!
+ // To reduce the number of compares, element [0] is a sentinel.  It's key value must be the smallest or NULL.
+ // Keeps track of pointers to objects.
+-template <class Key_Type>
++// Node_Type is the class actually stored. Naming it lets a final class answer the heap's
++// key and location calls without a virtual dispatch for every step up or down the tree.
++template <class Key_Type, class Node_Type = HeapNodeClass<Key_Type> >
+ class BinaryHeapClass
+ {
+ 	public:
+ 
+ 		// This constructor uses elements that have already been allocated.
+-		BinaryHeapClass(HeapNodeClass<Key_Type> **allocated_list, unsigned int max_number_of_elements)
++		BinaryHeapClass(Node_Type **allocated_list, unsigned int max_number_of_elements)
+ 		{
+ 			assert(allocated_list);
+ 			assert(max_number_of_elements > 0);
+@@ -122,7 +124,7 @@
+ 			Release_Array ();
+ 			
+ 			// Reallocate
+-			Elements						= new HeapNodeClass<Key_Type> *[new_size];
++			Elements						= new Node_Type *[new_size];
+ 			Max_Number_Of_Elements	= new_size;
+ 			Number_Of_Elements		= 0;
+ 			Own_Array					= true;
+@@ -158,13 +160,13 @@
+ 		}
+ 
+ 		// Return a pointer to a node in the tree
+-		HeapNodeClass<Key_Type> *Peek_Node (unsigned int location)
++		Node_Type *Peek_Node (unsigned int location)
+ 		{
+ 			return Elements[location];
+ 		}
+ 
+ 		// Insert an element into the tree.
+-		void Insert(HeapNodeClass<Key_Type> *node)
++		void Insert(Node_Type *node)
+ 		{
+ 
+ 			// Increment the number of elements in the heap.
+@@ -192,7 +194,7 @@
+ 			assert(location < Max_Number_Of_Elements);
+ 
+ 			unsigned int i = location;
+-			HeapNodeClass<Key_Type> *node = Elements[i];
++			Node_Type *node = Elements[i];
+ 
+ 			// Find the elements's place in the tree.  Remember: the smallest element is the root.
+ 			while (Greater_Than(Elements[i / 2], node))
+@@ -207,11 +209,11 @@
+ 		}
+ 
+ 		// Take the smallest element out of the tree and reorder
+-		HeapNodeClass<Key_Type>* Remove_Min (void)
++		Node_Type* Remove_Min (void)
+ 		{
+ 			unsigned int	child;
+-			HeapNodeClass<Key_Type>*  	last_element;
+-			HeapNodeClass<Key_Type>* 	min_element;
++			Node_Type*  	last_element;
++			Node_Type* 	min_element;
+ 
+ 			if (Number_Of_Elements == 0) {
+ 				return NULL;
+@@ -264,7 +266,7 @@
+ 
+ 	private:
+ 
+-		bool	Less_Than(HeapNodeClass<Key_Type> *op1, HeapNodeClass<Key_Type> *op2)
++		bool	Less_Than(Node_Type *op1, Node_Type *op2)
+ 		{
+ 			if (op1 == 0)
+ 			{
+@@ -279,7 +281,7 @@
+ 			return (op1->Heap_Key() < op2->Heap_Key());
+ 		}
+ 
+-		bool	Less_Than_Equal(HeapNodeClass<Key_Type> *op1, HeapNodeClass<Key_Type> *op2)
++		bool	Less_Than_Equal(Node_Type *op1, Node_Type *op2)
+ 		{
+ 			if (op1 == 0)
+ 			{
+@@ -295,7 +297,7 @@
+ 		}
+ 
+ 
+-		bool	Greater_Than(HeapNodeClass<Key_Type> *op1, HeapNodeClass<Key_Type> *op2)
++		bool	Greater_Than(Node_Type *op1, Node_Type *op2)
+ 		{
+ 			if (op1 == 0)
+ 			{
+@@ -313,7 +315,7 @@
+ 	private:
+ 
+ 		// The list of elements.
+-		HeapNodeClass<Key_Type>	**Elements;
++		Node_Type	**Elements;
+ 
+ 		// The number of allocated elements.
+ 		unsigned int					Max_Number_Of_Elements;
+--- a/wwphys/Path.cpp
++++ b/wwphys/Path.cpp
+@@ -1035,6 +1035,25 @@
+ 
+ /////////////////////////////////////////////////////////////////////////////////
+ //
++//	Get_Crossing_Range
++//
++//	Find_Intersection_X and Y only accept a plane met at 0 <= percent < 1. A plane
++// outside this range can't be, so its division can be skipped. The margin keeps
++// planes whose tiny negative percent could round to zero.
++//
++/////////////////////////////////////////////////////////////////////////////////
++static inline void
++Get_Crossing_Range (float start, float end, float *range_min, float *range_max)
++{
++	float margin	= WWMath::Fabs (end - start) * 1.0E-6F;
++	(*range_min)	= min (start, end) - margin;
++	(*range_max)	= max (start, end) + margin;
++	return ;
++}
++
++
++/////////////////////////////////////////////////////////////////////////////////
++//
+ //	Clip_Control_Point
+ //
+ /////////////////////////////////////////////////////////////////////////////////
+@@ -1047,12 +1066,30 @@
+ 	BOX_LIST &		portal_list
+ )
+ {
++	float min_x, max_x, min_y, max_y;
++	Get_Crossing_Range (start_point.X, point->X, &min_x, &max_x);
++	Get_Crossing_Range (start_point.Y, point->Y, &min_y, &max_y);
++
+ 	//
+ 	//	Loop through all the boxes we need to clip against
+ 	//
+ 	for (int index = 0; index < sector_list.Count (); index ++) {		
+ 		AABoxClass &box = *(sector_list[index]);
+ 
++		//
++		//	Most of the sectors on a route are nowhere near this point
++		//
++		float side_x1 = box.Center.X + box.Extent.X;
++		float side_x2 = box.Center.X - box.Extent.X;
++		float side_y1 = box.Center.Y + box.Extent.Y;
++		float side_y2 = box.Center.Y - box.Extent.Y;
++		bool in_range = (side_x1 >= min_x) & (side_x1 <= max_x);
++		in_range |= (side_x2 >= min_x) & (side_x2 <= max_x);
++		in_range |= (side_y1 >= min_y) & (side_y1 <= max_y);
++		in_range |= (side_y2 >= min_y) & (side_y2 <= max_y);
++		if (in_range == false) {
++			continue;
++		}
+ 
+ 		//
+ 		//	Clip the line to each of the four sides of the box (don't care about
+@@ -1072,6 +1109,8 @@
+ 				//
+ 				if (Is_Point_In_Boxes (intersect_point, portal_list) == false) {															
+ 					(*point) = intersect_point;
++					Get_Crossing_Range (start_point.X, point->X, &min_x, &max_x);
++					Get_Crossing_Range (start_point.Y, point->Y, &min_y, &max_y);
+ 				}
+ 			}
+ 		}
+--- a/wwphys/PathNode.h
++++ b/wwphys/PathNode.h
+@@ -41,7 +41,7 @@
+ #ifndef __PATHNODE_H
+ #define __PATHNODE_H
+ 
+-#include "matrix3d.h"
++#include "vector3.h"
+ #include "refcount.h"
+ #include "binheap.h"
+ #include "mempool.h"
+@@ -59,7 +59,7 @@
+ //	PathNodeClass
+ //
+ /////////////////////////////////////////////////////////////////////////
+-class PathNodeClass : public RefCountClass, public HeapNodeClass<float>, public AutoPoolClass<PathNodeClass, 512>
++class PathNodeClass final : public RefCountClass, public HeapNodeClass<float>, public AutoPoolClass<PathNodeClass, 512>
+ {
+ 	public:
+ 
+@@ -74,8 +74,7 @@
+ 				m_HeuristicCost (0),
+ 				m_TraversalCost (0),
+ 				m_OnFinalPath (false),
+-				m_EnterTransform (1),
+-				m_Transform (1),
++				m_Position (0, 0, 0),
+ 				m_HeapLocation (0),
+ 				m_InClosedList (false)	{ }
+ 
+@@ -100,12 +99,8 @@
+ 		float							Get_Traversal_Cost (void) const;
+ 		void							Set_Traversal_Cost (float cost);
+ 
+-		Vector3						Get_Position (void) const;	
+-		const Matrix3D &			Get_Transform (void) const;
+-		void							Set_Transform (const Matrix3D &tm);
+-
+-		const Matrix3D &			Get_Enter_Transform (void) const;
+-		void							Set_Enter_Transform (const Matrix3D &tm);
++		const Vector3 &			Get_Position (void) const;
++		void							Set_Position (const Vector3 &position);
+ 
+ 		bool							Is_On_Final_Path (void) const;
+ 		void							On_Final_Path (bool on_path);
+@@ -138,8 +133,7 @@
+ 		float							m_TotalCost;
+ 		float							m_HeuristicCost;
+ 		float							m_TraversalCost;
+-		Matrix3D						m_EnterTransform;
+-		Matrix3D						m_Transform;
++		Vector3						m_Position;
+ 		bool							m_OnFinalPath;
+ 		bool							m_InClosedList;
+ 		uint32						m_HeapLocation;
+@@ -185,20 +179,11 @@
+ inline void
+ PathNodeClass::Set_Traversal_Cost (float cost)				{ m_TraversalCost = cost; Eval_Total_Cost (); }
+ 
+-inline const Matrix3D &
+-PathNodeClass::Get_Transform (void) const						{ return m_Transform; }
+-
+-inline void
+-PathNodeClass::Set_Transform (const Matrix3D &tm)			{ m_Transform = tm; }
+-
+-inline Vector3
+-PathNodeClass::Get_Position (void) const						{ return m_Transform.Get_Translation (); }
+-
+-inline const Matrix3D &
+-PathNodeClass::Get_Enter_Transform (void) const				{ return m_EnterTransform; }
++inline const Vector3 &
++PathNodeClass::Get_Position (void) const						{ return m_Position; }
+ 
+ inline void
+-PathNodeClass::Set_Enter_Transform (const Matrix3D &tm)	{ m_EnterTransform = tm; }
++PathNodeClass::Set_Position (const Vector3 &position)		{ m_Position = position; }
+ 
+ inline void
+ PathNodeClass::Eval_Total_Cost (void)							{ m_TotalCost = m_HeuristicCost + m_TraversalCost; }
+--- a/wwphys/Pathfind.cpp
++++ b/wwphys/Pathfind.cpp
+@@ -179,6 +179,7 @@
+ 		//	Add this sector to our linear list (for housekeeping)
+ 		//
+ 		m_SectorList.Add (sector);
++		PathfindSectorClass::Invalidate_Portal_Data ();
+ 
+ 		//
+ 		//	For debugging purposes, add this object to our
+@@ -204,6 +205,7 @@
+ 	//
+ 	portal->Add_Ref ();
+ 	m_PortalList.Add (portal);
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 
+ 	//
+ 	//	Assign the portal a unique ID
+@@ -233,6 +235,7 @@
+ 	//
+ 	portal->Add_Ref ();
+ 	m_WaypathPortalList.Add (portal);
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 	
+ 	//
+ 	//	Assign the portal a unique ID
+@@ -334,6 +337,7 @@
+ 					//	Remove the portal from our list and free our hold on it
+ 					//
+ 					m_TemporaryPortalList.Delete (0);
++					PathfindSectorClass::Invalidate_Portal_Data ();
+ 					old_portal->Release_Ref ();
+ 				}
+ 			}
+@@ -520,12 +524,66 @@
+ 	}
+ 
+ 	cload.Close_Chunk ();
++	if (retval) Prepare_Load_Region ();
+ 	return retval;
+ }
+ 
+ 
+ ///////////////////////////////////////////////////////////////////////////
+ //
++// Prepare_Load_Region
++//
++// Start in a well-connected sector. Follow *every* outgoing link, even
++// locked doors, narrow openings and waypaths the actor cannot use. This
++// builds a superset of possible travel. No actor inside it can reach a
++// sector outside it. The reverse need not be true. Neither membership
++// nor this temporary queue is part of the map or save format.
++//
++///////////////////////////////////////////////////////////////////////////
++void
++PathfindClass::Prepare_Load_Region (void)
++{
++	PathfindSectorClass::RegionReady = false;
++	const int count = m_SectorList.Count ();
++	if (count == 0 || Get_Instance () != this) return;
++
++	PathfindSectorClass *seed = NULL;
++	for (int i = 0; i < count; ++i) {
++		PathfindSectorClass *sector = m_SectorList[i];
++		if (!sector) return;
++		sector->LoadRegion = PathfindSectorClass::OUTSIDE_REGION;
++		if (!seed || sector->Get_Portal_Count () > seed->Get_Portal_Count ()) seed = sector;
++	}
++
++	// A failed allocation or incomplete map leaves the regular solver in charge.
++	DynamicVectorClass<PathfindSectorClass *> queue (count);
++	if (queue.Length () < count || !queue.Add (seed)) return;
++	seed->LoadRegion = PathfindSectorClass::INSIDE_REGION;
++	for (int i = 0; i < queue.Count (); ++i) {
++		PathfindSectorClass *from = queue[i];
++		for (int j = 0; j < from->Get_Portal_Count (); ++j) {
++			const uint32 id = from->Get_Portal_ID (j);
++			if (id >= TEMP_PORTAL_ID_START) return;
++			if (id < WAYPATH_PORTAL_ID_START) {
++				if (id >= static_cast<uint32>(m_PortalList.Count ())) return;
++			} else if (id - WAYPATH_PORTAL_ID_START >= static_cast<uint32>(m_WaypathPortalList.Count ())) {
++				return;
++			}
++			PathfindPortalClass *portal = Peek_Portal (id);
++			if (!portal) return;
++			PathfindSectorClass *to = portal->Peek_Dest_Sector (from);
++			if (!to || to->LoadRegion == PathfindSectorClass::INSIDE_REGION) continue;
++			if (to->LoadRegion != PathfindSectorClass::OUTSIDE_REGION ||
++				queue.Count () >= count || !queue.Add (to)) return;
++			to->LoadRegion = PathfindSectorClass::INSIDE_REGION;
++		}
++	}
++	PathfindSectorClass::RegionReady = true;
++}
++
++
++///////////////////////////////////////////////////////////////////////////
++//
+ //	Save_Sector
+ //
+ ///////////////////////////////////////////////////////////////////////////
+@@ -655,6 +713,7 @@
+ 		} else {
+ 			m_WaypathPortalList.Add (portal->As_PathfindWaypathPortalClass ());
+ 		}
++		PathfindSectorClass::Invalidate_Portal_Data ();
+ 
+ 		//
+ 		//	Add the size of this portal to the pool.
+@@ -852,6 +911,7 @@
+ 	}
+ 
+ 	m_SectorList.Delete_All ();
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 
+ 	_MemoryFootprint = 0;
+ 	return ;
+@@ -898,6 +958,7 @@
+ 	m_PortalList.Delete_All ();
+ 	m_TemporaryPortalList.Delete_All ();
+ 	m_WaypathPortalList.Delete_All ();
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 
+ 	//
+ 	//	Reset the starting IDs
+@@ -1274,11 +1335,11 @@
+ 
+ /////////////////////////////////////////////////////////////////////////
+ //
+-// Peek_Portal
++// Peek_Other_Portal
+ //
+ /////////////////////////////////////////////////////////////////////////
+ PathfindPortalClass *
+-PathfindClass::Peek_Portal (int portal_index)
++PathfindClass::Peek_Other_Portal (int portal_index)
+ {
+ 	PathfindPortalClass *portal = NULL;
+ 	
+@@ -1305,8 +1366,6 @@
+ 		//
+ 		portal = m_WaypathPortalList[portal_index - WAYPATH_PORTAL_ID_START];
+ 
+-	} else if (portal_index >= 0) {
+-		portal = m_PortalList[portal_index];
+ 	}
+ 
+ 	return portal;
+@@ -1488,6 +1547,7 @@
+ 	//	Reset the portal list
+ 	//
+ 	m_WaypathPortalList.Delete_All ();	
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 	return ;
+ }
+ 
+--- a/wwphys/Pathfind.h
++++ b/wwphys/Pathfind.h
+@@ -176,6 +176,8 @@
+ 		bool							Save_Sector (ChunkSaveClass &csave, PathfindSectorClass *sector);
+ 		bool							Load_Sector (ChunkLoadClass &cload);
+ 		bool							Load_Portal (ChunkLoadClass &cload, PathfindPortalClass *portal);
++		PathfindPortalClass *	Peek_Other_Portal (int portal_index);
++		void							Prepare_Load_Region (void);
+ 
+ 		bool							Save_Culling_System (ChunkSaveClass &csave);
+ 		bool							Load_Culling_System (ChunkLoadClass &cload);
+@@ -235,5 +237,22 @@
+ }
+ 
+ 
++/////////////////////////////////////////////////////////////////////////
++// Peek_Portal
++/////////////////////////////////////////////////////////////////////////
++inline PathfindPortalClass *
++PathfindClass::Peek_Portal (int portal_index)
++{
++	//
++	//	Nearly every portal comes from the level itself
++	//
++	if (portal_index >= 0 && portal_index < WAYPATH_PORTAL_ID_START) {
++		return m_PortalList[portal_index];
++	}
++
++	return Peek_Other_Portal (portal_index);
++}
++
++
+ #endif //__PATHFIND_H
+ 
+--- a/wwphys/PathfindPortal.cpp
++++ b/wwphys/PathfindPortal.cpp
+@@ -142,6 +142,7 @@
+ PathfindPortalClass::Load_Variables (ChunkLoadClass &cload)
+ {
+ 	uint32 old_ptr_token = 0;
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 
+ 	//
+ 	//	Read all the micro chunks...
+--- a/wwphys/PathfindPortal.h
++++ b/wwphys/PathfindPortal.h
+@@ -160,6 +160,7 @@
+ PathfindPortalClass::Set_Bounding_Box (const AABoxClass &box)
+ {
+ 	m_BoundingBox = box;
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 	return ;
+ }
+ 
+@@ -169,6 +170,7 @@
+ inline void
+ PathfindPortalClass::Add_Dest_Sector (int sector_index)
+ {
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 	WWASSERT (m_DestSector1 == (uint16)-1 || m_DestSector2 == (uint16)-1);
+ 	WWASSERT (sector_index != -1);
+ 	
+--- a/wwphys/PathfindSector.cpp
++++ b/wwphys/PathfindSector.cpp
+@@ -45,6 +45,7 @@
+ #include "pathfind.h"
+ #include "waypath.h"
+ #include "pathfindportal.h"
++#include "renegade_path_width_cache.h"
+ 
+ 
+ ///////////////////////////////////////////////////////////////////////////
+@@ -88,6 +89,7 @@
+ PathfindSectorClass::Reset_Portal_List (void)
+ {	
+ 	m_PortalList.Delete_All ();	
++	Invalidate_Portal_Data ();
+ 	return ;
+ }
+ 
+@@ -181,7 +183,7 @@
+ 				uint32 portal_id = 0;				
+ 				cload.Read (&portal_id, sizeof (portal_id));
+ 				if (portal_id < PathfindClass::TEMP_PORTAL_ID_START) {
+-					m_PortalList.Add (portal_id);
++					Add_Portal (portal_id);
+ 				}
+ 			}
+ 			break;
+@@ -221,6 +223,39 @@
+ 
+ ///////////////////////////////////////////////////////////////////////////
+ //
++//	Only the original path manager uses this table. A collision or a map edit
++// sends the request through the original neighbour search. No entry pins a
++// portal, sector, or object and no level-specific state is serialized.
++//
++///////////////////////////////////////////////////////////////////////////
++namespace {
++	RenegadePath::PassageWidths PassageWidths;
++}
++
++bool PathfindSectorClass::RegionReady = false;
++
++void
++PathfindSectorClass::Invalidate_Portal_Data (void)
++{
++	PassageWidths.Invalidate ();
++	RegionReady = false;
++}
++
++bool
++PathfindSectorClass::Get_Passage_Width (int index, float *width)
++{
++	return PassageWidths.Find (this, m_PortalList[index], width);
++}
++
++void
++PathfindSectorClass::Set_Passage_Width (int index, float width)
++{
++	PassageWidths.Store (this, m_PortalList[index], width);
++}
++
++
++///////////////////////////////////////////////////////////////////////////
++//
+ //	Remove_Portal
+ //
+ ///////////////////////////////////////////////////////////////////////////
+@@ -234,6 +269,7 @@
+ 	for (int index = 0; index < m_PortalList.Count (); index ++) {
+ 		if (portal_id == m_PortalList[index]) {
+ 			m_PortalList.Delete (index);
++			Invalidate_Portal_Data ();
+ 			break;
+ 		}
+ 	}
+@@ -347,22 +383,8 @@
+ 		//	Check to see if the waypath is one-way, if so we need to make sure
+ 		// the portal we are testing is "ahead" of the portal 
+ 		//
+-		WaypathClass *waypath = PathfindClass::Get_Instance ()->Find_Waypath (WaypathID);
+-		if (waypath != NULL && waypath->Get_Flag (WaypathClass::FLAG_TWO_WAY) == false) {
+-			
+-			//
+-			//	Check to see if the portal we entered is "ahead" of the portal
+-			// we are testing
+-			//
+-			for (int index = 0; index < m_PortalList.Count (); index ++) {
+-				if (m_PortalList[index] == last_portal->Get_ID ()) {
+-					retval = true;
+-					break;
+-				} else if (m_PortalList[index] == test_portal->Get_ID ()) {
+-					break;
+-				}
+-			}
+-			
++		if (Is_One_Way ()) {
++			retval = Is_Portal_Ahead (last_portal, test_portal);
+ 		} else {
+ 			
+ 			//
+@@ -377,3 +399,44 @@
+ }
+ 
+ 
++///////////////////////////////////////////////////////////////////////////
++//
++//	Is_One_Way
++//
++///////////////////////////////////////////////////////////////////////////
++bool
++PathfindWaypathSectorClass::Is_One_Way (void) const
++{
++	WaypathClass *waypath = PathfindClass::Get_Instance ()->Find_Waypath (WaypathID);
++	return (waypath != NULL && waypath->Get_Flag (WaypathClass::FLAG_TWO_WAY) == false);
++}
++
++
++///////////////////////////////////////////////////////////////////////////
++//
++//	Is_Portal_Ahead
++//
++///////////////////////////////////////////////////////////////////////////
++bool
++PathfindWaypathSectorClass::Is_Portal_Ahead
++(
++	PathfindPortalClass *last_portal,
++	PathfindPortalClass *test_portal
++) const
++{
++	//
++	//	Check to see if the portal we entered is "ahead" of the portal
++	// we are testing
++	//
++	for (int index = 0; index < m_PortalList.Count (); index ++) {
++		if (m_PortalList[index] == last_portal->Get_ID ()) {
++			return true;
++		} else if (m_PortalList[index] == test_portal->Get_ID ()) {
++			break;
++		}
++	}
++
++	return false;
++}
++
++
+--- a/wwphys/PathfindSector.h
++++ b/wwphys/PathfindSector.h
+@@ -105,6 +105,22 @@
+ 	//
+ 	int						Get_Portal_Count (void);
+ 	PathfindPortalClass *Peek_Portal (int index);
++	uint32					Get_Portal_ID (int index) const	{ return m_PortalList[index]; }
++
++	//
++	//	Width of each portal once its neighbours in this sector are joined to it.
++	// The path solver fills these in on demand. Anything that changes a portal's
++	// box, a sector's portal list or the meaning of a portal ID must call
++	// Invalidate_Portal_Data.
++	//
++	static void				Invalidate_Portal_Data (void);
++	static bool Known_Disconnected (const PathfindSectorClass *start, const PathfindSectorClass *dest)
++	{
++		return RegionReady && start && dest &&
++			start->LoadRegion == INSIDE_REGION && dest->LoadRegion == OUTSIDE_REGION;
++	}
++	bool						Get_Passage_Width (int index, float *width);
++	void						Set_Passage_Width (int index, float width);
+ 
+ 	//
+ 	//	Validity managment
+@@ -132,6 +148,10 @@
+ 	bool									m_IsValid;
+ 
+ private:
++	friend class PathfindClass;
++	enum LoadMark : unsigned char { UNKNOWN_REGION, INSIDE_REGION, OUTSIDE_REGION };
++	LoadMark LoadRegion = UNKNOWN_REGION;
++	static bool RegionReady;
+ 
+ 	//////////////////////////////////////////////////////////////////////
+ 	//	Private methods
+@@ -161,6 +181,7 @@
+ PathfindSectorClass::Add_Portal (uint32 portal_id)
+ {
+ 	m_PortalList.Add (portal_id);
++	Invalidate_Portal_Data ();
+ 	return ;
+ }
+ 
+@@ -221,6 +242,13 @@
+ 	//	From PathfindSectorClass
+ 	//
+ 	bool					Can_Access_Portal (PathfindPortalClass *last_portal, PathfindPortalClass *test_portal);
++
++	//
++	//	The two halves of Can_Access_Portal, so that a loop over the portals only
++	// has to look the waypath up once.
++	//
++	bool					Is_One_Way (void) const;
++	bool					Is_Portal_Ahead (PathfindPortalClass *last_portal, PathfindPortalClass *test_portal) const;
+ 	bool					Save (ChunkSaveClass &csave);
+ 	bool					Load (ChunkLoadClass &cload);		
+ 
+--- a/wwphys/pathfind.h
++++ b/wwphys/pathfind.h
+@@ -176,6 +176,8 @@
+ 		bool							Save_Sector (ChunkSaveClass &csave, PathfindSectorClass *sector);
+ 		bool							Load_Sector (ChunkLoadClass &cload);
+ 		bool							Load_Portal (ChunkLoadClass &cload, PathfindPortalClass *portal);
++		PathfindPortalClass *	Peek_Other_Portal (int portal_index);
++		void							Prepare_Load_Region (void);
+ 
+ 		bool							Save_Culling_System (ChunkSaveClass &csave);
+ 		bool							Load_Culling_System (ChunkLoadClass &cload);
+@@ -235,5 +237,22 @@
+ }
+ 
+ 
++/////////////////////////////////////////////////////////////////////////
++// Peek_Portal
++/////////////////////////////////////////////////////////////////////////
++inline PathfindPortalClass *
++PathfindClass::Peek_Portal (int portal_index)
++{
++	//
++	//	Nearly every portal comes from the level itself
++	//
++	if (portal_index >= 0 && portal_index < WAYPATH_PORTAL_ID_START) {
++		return m_PortalList[portal_index];
++	}
++
++	return Peek_Other_Portal (portal_index);
++}
++
++
+ #endif //__PATHFIND_H
+ 
+--- a/wwphys/pathfindportal.h
++++ b/wwphys/pathfindportal.h
+@@ -160,6 +160,7 @@
+ PathfindPortalClass::Set_Bounding_Box (const AABoxClass &box)
+ {
+ 	m_BoundingBox = box;
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 	return ;
+ }
+ 
+@@ -169,6 +170,7 @@
+ inline void
+ PathfindPortalClass::Add_Dest_Sector (int sector_index)
+ {
++	PathfindSectorClass::Invalidate_Portal_Data ();
+ 	WWASSERT (m_DestSector1 == (uint16)-1 || m_DestSector2 == (uint16)-1);
+ 	WWASSERT (sector_index != -1);
+ 	
+--- a/wwphys/pathfindsector.h
++++ b/wwphys/pathfindsector.h
+@@ -105,6 +105,22 @@
+ 	//
+ 	int						Get_Portal_Count (void);
+ 	PathfindPortalClass *Peek_Portal (int index);
++	uint32					Get_Portal_ID (int index) const	{ return m_PortalList[index]; }
++
++	//
++	//	Width of each portal once its neighbours in this sector are joined to it.
++	// The path solver fills these in on demand. Anything that changes a portal's
++	// box, a sector's portal list or the meaning of a portal ID must call
++	// Invalidate_Portal_Data.
++	//
++	static void				Invalidate_Portal_Data (void);
++	static bool Known_Disconnected (const PathfindSectorClass *start, const PathfindSectorClass *dest)
++	{
++		return RegionReady && start && dest &&
++			start->LoadRegion == INSIDE_REGION && dest->LoadRegion == OUTSIDE_REGION;
++	}
++	bool						Get_Passage_Width (int index, float *width);
++	void						Set_Passage_Width (int index, float width);
+ 
+ 	//
+ 	//	Validity managment
+@@ -132,6 +148,10 @@
+ 	bool									m_IsValid;
+ 
+ private:
++	friend class PathfindClass;
++	enum LoadMark : unsigned char { UNKNOWN_REGION, INSIDE_REGION, OUTSIDE_REGION };
++	LoadMark LoadRegion = UNKNOWN_REGION;
++	static bool RegionReady;
+ 
+ 	//////////////////////////////////////////////////////////////////////
+ 	//	Private methods
+@@ -161,6 +181,7 @@
+ PathfindSectorClass::Add_Portal (uint32 portal_id)
+ {
+ 	m_PortalList.Add (portal_id);
++	Invalidate_Portal_Data ();
+ 	return ;
+ }
+ 
+@@ -221,6 +242,13 @@
+ 	//	From PathfindSectorClass
+ 	//
+ 	bool					Can_Access_Portal (PathfindPortalClass *last_portal, PathfindPortalClass *test_portal);
++
++	//
++	//	The two halves of Can_Access_Portal, so that a loop over the portals only
++	// has to look the waypath up once.
++	//
++	bool					Is_One_Way (void) const;
++	bool					Is_Portal_Ahead (PathfindPortalClass *last_portal, PathfindPortalClass *test_portal) const;
+ 	bool					Save (ChunkSaveClass &csave);
+ 	bool					Load (ChunkLoadClass &cload);		
+ 
+--- a/wwphys/pathnode.h
++++ b/wwphys/pathnode.h
+@@ -41,7 +41,7 @@
+ #ifndef __PATHNODE_H
+ #define __PATHNODE_H
+ 
+-#include "matrix3d.h"
++#include "vector3.h"
+ #include "refcount.h"
+ #include "binheap.h"
+ #include "mempool.h"
+@@ -59,7 +59,7 @@
+ //	PathNodeClass
+ //
+ /////////////////////////////////////////////////////////////////////////
+-class PathNodeClass : public RefCountClass, public HeapNodeClass<float>, public AutoPoolClass<PathNodeClass, 512>
++class PathNodeClass final : public RefCountClass, public HeapNodeClass<float>, public AutoPoolClass<PathNodeClass, 512>
+ {
+ 	public:
+ 
+@@ -74,8 +74,7 @@
+ 				m_HeuristicCost (0),
+ 				m_TraversalCost (0),
+ 				m_OnFinalPath (false),
+-				m_EnterTransform (1),
+-				m_Transform (1),
++				m_Position (0, 0, 0),
+ 				m_HeapLocation (0),
+ 				m_InClosedList (false)	{ }
+ 
+@@ -100,12 +99,8 @@
+ 		float							Get_Traversal_Cost (void) const;
+ 		void							Set_Traversal_Cost (float cost);
+ 
+-		Vector3						Get_Position (void) const;	
+-		const Matrix3D &			Get_Transform (void) const;
+-		void							Set_Transform (const Matrix3D &tm);
+-
+-		const Matrix3D &			Get_Enter_Transform (void) const;
+-		void							Set_Enter_Transform (const Matrix3D &tm);
++		const Vector3 &			Get_Position (void) const;
++		void							Set_Position (const Vector3 &position);
+ 
+ 		bool							Is_On_Final_Path (void) const;
+ 		void							On_Final_Path (bool on_path);
+@@ -138,8 +133,7 @@
+ 		float							m_TotalCost;
+ 		float							m_HeuristicCost;
+ 		float							m_TraversalCost;
+-		Matrix3D						m_EnterTransform;
+-		Matrix3D						m_Transform;
++		Vector3						m_Position;
+ 		bool							m_OnFinalPath;
+ 		bool							m_InClosedList;
+ 		uint32						m_HeapLocation;
+@@ -185,20 +179,11 @@
+ inline void
+ PathNodeClass::Set_Traversal_Cost (float cost)				{ m_TraversalCost = cost; Eval_Total_Cost (); }
+ 
+-inline const Matrix3D &
+-PathNodeClass::Get_Transform (void) const						{ return m_Transform; }
+-
+-inline void
+-PathNodeClass::Set_Transform (const Matrix3D &tm)			{ m_Transform = tm; }
+-
+-inline Vector3
+-PathNodeClass::Get_Position (void) const						{ return m_Transform.Get_Translation (); }
+-
+-inline const Matrix3D &
+-PathNodeClass::Get_Enter_Transform (void) const				{ return m_EnterTransform; }
++inline const Vector3 &
++PathNodeClass::Get_Position (void) const						{ return m_Position; }
+ 
+ inline void
+-PathNodeClass::Set_Enter_Transform (const Matrix3D &tm)	{ m_EnterTransform = tm; }
++PathNodeClass::Set_Position (const Vector3 &position)		{ m_Position = position; }
+ 
+ inline void
+ PathNodeClass::Eval_Total_Cost (void)							{ m_TotalCost = m_HeuristicCost + m_TraversalCost; }
+--- a/wwphys/pathsolve.cpp
++++ b/wwphys/pathsolve.cpp
+@@ -350,7 +350,7 @@
+ 		//	Pop the least cost path 'node' from the open list and process
+ 		// all of its adjacent sectors.
+ 		//
+-		PathNodeClass *node = (PathNodeClass *)m_BinaryHeap.Remove_Min ();
++		PathNodeClass *node = m_BinaryHeap.Remove_Min ();
+ 
+ 		//
+ 		//	Have we found our path?
+@@ -474,6 +474,24 @@
+ 		return ;
+ 	}
+ 
++	if (PathfindSectorClass::Known_Disconnected (m_StartSector, m_DestSector)) {
++		m_State = ERROR_NO_PATH;
++		return;
++	}
++
++	if (m_StartSector == m_DestSector) {
++
++		//
++		//	If the start and destination are the same
++		// sector, then we can just beeline.
++		//
++		m_State = SOLVED_PATH;
++		m_Path.Reset_Active ();
++		m_Path.Add (PathDataStruct (NULL, m_StartPos));
++		m_Path.Add (PathDataStruct (NULL, m_DestPos));
++		return ;
++	}
++
+ 	//
+ 	//	Create a set of path 'nodes' that represent all the portals of the
+ 	//	starting sector.
+@@ -494,16 +512,6 @@
+ 			dest_point.Z = portal_box.Center.Z - (portal_box.Extent.Z - 0.1F);
+ 
+ 			//
+-			//	Determine how we should be facing when we enter the portal.
+-			//
+-			Vector3 x_vector = dest_point - m_StartPos;
+-			Vector3 y_vector;
+-			Vector3 z_vector (0, 0, 1);
+-			x_vector.Normalize ();
+-			y_vector = Vector3::Cross_Product (x_vector, z_vector);
+-			Matrix3D ending_tm (x_vector, y_vector, z_vector, dest_point);
+-
+-			//
+ 			//	Sumbit a node for this portal
+ 			//
+ 			if (Does_Object_Have_Access_To_Portal (portal)) {
+@@ -511,27 +519,13 @@
+ 									NULL,
+ 									portal,
+ 									portal->Peek_Dest_Sector (m_StartSector),
+-									Matrix3D (m_StartPos),
+-									ending_tm);
++									m_StartPos,
++									dest_point);
+ 			}
+ 		}
+ 	}
+ 
+-	if (m_StartSector == m_DestSector) {
+-
+-		//
+-		//	If the start and destination are the same
+-		// sector, then we can just beeline.
+-		//
+-		m_State = SOLVED_PATH;
+-		m_Path.Delete_All ();
+-		m_Path.Add (PathDataStruct (NULL, m_StartPos));
+-		m_Path.Add (PathDataStruct (NULL, m_DestPos));
+-
+-	} else {
+-		m_State = THINKING;
+-	}
+-
++	m_State = THINKING;
+ 	return ;
+ }
+ 
+@@ -736,17 +730,13 @@
+ (
+ 	const PathObjectClass &	object,
+ 	PathfindSectorClass *	sector,
+-	PathfindPortalClass *	portal
++	int							portal_index,
++	PathfindPortalClass *	portal,
++	const AABoxClass &		portal_box
+ )
+ {
+ 	bool retval = false;
+ 
+-	AABoxClass portal_box;
+-	AABoxClass obj_box;
+-
+-	portal->Get_Bounding_Box (portal_box);
+-	object.Get_Collision_Box (obj_box);
+-
+ 	float min_pos = 0;
+ 	float max_pos = 0;
+ 	if (portal_box.Extent.X > portal_box.Extent.Y) {
+@@ -769,7 +759,12 @@
+ 		// find any adjacent portals that might pass through a different
+ 		// sector but would end up in the correct sector.  We will combine
+ 		// the total length of these portals and see if the object fits...
++		//	That length only depends on the level, so the sector remembers it.
+ 		//
++		float passage_width = 0;
++		if (sector->Get_Passage_Width (portal_index, &passage_width)) {
++			return (object.Get_Width () <= passage_width);
++		}
+ 
+ 		PathfindSectorClass *dest_sector = portal->Peek_Dest_Sector (sector);
+ 
+@@ -826,6 +821,8 @@
+ 				retval = true;
+ 			}
+ 		}
++
++		sector->Set_Passage_Width (portal_index, max_pos - min_pos);
+ 	}
+ 
+ 	return retval;
+@@ -878,10 +875,11 @@
+ bool
+ PathSolveClass::Can_Object_Go_Through_Portal
+ (
+-	const Matrix3D &			current_tm,
++	const Vector3 &			curr_pos,
+ 	PathfindSectorClass *	sector,
++	int							portal_index,
+ 	PathfindPortalClass *	portal,
+-	Matrix3D *					ending_tm
++	Vector3 *					dest_point
+ )
+ {
+ 	bool retval = false;
+@@ -897,33 +895,24 @@
+ 	//	Can we fit through this portal?
+ 	//
+ 	if (	portal->Does_Size_Matter () == false ||
+-			::Does_Object_Fit_Through_Portal (m_PathObject, sector, portal))
++			::Does_Object_Fit_Through_Portal (m_PathObject, sector, portal_index, portal, portal_box))
+ 	{
+ 		//
+ 		//	Find where we should enter the portal...
+ 		//
+-		Vector3 curr_pos		= current_tm.Get_Translation ();
+-		Vector3 dest_point	= curr_pos;
++		(*dest_point) = curr_pos;
+ 
+ 		if (portal->As_PathfindActionPortalClass () != NULL) {
+-			dest_point = portal_box.Center;
+-			//::Clip_Point (&dest_point, portal_box, m_PathObject.Get_Width ());
++			(*dest_point) = portal_box.Center;
++			//::Clip_Point (dest_point, portal_box, m_PathObject.Get_Width ());
+ 		} else {
+-			::Clip_Point (&dest_point, portal_box, m_PathObject.Get_Width () * 2);
++			::Clip_Point (dest_point, portal_box, m_PathObject.Get_Width () * 2);
+ 		}
+ 
+-		dest_point.Z = portal_box.Center.Z - (portal_box.Extent.Z - 0.1F);
+-
+ 		//
+-		//	Calculate a complete transform for the portal enter position
++		//	Only the position is kept. Nothing in the solver reads a facing.
+ 		//
+-		Vector3 x_vector = dest_point - curr_pos;
+-		Vector3 y_vector;
+-		Vector3 z_vector (0, 0, 1);
+-		x_vector.Normalize ();
+-		y_vector = Vector3::Cross_Product (x_vector, z_vector);
+-
+-		ending_tm->Set (x_vector, y_vector, z_vector, dest_point);
++		dest_point->Z = portal_box.Center.Z - (portal_box.Extent.Z - 0.1F);
+ 		retval = true;
+ 	}
+ 
+@@ -1016,18 +1005,30 @@
+ {
+ 	PathfindSectorClass *sector		= node->Peek_Sector ();
+ 	PathfindPortalClass *last_portal = node->Peek_Portal ();
+-	const Matrix3D &current_tm			= node->Get_Transform ();
++	const Vector3 &current_pos			= node->Get_Position ();
++
++	//
++	//	A one-way waypath only leads to the portals ahead of the last one. Look the
++	// waypath up once, it can't change while we loop.
++	//
++	PathfindWaypathSectorClass *one_way_sector = sector->As_PathfindWaypathSectorClass ();
++	if (one_way_sector != NULL && one_way_sector->Is_One_Way () == false) {
++		one_way_sector = NULL;
++	}
+ 
+ 	//
+ 	//	Loop over all the portals that this sector has access to
+ 	//
++	PathfindClass *pathfind = PathfindClass::Get_Instance ();
+ 	for (int index = 0; index < sector->Get_Portal_Count (); index ++) {
+-		PathfindPortalClass *portal = sector->Peek_Portal (index);
++		PathfindPortalClass *portal = pathfind->Peek_Portal (sector->Get_Portal_ID (index));
+ 
+ 		//
+ 		//	Don't process any portals we can't get to from the current portal
+ 		//
+-		if (sector->Can_Access_Portal (last_portal, portal)) {
++		if (	portal != last_portal &&
++				(one_way_sector == NULL || one_way_sector->Is_Portal_Ahead (last_portal, portal)))
++		{
+ 
+ 			//
+ 			//	Get this portal's destination
+@@ -1039,15 +1040,25 @@
+ 				//	Determine if we can pass through this portal, and if so where
+ 				// we should pass through...
+ 				//
+-				Matrix3D ending_tm (1);
+-				if (	Does_Object_Have_Access_To_Portal (portal) &&
+-						Can_Object_Go_Through_Portal (current_tm, sector, portal, &ending_tm))
++				if (!Does_Object_Have_Access_To_Portal (portal)) continue;
++
++				// Submit_Node only replaces a strictly more expensive route to
++				// this portal. Horizontal distance and the vehicle surcharge
++				// cannot reduce the cost, even for a zero-length crossing.
++				const int open = portal->Get_Heap_Location ();
++				const PathNodeClass *best = open > 0
++					? m_BinaryHeap.Peek_Node (open)
++					: portal->m_ClosedListPtr;
++				if (best && best->Get_Traversal_Cost () <= node->Get_Traversal_Cost ()) continue;
++
++				Vector3 dest_pos;
++				if (Can_Object_Go_Through_Portal (current_pos, sector, index, portal, &dest_pos))
+ 				{
+ 					//
+ 					//	Submit a new node for the destination sector
+ 					//
+ 					Submit_Node (node->Get_Traversal_Cost (), node, portal,
+-						dest_sector, current_tm, ending_tm);
++						dest_sector, current_pos, dest_pos);
+ 				}
+ 			}
+ 		}
+@@ -1129,13 +1140,10 @@
+ 	PathNodeClass *			current_node,
+ 	PathfindPortalClass *	portal,
+ 	PathfindSectorClass *	dest_sector,
+-	const Matrix3D &			current_tm,
+-	const Matrix3D &			ending_tm
++	const Vector3 &			current_pos,
++	const Vector3 &			dest_pos
+ )
+ {
+-	const Vector3 &current_pos = current_tm.Get_Translation ();
+-	const Vector3 &dest_pos		= ending_tm.Get_Translation ();
+-
+ 	//
+ 	//	Calculate the total traversal cost for this path.
+ 	//
+@@ -1145,11 +1153,11 @@
+ 
+ 	float current_traversal_cost	= traversal_cost + dest_dist;
+ 
+-	//
+-	//	Calculate the heuristic for this portal
+-	//
+-	float heuristic_cost = ::Calculate_Heuristic_Cost (m_PathObject, *portal, *dest_sector,
+-										dest_pos, m_DestPos);
++	// Only insertions and cheaper routes need a heuristic. This is a
++	// distance estimate. Only traversal costs decide the comparison.
++	const auto heuristic_cost = [&]() {
++		return ::Calculate_Heuristic_Cost (m_PathObject, *portal, *dest_sector, dest_pos, m_DestPos);
++	};
+ 
+ 	//
+ 	//	Try to keep vehicles from taking one-way portals
+@@ -1165,7 +1173,7 @@
+ 	//
+ 	int open_index = portal->Get_Heap_Location ();
+ 	if (open_index > 0) {
+-		PathNodeClass *open_version = (PathNodeClass *)m_BinaryHeap.Peek_Node (open_index);
++		PathNodeClass *open_version = m_BinaryHeap.Peek_Node (open_index);
+ 
+ 		//
+ 		//	If the traversal cost is lower from our current 'path', then
+@@ -1176,8 +1184,8 @@
+ 			open_version->Set_Sector (dest_sector);
+ 			open_version->Set_Parent_Node (current_node);
+ 			open_version->Set_Traversal_Cost (current_traversal_cost);
+-			open_version->Set_Transform (ending_tm);
+-			open_version->Set_Heuristic_Cost (heuristic_cost);
++			open_version->Set_Position (dest_pos);
++			open_version->Set_Heuristic_Cost (heuristic_cost ());
+ 
+ 			m_BinaryHeap.Percolate_Up (open_index);
+ 		}
+@@ -1200,8 +1208,8 @@
+ 				closed_version->Set_Sector (dest_sector);
+ 				closed_version->Set_Parent_Node (current_node);
+ 				closed_version->Set_Traversal_Cost (current_traversal_cost);
+-				closed_version->Set_Transform (ending_tm);
+-				closed_version->Set_Heuristic_Cost (heuristic_cost);
++				closed_version->Set_Position (dest_pos);
++				closed_version->Set_Heuristic_Cost (heuristic_cost ());
+ 
+ 				m_BinaryHeap.Insert (closed_version);
+ 			}
+@@ -1221,8 +1229,8 @@
+ 			//	Calculate the path's total traversal cost
+ 			//
+ 			new_node->Set_Traversal_Cost (current_traversal_cost);
+-			new_node->Set_Transform (ending_tm);
+-			new_node->Set_Heuristic_Cost (heuristic_cost);
++			new_node->Set_Position (dest_pos);
++			new_node->Set_Heuristic_Cost (heuristic_cost ());
+ 
+ 			//
+ 			//	Insert this node into the open list
+@@ -1495,14 +1503,14 @@
+ void
+ PathSolveClass::Post_Process_Path (void)
+ {
+-	m_Path.Delete_All ();
++	m_Path.Reset_Active ();
+ 
+ 	//
+-	//	Build a list of the nodes (in order) the path passes through.
++	//	Build a list of the nodes the path passes through, last node first.
+ 	//
+ 	temp_node_list.Reset_Active();
+ 	for (PathNodeClass *node = m_CompletedNode; node != NULL; node = node->Peek_Parent_Node ()) {
+-		temp_node_list.Add_Head (node);
++		temp_node_list.Add (node);
+ 	}
+ 
+ 
+@@ -1513,7 +1521,7 @@
+ 	m_Path[m_Path.Count () - 1].m_SectorCenter = m_StartSector->Get_Bounding_Box ().Center;
+ 	m_Path[m_Path.Count () - 1].m_SectorExtent = m_StartSector->Get_Bounding_Box ().Extent;
+ 
+-	for (int index = 0; index < temp_node_list.Count (); index ++) {
++	for (int index = temp_node_list.Count () - 1; index >= 0; index --) {
+ 
+ 		PathNodeClass *node				= temp_node_list[index];
+ 		PathfindPortalClass *portal	= node->Peek_Portal ();
+--- a/wwphys/pathsolve.h
++++ b/wwphys/pathsolve.h
+@@ -190,7 +190,7 @@
+ 
+ 	void		Resolve_Path (unsigned int milliseconds);
+ 	void		Process_Portals (PathNodeClass *node);
+-	void		Submit_Node (float traversal_cost, PathNodeClass *current_node, PathfindPortalClass *portal, PathfindSectorClass *dest_sector, const Matrix3D &current_tm, const Matrix3D &ending_tm);
++	void		Submit_Node (float traversal_cost, PathNodeClass *current_node, PathfindPortalClass *portal, PathfindSectorClass *dest_sector, const Vector3 &current_pos, const Vector3 &dest_pos);
+ 	
+ 	void		Reset_Lists (void);
+ 
+@@ -206,7 +206,7 @@
+ 	//	Portal access
+ 	//
+ 	bool		Does_Object_Have_Access_To_Portal (PathfindPortalClass *portal);
+-	bool		Can_Object_Go_Through_Portal (const Matrix3D &current_tm, PathfindSectorClass *sector, PathfindPortalClass *portal, Matrix3D *ending_tm);
++	bool		Can_Object_Go_Through_Portal (const Vector3 &curr_pos, PathfindSectorClass *sector, int portal_index, PathfindPortalClass *portal, Vector3 *dest_point);
+ 
+ 	//
+ 	// Distributed (multi-frame solve) methods
+@@ -239,7 +239,7 @@
+ 	PathfindSectorClass *						m_DestSector;
+ 	
+ 	DynamicVectorClass<PathNodeClass *>		m_NodeList;
+-	BinaryHeapClass<float>						m_BinaryHeap;
++	BinaryHeapClass<float, PathNodeClass>	m_BinaryHeap;
+ 
+ 	PathNodeClass *								m_CompletedNode;
+ 	PATHPOINT_LIST									m_Path;

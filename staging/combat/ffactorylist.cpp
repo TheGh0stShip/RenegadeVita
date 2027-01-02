@@ -191,7 +191,12 @@ FileClass * FileFactoryListClass::Get_File( char const *filename )
 void FileFactoryListClass::Return_File( FileClass *file )
 {
 	// This is kinda bad. Just return it to the first one.  (Since they all do the same thing)
-	FactoryList[0]->Return_File( file );
+	// The temporary factory can be the only one left.
+	if ( FactoryList.Count() > 0 ) {
+		FactoryList[0]->Return_File( file );
+	} else if ( TempFactory != NULL ) {
+		TempFactory->Return_File( file );
+	}
 }
 
 

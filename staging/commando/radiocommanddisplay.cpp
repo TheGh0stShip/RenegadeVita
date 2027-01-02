@@ -66,6 +66,7 @@
 float					RadioCommandDisplayClass::DisplayTimer		= 0.0F;
 bool					RadioCommandDisplayClass::IsDisplayed		= false;
 TextWindowClass *	RadioCommandDisplayClass::TextWindow		= NULL;
+static int DisplayedPage = -1;
 
 
 
@@ -240,6 +241,7 @@ RadioCommandDisplayClass::Display (bool onoff, DISPLAY_TYPE type)
 	//
 	if (onoff) {
 		Update (type);
+		DisplayedPage = type;
 	}
 
 	//
@@ -344,6 +346,17 @@ RadioCommandDisplayClass::Check_Keys (void)
 						}
 					}					
 				}				
+			}
+		} else {
+
+			//
+			//	Keep the page in step with the keys that would send from it
+			//
+			int page = is_key_down[DISPLAY_CMDS_03] ? DISPLAY_CMDS_03 :
+				(is_key_down[DISPLAY_CMDS_02] ? DISPLAY_CMDS_02 : DISPLAY_CMDS_01);
+			if (page != DisplayedPage) {
+				Update ((DISPLAY_TYPE)page);
+				DisplayedPage = page;
 			}
 		}
 

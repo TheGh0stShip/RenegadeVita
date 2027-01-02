@@ -244,6 +244,7 @@ void ScriptImpClass::Set_Parameters_String(const char* params)
 		Get_Name(), params);
 
 	char* working = strdup(params);
+	if (!working) return;
 
 	if ( strlen( working ) && working[ strlen( working ) - 1 ] == '\n' ) {
 		working[ strlen( working ) - 1 ] = 0;
@@ -258,6 +259,7 @@ void ScriptImpClass::Set_Parameters_String(const char* params)
 	}
 
 	if (count == 0) {
+		free(working);
 		return;
 	}
 
@@ -314,29 +316,18 @@ void ScriptImpClass::Set_Parameters_String(const char* params)
 
 void ScriptImpClass::Get_Parameters_String(char* buffer, unsigned int size)
 {
+	if (!size) return;
 	assert(buffer != NULL);
 
-	buffer[0] = '\0';
-
-	// Build parameter string (comma seperated)
-	int count = Get_Parameter_Count();
-	int i = 0;
-	unsigned int stringLen = 0;
-
-	while ((i < count) && (stringLen < size)) {
-		if (i > 0) {
-			stringLen++;
-			strcat(buffer, ",");
-		}
-
-		const char* param = Get_Parameter(i);
-		stringLen += strlen(param);
-
-		if (stringLen <= size) {
-			strcat(buffer, param);
-			i++;
-		}
+	// Preserve empty fields and the terminating byte. A full buffer
+	// signals an oversized string to the one-byte chunk writer.
+	unsigned int used = 0;
+	for (int i = 0; i < Get_Parameter_Count() && used < size - 1; ++i) {
+		if (i > 0) buffer[used++] = ',';
+		const char *arg = Get_Parameter(i);
+		while (*arg && used < size - 1) buffer[used++] = *arg++;
 	}
+	buffer[used] = '\0';
 }
 
 

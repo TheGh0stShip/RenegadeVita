@@ -93,10 +93,31 @@ cWinEvent::Init(int winner, int loser, bool is_cycle_over)
 }
 
 //-----------------------------------------------------------------------------
+//
+// Repeats the result for one client that joined with the finished map loaded.
+// The others have it already and are counting down to the next map.
+//
+void
+cWinEvent::Init_For_Client(int client_id, int winner, bool is_cycle_over)
+{
+	WWASSERT(cNetwork::I_Am_Server());
+
+	Winner			= winner;
+	Loser				= client_id;
+	IsMapCycleOver	= is_cycle_over;
+
+	WWASSERT(The_Game() != NULL);
+	HostedGameNumber = The_Game()->Get_Hosted_Game_Number();
+
+	Set_Object_Dirty_Bit(client_id, BIT_CREATION, true);
+}
+
+//-----------------------------------------------------------------------------
 void
 cWinEvent::Act(void)
 {
 	if (IS_MISSION || !GameModeManager::Find("Combat")->Is_Active()) {
+		Set_Delete_Pending();
 		return;
 	}
 
@@ -198,26 +219,21 @@ cWinEvent::Import_Creation(BitStreamClass & packet)
 	packet.Get_Wide_Terminated_String(mvp_name.Get_Buffer(256), 256, true);
 	packet.Get(mvp_count);
 
-	//TSS092601
-	WWASSERT(The_Game() != NULL);
+#ifndef MULTIPLAYERDEMO
+	ULONG mod_name_crc = packet.Get(mod_name_crc);
+	ULONG map_name_crc = packet.Get(map_name_crc);
+#endif
 
-	//
-	// This is just causing no end of trouble so I'm going to simplify it.
-	// The host has no business sending win events to people not in the same game anyway. ST - 1/18/2002 2:33PM
-	//
-#pragma message("(TSS) Could this be causing problems?")
-	The_Game()->Set_Hosted_Game_Number(HostedGameNumber + 1);
-#if (0)
-	if (HostedGameNumber != The_Game()->Get_Hosted_Game_Number())
-	{
+	// Consume the whole event, including both CRCs. A retransmitted
+	// result must not change the chosen next map or restart intermission.
+	const unsigned next_round = static_cast<unsigned>(HostedGameNumber) + 1u;
+	if (packet.Has_Read_Error() || !The_Game() ||
+		(The_Game()->IsIntermission.Is_True() &&
+		 static_cast<unsigned>(The_Game()->Get_Hosted_Game_Number()) == next_round)) {
+		Set_Delete_Pending();
 		return;
 	}
-	else
-	{
-		The_Game()->Increment_Hosted_Game_Number();//TSS092901
-	}
-#endif //(0)
-
+	The_Game()->Set_Hosted_Game_Number(static_cast<int>(next_round));
 	The_Game()->Set_Winner_ID(Winner);
 	The_Game()->Set_Win_Type((cGameData::WinTypeEnum) win_type);
 	The_Game()->Set_Game_Duration_S(duration_s);
@@ -225,9 +241,6 @@ cWinEvent::Import_Creation(BitStreamClass & packet)
 	The_Game()->Set_Mvp_Count(mvp_count);
 
 #ifndef MULTIPLAYERDEMO
-	ULONG mod_name_crc = packet.Get(mod_name_crc);
-	ULONG map_name_crc = packet.Get(map_name_crc);
-
 	//
 	//	Try to find the map from its CRC
 	//

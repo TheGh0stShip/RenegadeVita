@@ -1,0 +1,79 @@
+--- a/commando/DlgMPTeamSelect.cpp
++++ b/commando/DlgMPTeamSelect.cpp
+@@ -55,6 +55,9 @@
+ #include <wwtranslatedb\translatedb.h>
+ #include "modpackagemgr.h"
+ #include "gameinitmgr.h"
++#if defined(RENEGADE_VITA_LAN_FRONTEND)
++#include "dialogmgr.h"
++#endif
+ 
+ 
+ #if !defined(RENEGADE_VITA_LAN_FRONTEND)
+@@ -334,6 +337,9 @@
+ 		{
+ 		start->Show(true);
+ 		start->Enable(true);
++		// Confirm with Cross. Keep both team lists available via Tab.
++		LastFocusControl = start;
++		if (Is_Active()) start->Set_Focus();
+ 		}
+ 
+ 	// Team selection must be confirmed before returning to gameplay.
+@@ -398,6 +404,28 @@
+ 		}
+ 	}
+ 
++#if defined(RENEGADE_VITA_LAN_FRONTEND)
++bool DlgMPTeamSelect::On_Key_Down(uint32 key, uint32 data)
++	{
++	// Follow the row on screen (GDI, Auto, Nod) without moving the
++	// confirmation button. Leave list navigation and locked teams alone.
++	if (mCanChoose && (key == VK_LEFT || key == VK_RIGHT) &&
++		DialogMgrClass::Get_Capture() == NULL &&
++		DialogMgrClass::Get_Focus() == Get_Dlg_Item(IDC_STARTGAME))
++		{
++		if (!(data & 0x40000000U))
++			{
++			const int choices[] = { PLAYERTYPE_GDI, PLAYERTYPE_RENEGADE, PLAYERTYPE_NOD };
++			const int current = GetSideChoice();
++			int slot = current == PLAYERTYPE_GDI ? 0 : current == PLAYERTYPE_NOD ? 2 : 1;
++			SelectSideChoice(choices[(slot + (key == VK_LEFT ? 2 : 1)) % 3]);
++			}
++		return true;
++		}
++	return MenuDialogClass::On_Key_Down(key, data);
++	}
++#endif
++
+ 
+ /******************************************************************************
+ *
+--- a/commando/DlgMPTeamSelect.h
++++ b/commando/DlgMPTeamSelect.h
+@@ -78,6 +78,9 @@
+ 		bool FinalizeCreate(void);
+ 
+ 		void On_Init_Dialog(void);
++#if defined(RENEGADE_VITA_LAN_FRONTEND)
++		bool On_Key_Down(uint32 key, uint32 data) override;
++#endif
+ 		void On_Frame_Update(void);
+ 		void On_Command(int ctrlID, int message, DWORD param);
+ 		void On_Last_Menu_Ending(void);
+--- a/commando/gamedata.cpp
++++ b/commando/gamedata.cpp
+@@ -1394,10 +1394,9 @@
+ 			const int side = Choose_Smallest_Team();
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+ 			// Preserve player balance and the losing team's preference.
+-			// In a tied small game, split the bot jobs evenly so a lone
+-			// human can have both a driver and a repair volunteer.
+-			auto *roster = RenegadeMatchBots::Session::Active();
+-			if (roster && roster->Small_Roster() && player && player->Get_Id() < -1) {
++			// At any roster size break exact ties in favour of the side
++			// with fewer bots. Each team assigns jobs in join order.
++			if (RenegadeMatchBots::Session::Active() && player && player->Get_Id() < -1) {
+ 				auto *nod = cTeamManager::Find_Team(0);
+ 				auto *gdi = cTeamManager::Find_Team(1);
+ 				if (nod && gdi && nod->Get_Score() == gdi->Get_Score() && nod->Tally_Size() == gdi->Tally_Size()) {

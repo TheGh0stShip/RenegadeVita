@@ -45,6 +45,7 @@
 #include "pathfind.h"
 #include "waypath.h"
 #include "pathfindportal.h"
+#include "renegade_path_width_cache.h"
 
 
 ///////////////////////////////////////////////////////////////////////////
@@ -88,6 +89,7 @@ void
 PathfindSectorClass::Reset_Portal_List (void)
 {	
 	m_PortalList.Delete_All ();	
+	Invalidate_Portal_Data ();
 	return ;
 }
 
@@ -181,7 +183,7 @@ PathfindSectorClass::Load_Variables (ChunkLoadClass &cload)
 				uint32 portal_id = 0;				
 				cload.Read (&portal_id, sizeof (portal_id));
 				if (portal_id < PathfindClass::TEMP_PORTAL_ID_START) {
-					m_PortalList.Add (portal_id);
+					Add_Portal (portal_id);
 				}
 			}
 			break;
@@ -221,6 +223,39 @@ PathfindSectorClass::Peek_Portal (int index)
 
 ///////////////////////////////////////////////////////////////////////////
 //
+//	Only the original path manager uses this table. A collision or a map edit
+// sends the request through the original neighbour search. No entry pins a
+// portal, sector, or object and no level-specific state is serialized.
+//
+///////////////////////////////////////////////////////////////////////////
+namespace {
+	RenegadePath::PassageWidths PassageWidths;
+}
+
+bool PathfindSectorClass::RegionReady = false;
+
+void
+PathfindSectorClass::Invalidate_Portal_Data (void)
+{
+	PassageWidths.Invalidate ();
+	RegionReady = false;
+}
+
+bool
+PathfindSectorClass::Get_Passage_Width (int index, float *width)
+{
+	return PassageWidths.Find (this, m_PortalList[index], width);
+}
+
+void
+PathfindSectorClass::Set_Passage_Width (int index, float width)
+{
+	PassageWidths.Store (this, m_PortalList[index], width);
+}
+
+
+///////////////////////////////////////////////////////////////////////////
+//
 //	Remove_Portal
 //
 ///////////////////////////////////////////////////////////////////////////
@@ -234,6 +269,7 @@ PathfindSectorClass::Remove_Portal (uint32 portal_id)
 	for (int index = 0; index < m_PortalList.Count (); index ++) {
 		if (portal_id == m_PortalList[index]) {
 			m_PortalList.Delete (index);
+			Invalidate_Portal_Data ();
 			break;
 		}
 	}
@@ -347,22 +383,8 @@ PathfindWaypathSectorClass::Can_Access_Portal
 		//	Check to see if the waypath is one-way, if so we need to make sure
 		// the portal we are testing is "ahead" of the portal 
 		//
-		WaypathClass *waypath = PathfindClass::Get_Instance ()->Find_Waypath (WaypathID);
-		if (waypath != NULL && waypath->Get_Flag (WaypathClass::FLAG_TWO_WAY) == false) {
-			
-			//
-			//	Check to see if the portal we entered is "ahead" of the portal
-			// we are testing
-			//
-			for (int index = 0; index < m_PortalList.Count (); index ++) {
-				if (m_PortalList[index] == last_portal->Get_ID ()) {
-					retval = true;
-					break;
-				} else if (m_PortalList[index] == test_portal->Get_ID ()) {
-					break;
-				}
-			}
-			
+		if (Is_One_Way ()) {
+			retval = Is_Portal_Ahead (last_portal, test_portal);
 		} else {
 			
 			//
@@ -374,6 +396,47 @@ PathfindWaypathSectorClass::Can_Access_Portal
 	}
 
 	return retval;
+}
+
+
+///////////////////////////////////////////////////////////////////////////
+//
+//	Is_One_Way
+//
+///////////////////////////////////////////////////////////////////////////
+bool
+PathfindWaypathSectorClass::Is_One_Way (void) const
+{
+	WaypathClass *waypath = PathfindClass::Get_Instance ()->Find_Waypath (WaypathID);
+	return (waypath != NULL && waypath->Get_Flag (WaypathClass::FLAG_TWO_WAY) == false);
+}
+
+
+///////////////////////////////////////////////////////////////////////////
+//
+//	Is_Portal_Ahead
+//
+///////////////////////////////////////////////////////////////////////////
+bool
+PathfindWaypathSectorClass::Is_Portal_Ahead
+(
+	PathfindPortalClass *last_portal,
+	PathfindPortalClass *test_portal
+) const
+{
+	//
+	//	Check to see if the portal we entered is "ahead" of the portal
+	// we are testing
+	//
+	for (int index = 0; index < m_PortalList.Count (); index ++) {
+		if (m_PortalList[index] == last_portal->Get_ID ()) {
+			return true;
+		} else if (m_PortalList[index] == test_portal->Get_ID ()) {
+			break;
+		}
+	}
+
+	return false;
 }
 
 

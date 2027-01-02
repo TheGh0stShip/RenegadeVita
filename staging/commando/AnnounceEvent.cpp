@@ -50,6 +50,9 @@
 #include "widestring.h"
 #include "cncmodesettings.h"
 #include "floodprotectionmgr.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_match_bots.h"
+#endif
 
 
 DECLARE_NETWORKOBJECT_FACTORY(CSAnnouncement, NETCLASSID_CSANNOUNCEMENT);
@@ -116,6 +119,15 @@ void CSAnnouncement::Act(void)
 		{
 		SCAnnouncement* announce = new SCAnnouncement;
 		announce->Init(mToID, mFromID, mAnnouncementID, mType, mRadioCmdID);
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		// The added players listen on the host after the team hears the call.
+		auto *bots = RenegadeMatchBots::Session::Active();
+		if (bots && mType == ANNOUNCEMENT_TEAM && mRadioCmdID >= 0 && mRadioCmdID < 30) {
+			auto *settings = CNCModeSettingsDef::Get_Instance();
+			if (settings && mAnnouncementID > 0 && settings->Get_Radio_Command(mRadioCmdID) == mAnnouncementID)
+				bots->Radio_Command(mFromID, mToID, mRadioCmdID);
+		}
+#endif
 		}
 
 	Set_Delete_Pending();
@@ -231,7 +243,8 @@ void SCAnnouncement::Set_Dirty_Bit_For_Team(DIRTY_BIT bit, int team)
 			{
 			cPlayer* player = playerNode->Data();
 
-			if (player && player->Is_Active() && (player->Get_Player_Type() == team))
+			// Server-created players have negative IDs and no client slot.
+			if (player && player->Is_Human() && player->Is_Active() && (player->Get_Player_Type() == team))
 				{
 				Set_Object_Dirty_Bit(player->Get_Id(), bit, true);
 				}

@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2027-01-02
 
+[Dev556](../DEV556_MATCHES_AND_PATHS.md) passed the host two-round matrix on 14 maps from both sides. **Keep the multiplayer gate open.** A live Practice match exposed the Nod guard and vehicle traffic problems. Replays showed zero shots from 60 bot driver and vehicle pairs. Add positive checks for individual loadout changes and firing on both sides, safe passage around a working harvester and a guard reaching the perimeter. Both devices still missed the frame-time target at 24 extras. Of 2,090 unique TT script names, 1,996 lack a native factory. Campaign progression, rendering, audio, long play and the cross-platform LAN grid still need their own evidence.
+
 [Dev555](../DEV555_SHARED_BOTS.md) verified 24 extra players on both consoles in Multiplayer Practice and a two-device LAN match on Field that rotated to Walls. Practice passed all 12 host rounds but averaged 22–23 FPS on hardware in play. Three of 168 host simulation rounds on the full map set missed a repair deadline. The multiplayer gate remains open.
 
 [Dev553](../DEV553_LAN_BOTS.md) ran Field on a PS TV host and Vita client with four extra bots and then 24. Both displayed the full GDI victory screen. The 26-player match ended cleanly on both consoles. The host missed the frame budget with timed captures enabled. Practice needs physical verification. [Campaign co-op](../DEV553_COOP_REVIEW.md) is still under review.

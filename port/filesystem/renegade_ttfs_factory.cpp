@@ -1,6 +1,8 @@
 #include "renegade_ttfs_factory.h"
 #include "bufffile.h"
 #include "mixfile.h"
+#include <limits.h>
+#include <set>
 #include <string.h>
 
 namespace {
@@ -13,9 +15,30 @@ std::string Fold(const char *name) {
     }
     return folded;
 }
+// Only a virtual MIX lookup can use a relative directory. No directory
+// component is ever joined to a cache path.
+bool Member_Name(const char *name) {
+    if (!name || !*name) return false;
+    const char *part = name;
+    for (const char *p = name; ; ++p) {
+        const unsigned char c = static_cast<unsigned char>(*p);
+        if (p - name > 254) return false;
+        if (c == '\\' || c == 0) {
+            const auto n = p - part;
+            if (!n || (n == 1 && *part == '.') ||
+                (n == 2 && part[0] == '.' && part[1] == '.')) return false;
+            if (!c) return true;
+            part = p + 1;
+        } else if (c < 32 || c >= 127 || c == ':' || c == '/') {
+            return false;
+        }
+    }
+}
+
 class CachedFile : public BufferedFileClass {
 public:
-    CachedFile(const char *path, const char *name) : BufferedFileClass(path), LogicalName(name) {}
+    CachedFile(const char *path, const char *name, uint32_t size)
+        : BufferedFileClass(path), LogicalName(name), Bytes(size <= INT_MAX ? int(size) : 0) {}
     const char *File_Name() const override { return LogicalName.c_str(); }
     const char *Set_Name(const char *name) override {
         return Fold(name) == Fold(LogicalName.c_str()) ? LogicalName.c_str() : nullptr;
@@ -29,8 +52,21 @@ public:
     int Delete() override { return 0; }
     int Write(const void *, int) override { return 0; }
     bool Set_Date_Time(unsigned long) override { return false; }
+    // MIX has already checked this entire range within a validated cache
+    // payload. Avoid an extra open/measure/close for each member. All other
+    // operations, including nested and open-file biases, use the original path.
+    void Bias(int start, int length = -1) override {
+        if (start > 0 && start <= Bytes && length >= 0 && length <= Bytes - start &&
+            BiasStart == 0 && BiasLength == -1 && !Is_Open()) {
+            BiasStart = start;
+            BiasLength = length;
+            return;
+        }
+        BufferedFileClass::Bias(start, length);
+    }
 private:
     std::string LogicalName;
+    const int Bytes;
 };
 
 uint32_t LE32(const unsigned char *p) {
@@ -82,14 +118,14 @@ bool RenegadeTTFSFactory::Mount(const std::string &cache, uint32_t id, std::stri
     return Mount(std::vector<RenegadeTTFS::CachedPackage>{{id, cache}}, error);
 }
 struct RenegadeTTFSFactory::PendingIndex {
-    std::map<std::string, std::string> paths;
+    std::map<std::string, Cached> paths;
     std::vector<std::string> archives;
     static void Add(void *context, const RenegadeTTFS::CachedPackage &package,
                     const RenegadeTTFS::Manifest &manifest) {
         auto &index = *static_cast<PendingIndex *>(context);
         for (const auto &file : manifest.files) {
             const auto name = Fold(file.name.c_str());
-            index.paths[name] = package.directory + "/" + file.Cache_Name();
+            index.paths[name] = {package.directory + "/" + file.Cache_Name(), file.size};
             const auto dot = name.rfind('.');
             if (dot != std::string::npos && (name.substr(dot) == ".mix" || name.substr(dot) == ".dat" ||
                                            name.substr(dot) == ".pkg"))
@@ -133,6 +169,13 @@ bool RenegadeTTFSFactory::Mount(const std::vector<RenegadeTTFS::CachedPackage> &
 bool RenegadeTTFSFactory::Commit_Index(PendingIndex &index, std::string &error,
                                        const RenegadeTTFS::Progress &progress) {
     if (!progress.Continue()) { error = "mount cancelled"; return false; }
+    // A name offered by several packages selects only the last payload. Mount
+    // that archive once, at the position of its last offer.
+    std::set<std::string> seen;
+    std::vector<std::string> newest;
+    for (auto name = index.archives.rbegin(); name != index.archives.rend(); ++name)
+        if (seen.insert(*name).second) newest.push_back(*name);
+    index.archives.assign(newest.rbegin(), newest.rend());
     progress.Report(RenegadeTTFS::Activity::Mount, 0, index.archives.size());
     Paths.swap(index.paths);
     uint32_t remaining_entries = 65536;
@@ -155,7 +198,9 @@ bool RenegadeTTFSFactory::Commit_Index(PendingIndex &index, std::string &error,
     return true;
 }
 FileClass *RenegadeTTFSFactory::Get_File(const char *name) {
-    if (Fold(name).empty()) return nullptr;
+    if (!Member_Name(name)) return nullptr;
+    // Members are found by CRC and may have a folder in their name. Only loose
+    // payloads are limited to the flat names of a package.
     // TT inserts each archive at the front of the original chain, before its
     // loose resource factory. Preserve that priority, not alphabetical order.
     for (auto archive = Archives.rbegin(); archive != Archives.rend(); ++archive)
@@ -163,8 +208,10 @@ FileClass *RenegadeTTFSFactory::Get_File(const char *name) {
     return Get_Payload(name);
 }
 FileClass *RenegadeTTFSFactory::Get_Payload(const char *name) {
-    auto item = Paths.find(Fold(name));
-    return item == Paths.end() ? nullptr : new CachedFile(item->second.c_str(), name);
+    const auto folded = Fold(name);
+    if (folded.empty()) return nullptr;
+    auto item = Paths.find(folded);
+    return item == Paths.end() ? nullptr : new CachedFile(item->second.path.c_str(), name, item->second.size);
 }
 void RenegadeTTFSFactory::Return_File(FileClass *file) { delete file; }
 

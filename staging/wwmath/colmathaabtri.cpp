@@ -106,7 +106,8 @@ enum
 	the BTCollisionStruct.  The compiler was generating lots of extra code for the
 	constructor of this object and testing determined that re-using the same static
 	struct was slightly faster anyway.  
-	NOTE: this makes the code not Thread-Safe!!!!
+	The Vita build keeps each call's scratch data on the stack. This lets the
+	compiler hold the current axis in registers and keeps nested calls independent.
 
 
 ******************************************************************************************/
@@ -124,8 +125,9 @@ struct BTCollisionStruct
 {
 	BTCollisionStruct(void) {}
 
-	void Init(const AABoxClass &box,const Vector3 &move,const TriClass &tri,const Vector3 &trimove)
+	void Init(const AABoxClass &box,const Vector3 &move,const TriClass &tri,const Vector3 &trimove,float limit)
 	{
+		Limit = limit;				// a move allowed past this cannot change the result
 		StartBad = true;			// true until an axis clears it
 		MaxFrac = -0.01f;			// maximum move allowed so far
 		AxisId = INTERSECTION;	// axis that allowed the longest move
@@ -148,6 +150,7 @@ struct BTCollisionStruct
 
 	bool						StartBad;			// Inital configuration is intersecting?
 	float						MaxFrac;				// Longest move allowed so far
+	float						Limit;				// Fraction allowed by the nearest hit so far
 
 	int						AxisId;				// Last separating axis
 	int						Side;					// which side of the interval
@@ -180,8 +183,6 @@ private:
 	BTCollisionStruct & operator = (const BTCollisionStruct &);
 };
 
-static BTCollisionStruct CollisionContext;
-
 /***********************************************************************************************
  * aabtri_separation_test -- test the projected extents for separation                         *
  *                                                                                             *
@@ -200,6 +201,7 @@ static BTCollisionStruct CollisionContext;
  *=============================================================================================*/
 static inline bool aabtri_separation_test
 (
+	BTCollisionStruct & CollisionContext,
 	float lp,float leb0,float leb1
 )	
 {
@@ -224,8 +226,8 @@ static inline bool aabtri_separation_test
 		CollisionContext.StartBad = false;
 		if (leb1 - leb0 > 0.0f) {
 			float frac = (lp-leb0)/(leb1-leb0);	
-			if (frac >= 1.0f) {
-				/* moving toward but not hitting triangle */ 
+			if ((frac >= 1.0f) || (frac > CollisionContext.Limit)) {
+				/* moving toward but not hitting triangle, or only behind the nearest hit */
 				CollisionContext.AxisId = CollisionContext.TestAxisId;
 				CollisionContext.MaxFrac = 1.0f; 
 				return true;  
@@ -265,7 +267,7 @@ static inline bool aabtri_separation_test
  *   4/8/99     GTH : Created.                                                                 *
  *   7/12/99    GTH : converted to AABox                                                       *
  *=============================================================================================*/
-static inline bool aabtri_check_axis(void)
+static inline bool aabtri_check_axis(BTCollisionStruct & CollisionContext)
 {
 	float		dist;						// separation along the axis
 	float		axismove;				// size of the move along the axis.
@@ -299,7 +301,7 @@ static inline bool aabtri_check_axis(void)
 	tmp = Vector3::Dot_Product(CollisionContext.E[1],CollisionContext.TestAxis); if (tmp < lp) lp = tmp;
 	lp = dist + lp;	
 
-	return aabtri_separation_test(/*CollisionContext,*/lp,leb0,leb1);
+	return aabtri_separation_test(CollisionContext,lp,leb0,leb1);
 }
 
 
@@ -321,6 +323,7 @@ static inline bool aabtri_check_axis(void)
  *=============================================================================================*/
 static inline bool aabtri_check_cross_axis
 (
+	BTCollisionStruct &	CollisionContext,
 	float						dp,
 	int						dpi,
 	float						leb0
@@ -353,7 +356,7 @@ static inline bool aabtri_check_cross_axis
 	if (dp < 0) { lp = dp; CollisionContext.TestPoint = dpi; }
 	lp = p0 + lp;	
 
-	return aabtri_separation_test(/*CollisionContext,*/lp,leb0,leb1);
+	return aabtri_separation_test(CollisionContext,lp,leb0,leb1);
 }
 
 
@@ -375,6 +378,7 @@ static inline bool aabtri_check_cross_axis
  *=============================================================================================*/
 static inline bool aabtri_check_basis_axis
 (
+	BTCollisionStruct & CollisionContext,
 	float leb0,
 	float dp1,
 	float dp2
@@ -409,7 +413,7 @@ static inline bool aabtri_check_basis_axis
 	if (dp2 < lp) { lp = dp2; CollisionContext.TestPoint = 2; }
 	lp = dist + lp;	
 
-	return aabtri_separation_test(/*CollisionContext,*/lp,leb0,leb1);
+	return aabtri_separation_test(CollisionContext,lp,leb0,leb1);
 }
 
 
@@ -428,7 +432,7 @@ static inline bool aabtri_check_basis_axis
  * HISTORY:                                                                                    *
  *   4/8/99     GTH : Created.                                                                 *
  *=============================================================================================*/
-static inline bool aabtri_check_normal_axis(void)
+static inline bool aabtri_check_normal_axis(BTCollisionStruct & CollisionContext)
 {
 	float		dist;						// separation along the axis
 	float		axismove;				// size of the move along the axis.
@@ -456,7 +460,7 @@ static inline bool aabtri_check_normal_axis(void)
 	CollisionContext.TestPoint = 0;
 	lp = dist;	// this is the "optimization", don't have to find lp
 
-	return aabtri_separation_test(/*CollisionContext,*/lp,leb0,leb1);
+	return aabtri_separation_test(CollisionContext,lp,leb0,leb1);
 }
 
 /***********************************************************************************************
@@ -496,6 +500,7 @@ static inline float eval_side(float val,int side)
  *=============================================================================================*/
 static inline void aabtri_compute_contact_normal
 (
+	const BTCollisionStruct &	CollisionContext,
 	Vector3 &						set_norm
 )
 {
@@ -578,6 +583,61 @@ inline void VERIFY_CROSS(const Vector3 & a, const Vector3 & b,const Vector3 & cr
 #endif
 }
 
+/*
+** Each face axis of the box needs three subtractions in place of a
+** cross product and two dot products. A face axis settles the whole test when the box can make its
+** entire move along it, or when it only blocks the move behind the nearest hit so far: the other
+** axes can raise the allowed fraction but never lower it, and any axis that clears the start clears
+** it for good. Both ways the original ends without touching the result, whatever axis it met first.
+** These are the sums of aabtri_check_basis_axis with a unit axis (so the epsilon needs no length).
+*/
+static inline bool aabtri_face_axis_settles(float dist,float axismove,float dp1,float dp2,float extent,float fraction)
+{
+	if (dist < 0.0f) {
+		dist = -dist;
+		axismove = -axismove;
+		dp1 = -dp1;
+		dp2 = -dp2;
+	}
+	float lp = 0.0f;
+	if (dp1 < lp) lp = dp1;
+	if (dp2 < lp) lp = dp2;
+	lp = dist + lp;
+
+	const float room = lp - extent;
+	if (!(room > -COLLISION_EPSILON)) return false;
+	const float run = (extent + axismove) - extent;
+	if (!(run > 0.0f)) return true;
+	const float frac = room / run;
+	return (frac >= 1.0f) || (frac > fraction);
+}
+
+static inline bool aabtri_cannot_change_result
+(
+	const AABoxClass &		box,
+	const Vector3 &			move,
+	const TriClass &			tri,
+	float							fraction
+)
+{
+	const Vector3 & v0 = *tri.V[0];
+	const Vector3 & v1 = *tri.V[1];
+	const Vector3 & v2 = *tri.V[2];
+	if (	!aabtri_face_axis_settles(v0.X - box.Center.X,move.X,v1.X - v0.X,v2.X - v0.X,box.Extent.X,fraction) &&
+			!aabtri_face_axis_settles(v0.Y - box.Center.Y,move.Y,v1.Y - v0.Y,v2.Y - v0.Y,box.Extent.Y,fraction) &&
+			!aabtri_face_axis_settles(v0.Z - box.Center.Z,move.Z,v1.Z - v0.Z,v2.Z - v0.Z,box.Extent.Z,fraction)	)
+	{
+		return false;
+	}
+
+	// The original projects with dot products, where an infinite or invalid coordinate spoils the
+	// other two as well. Leave those to it.
+	const float sum =	(v0.X - box.Center.X) + (v0.Y - box.Center.Y) + (v0.Z - box.Center.Z) +
+							move.X + move.Y + move.Z;
+	return (sum - sum) == 0.0f;
+}
+
+
 /***********************************************************************************************
  * CollisionMath::Collide -- collide an aabox into a triangle                                  *
  *                                                                                             *
@@ -602,7 +662,10 @@ bool CollisionMath::Collide
 
 	float dp,leb0;
 
-	CollisionContext.Init(box,move,tri,Vector3(0,0,0));
+	if (aabtri_cannot_change_result(box,move,tri,result->Fraction)) return false;
+
+	BTCollisionStruct CollisionContext;
+	CollisionContext.Init(box,move,tri,Vector3(0,0,0),result->Fraction);
 
 	/*
 	** AXIS_N
@@ -612,7 +675,7 @@ bool CollisionMath::Collide
 	CollisionContext.AN[0] = CollisionContext.N.X;
 	CollisionContext.AN[1] = CollisionContext.N.Y;
 	CollisionContext.AN[2] = CollisionContext.N.Z;
-	if (aabtri_check_normal_axis()) goto exit;
+	if (aabtri_check_normal_axis(CollisionContext)) goto exit;
 
 	/*
 	** AXIS_A0
@@ -621,7 +684,7 @@ bool CollisionMath::Collide
 	CollisionContext.TestAxisId = AXIS_A0;
 	CollisionContext.AE[0][0] = CollisionContext.E[0].X;
 	CollisionContext.AE[0][1] = CollisionContext.E[1].X;
-	if (aabtri_check_basis_axis(box.Extent.X,CollisionContext.AE[0][0],CollisionContext.AE[0][1])) goto exit;
+	if (aabtri_check_basis_axis(CollisionContext,box.Extent.X,CollisionContext.AE[0][0],CollisionContext.AE[0][1])) goto exit;
 
 	/*
 	** AXIS_A1
@@ -630,7 +693,7 @@ bool CollisionMath::Collide
 	CollisionContext.TestAxisId = AXIS_A1;
 	CollisionContext.AE[1][0] = CollisionContext.E[0].Y;
 	CollisionContext.AE[1][1] = CollisionContext.E[1].Y;
-	if (aabtri_check_basis_axis(box.Extent.Y,CollisionContext.AE[1][0],CollisionContext.AE[1][1])) goto exit;
+	if (aabtri_check_basis_axis(CollisionContext,box.Extent.Y,CollisionContext.AE[1][0],CollisionContext.AE[1][1])) goto exit;
 
 	/*
 	** AXIS_A2
@@ -639,7 +702,7 @@ bool CollisionMath::Collide
 	CollisionContext.TestAxisId = AXIS_A2;
 	CollisionContext.AE[2][0] = CollisionContext.E[0].Z;
 	CollisionContext.AE[2][1] = CollisionContext.E[1].Z;
-	if (aabtri_check_basis_axis(box.Extent.Z,CollisionContext.AE[2][0],CollisionContext.AE[2][1])) goto exit;
+	if (aabtri_check_basis_axis(CollisionContext,box.Extent.Z,CollisionContext.AE[2][0],CollisionContext.AE[2][1])) goto exit;
 
 	/*
 	** AXIS_A0xE0
@@ -651,7 +714,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = CollisionContext.AN[0];
 		leb0 = box.Extent[1]*WWMath::Fabs(CollisionContext.AE[2][0]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[1][0]);
-		if (aabtri_check_cross_axis(dp,2,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,2,leb0)) goto exit;
 	} 
 
 	/*
@@ -664,7 +727,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = -CollisionContext.AN[0];
 		leb0 = box.Extent[1]*WWMath::Fabs(CollisionContext.AE[2][1]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[1][1]);
-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
 	}
 
 	/*
@@ -682,7 +745,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = -CollisionContext.AN[0];
 		leb0 = box.Extent[1]*WWMath::Fabs(CollisionContext.AE[2][2]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[1][2]);
-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
 	}
 
 	/*
@@ -695,7 +758,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = CollisionContext.AN[1];
 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[2][0]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[0][0]);
-		if (aabtri_check_cross_axis(dp,2,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,2,leb0)) goto exit;
 	}
 
 	/*
@@ -708,7 +771,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = -CollisionContext.AN[1];
 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[2][1]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[0][1]);
-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
 	}
 
 	/*
@@ -721,7 +784,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = -CollisionContext.AN[1];
 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[2][2]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[0][2]);
-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
 	}
 
 	/*
@@ -734,7 +797,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = CollisionContext.AN[2];
 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[1][0]) + box.Extent[1]*WWMath::Fabs(CollisionContext.AE[0][0]);
-		if (aabtri_check_cross_axis(dp,2,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,2,leb0)) goto exit;
 	}
 
 	/*
@@ -747,7 +810,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = -CollisionContext.AN[2];
 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[1][1]) + box.Extent[1]*WWMath::Fabs(CollisionContext.AE[0][1]);
-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
 	}
 	
 	/*
@@ -760,7 +823,7 @@ bool CollisionMath::Collide
 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
 		dp = -CollisionContext.AN[2];
 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[1][2]) + box.Extent[1]*WWMath::Fabs(CollisionContext.AE[0][2]);
-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
+		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
 	}
 
 	/*
@@ -773,17 +836,17 @@ bool CollisionMath::Collide
 		CollisionContext.TestAxis.Set(0,-CollisionContext.Move.Z,CollisionContext.Move.Y);						// A0 X Move
 		VERIFY_CROSS(Vector3(1,0,0),CollisionContext.Move,CollisionContext.TestAxis);
 		if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {					
-			if (aabtri_check_axis()) goto exit;
+			if (aabtri_check_axis(CollisionContext)) goto exit;
 		}
 		CollisionContext.TestAxis.Set(CollisionContext.Move.Z,0,-CollisionContext.Move.X);						// A1 X Move
 		VERIFY_CROSS(Vector3(0,1,0),CollisionContext.Move,CollisionContext.TestAxis);
 		if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
-			if (aabtri_check_axis()) goto exit;
+			if (aabtri_check_axis(CollisionContext)) goto exit;
 		}
 		CollisionContext.TestAxis.Set(-CollisionContext.Move.Y,CollisionContext.Move.X,0);						// A2 X Move
 		VERIFY_CROSS(Vector3(0,0,1),CollisionContext.Move,CollisionContext.TestAxis);
 		if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
-			if (aabtri_check_axis()) goto exit;
+			if (aabtri_check_axis(CollisionContext)) goto exit;
 		}
 	}
 
@@ -827,7 +890,7 @@ exit:
 		** (probably hitting the back side of a polygon)
 		*/
 		Vector3 tmp_norm(0.0f,0.0f,0.0f);
-		aabtri_compute_contact_normal(tmp_norm);
+		aabtri_compute_contact_normal(CollisionContext,tmp_norm);
 //		if (Vector3::Dot_Product(tmp_norm,move) > 0.0f) {
 //			tmp_norm = -tmp_norm;
 //		}

@@ -3721,8 +3721,251 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-waypath-portal-pairs.patch"
 test "$(sha256sum "$rv_stage/wwphys/Path.cpp" | cut -d' ' -f1)" = "59b2bee381d33391fef381163a784e5979f2b298db386ebdc7ccfff22cbc9284"
 
+# Controller confirmation in Practice and LAN. Balance bot roles on exact ties.
+test "$(sha256sum "$rv_stage/commando/DlgMPTeamSelect.cpp" | cut -d' ' -f1)" = "b484008fd44bf6f17add519475248ca5d8f704a5ec2cdda3dd6c4f21b67045df"
+test "$(sha256sum "$rv_stage/commando/DlgMPTeamSelect.h" | cut -d' ' -f1)" = "a16e6020e5f79bf2c9b338a00824d8c5233fc8fc41c021316bd5f0037ee5e7a7"
+test "$(sha256sum "$rv_stage/commando/gamedata.cpp" | cut -d' ' -f1)" = "3b8e300a1fa4856fb7eb69d71989c93baf8e7c953eeed0c1a27d4978a09ccee6"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-practice-team-confirm.patch"
+test "$(sha256sum "$rv_stage/commando/DlgMPTeamSelect.cpp" | cut -d' ' -f1)" = "6fcd0498be31ec459b4b378734670303a253a2e7f46083663037320db63368f5"
+test "$(sha256sum "$rv_stage/commando/DlgMPTeamSelect.h" | cut -d' ' -f1)" = "a6aee6e9f8deaf4c51b497ca2a89271db6a8e4e6ffb6ef20e94a19c7c31a8996"
+test "$(sha256sum "$rv_stage/commando/gamedata.cpp" | cut -d' ' -f1)" = "d9285e722b9a7c6cc3506d7a088e28d29c57d9f5b3a238402e64fbda2203a40f"
+
+# Cache portal spans, mark disconnected destinations on load and compact the solver.
+test "$(sha256sum "$rv_stage/wwlib/binheap.h" | cut -d' ' -f1)" = "75e841e3ae8f290a5bc73e07299b68eb8d13b822480891e85edd8dc96bf2cab7"
+test "$(sha256sum "$rv_stage/wwphys/Path.cpp" | cut -d' ' -f1)" = "59b2bee381d33391fef381163a784e5979f2b298db386ebdc7ccfff22cbc9284"
+test "$(sha256sum "$rv_stage/wwphys/PathNode.h" | cut -d' ' -f1)" = "4a8ff3f521aaf772d46067040ddda6d93c8e643865488f0b0eaf9b5d7a68126d"
+test "$(sha256sum "$rv_stage/wwphys/Pathfind.cpp" | cut -d' ' -f1)" = "84b2bcd36e913e78657c8bdf7e4ec43479e8ef577f8cc9a9e0014e09f2297f27"
+test "$(sha256sum "$rv_stage/wwphys/Pathfind.h" | cut -d' ' -f1)" = "cd1aaabfa1baa40f641d138a3cc64b9c9b0b1342201c6b39645e1b85d7a634c8"
+test "$(sha256sum "$rv_stage/wwphys/PathfindPortal.cpp" | cut -d' ' -f1)" = "11727c564025a4ce0786113698edcedc8d80580a13a75eec009c6e903260803a"
+test "$(sha256sum "$rv_stage/wwphys/PathfindPortal.h" | cut -d' ' -f1)" = "ce322b5873a9a936431776b9edfc0b436bbf80ec7ec52aac8059453017c4f849"
+test "$(sha256sum "$rv_stage/wwphys/PathfindSector.cpp" | cut -d' ' -f1)" = "0d5c6cadc103a586eb7087deeb419859e8d643266b14c05dbbccfe43cdb380be"
+test "$(sha256sum "$rv_stage/wwphys/PathfindSector.h" | cut -d' ' -f1)" = "e78689d6c19751b696f861303cad0f44f3ae0f5ea48f423886a2d6109cb3292b"
+test "$(sha256sum "$rv_stage/wwphys/pathfind.h" | cut -d' ' -f1)" = "cd1aaabfa1baa40f641d138a3cc64b9c9b0b1342201c6b39645e1b85d7a634c8"
+test "$(sha256sum "$rv_stage/wwphys/pathfindportal.h" | cut -d' ' -f1)" = "ce322b5873a9a936431776b9edfc0b436bbf80ec7ec52aac8059453017c4f849"
+test "$(sha256sum "$rv_stage/wwphys/pathfindsector.h" | cut -d' ' -f1)" = "e78689d6c19751b696f861303cad0f44f3ae0f5ea48f423886a2d6109cb3292b"
+test "$(sha256sum "$rv_stage/wwphys/pathnode.h" | cut -d' ' -f1)" = "4a8ff3f521aaf772d46067040ddda6d93c8e643865488f0b0eaf9b5d7a68126d"
+test "$(sha256sum "$rv_stage/wwphys/pathsolve.cpp" | cut -d' ' -f1)" = "71c6ac693c55cb7ded2cd4aebd0d175ef1362152dd721436b8852c39e53f1af6"
+test "$(sha256sum "$rv_stage/wwphys/pathsolve.h" | cut -d' ' -f1)" = "7db1a8aab1b5f38ded417aae892ede43faa4e8ebca2145c4c8d15465b7c2f6e8"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-path-portal-cost.patch"
+test "$(sha256sum "$rv_stage/wwlib/binheap.h" | cut -d' ' -f1)" = "c0455cbc915b8962c40ced4eefc63fa1445c6fdf834c520dc4b00501d0fdc040"
+test "$(sha256sum "$rv_stage/wwphys/Path.cpp" | cut -d' ' -f1)" = "e8d7fc8af054a8a3212eecd0eb7b5b7d40c42e739f0a37c5d1dc5fd98cb05f6f"
+test "$(sha256sum "$rv_stage/wwphys/PathNode.h" | cut -d' ' -f1)" = "a1178e49c7692328f85acf9cb5995a514b187cc75c7febd1de1479683fb1cdf5"
+test "$(sha256sum "$rv_stage/wwphys/Pathfind.cpp" | cut -d' ' -f1)" = "6976f2f1ba9f7f7f190ade2b5cd66ffaab717a5c5957851641a8151a2693f0ca"
+test "$(sha256sum "$rv_stage/wwphys/Pathfind.h" | cut -d' ' -f1)" = "d68bad26d9b9cde3a9776333752d33aeac401462835ce3f00083716ab8ecf130"
+test "$(sha256sum "$rv_stage/wwphys/PathfindPortal.cpp" | cut -d' ' -f1)" = "4d9adc08031a6cfdeb49ed1e44c000bb27b785d22659995aca8eb8ab5e74c596"
+test "$(sha256sum "$rv_stage/wwphys/PathfindPortal.h" | cut -d' ' -f1)" = "cfa26c06eafe49f2751bf6802cc626ff3aa64a8916568eb894b2e9ca9341f931"
+test "$(sha256sum "$rv_stage/wwphys/PathfindSector.cpp" | cut -d' ' -f1)" = "ad652a16d807451547180c677a66baf2ead6d681fa294fd43ed3884c78e657ce"
+test "$(sha256sum "$rv_stage/wwphys/PathfindSector.h" | cut -d' ' -f1)" = "fb632028c543e82bc60e1a218dd52a67f268ca5bb8c2b22dc24e1da819a33088"
+test "$(sha256sum "$rv_stage/wwphys/pathfind.h" | cut -d' ' -f1)" = "d68bad26d9b9cde3a9776333752d33aeac401462835ce3f00083716ab8ecf130"
+test "$(sha256sum "$rv_stage/wwphys/pathfindportal.h" | cut -d' ' -f1)" = "cfa26c06eafe49f2751bf6802cc626ff3aa64a8916568eb894b2e9ca9341f931"
+test "$(sha256sum "$rv_stage/wwphys/pathfindsector.h" | cut -d' ' -f1)" = "fb632028c543e82bc60e1a218dd52a67f268ca5bb8c2b22dc24e1da819a33088"
+test "$(sha256sum "$rv_stage/wwphys/pathnode.h" | cut -d' ' -f1)" = "a1178e49c7692328f85acf9cb5995a514b187cc75c7febd1de1479683fb1cdf5"
+test "$(sha256sum "$rv_stage/wwphys/pathsolve.cpp" | cut -d' ' -f1)" = "265936ea51f1c598716ab65af26720fe280e56d41bee0ebbd1247565c04b605f"
+test "$(sha256sum "$rv_stage/wwphys/pathsolve.h" | cut -d' ' -f1)" = "8c53e0b59fce59769fc075f372a1758ecf996948df6e82f51ce1e92481afc425"
+
+# Visit smart objects in sight order and look up missing player links on demand.
+test "$(sha256sum "$rv_stage/combat/smartgameobj.h" | cut -d' ' -f1)" = "8a5ef56cf33ed8883d25ab9e4b6693bb20c6dca6d1c374a9b6a208a89981be8a"
+test "$(sha256sum "$rv_stage/combat/smartgameobj.cpp" | cut -d' ' -f1)" = "cd1ea1477cf0a5c8388fd1f8e7bf635c51aead84299ad27edf8ab2700166433a"
+test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = "3145a7c6559ce05c1d3f4f2bce07b07f8d3786c8ef97cd3a9e515f9bef7d041c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-sight-membership.patch"
+test "$(sha256sum "$rv_stage/combat/smartgameobj.h" | cut -d' ' -f1)" = "c287dff7226db3cbbdc9f9f5fb0bbc419f3dae3f1886727ae303af2bfff0884c"
+test "$(sha256sum "$rv_stage/combat/smartgameobj.cpp" | cut -d' ' -f1)" = "5886f94f89373a3f092e4082d2355dd27116eff254ad34693d6bbc68e288f619"
+test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = "6f7cbc10baa81d26a8bbe96f221aa9e7d4b4164e709aae96300809dbbe87d4ed"
+
+# Preserve registry order and the 255-byte limit of serialized script fields.
+test "$(sha256sum "$rv_stage/scripts/ScriptRegistrar.cpp" | cut -d' ' -f1)" = "cc9d2a23260066f9abc5075e192766a3b683d52b04a32b9ffda1f695342a9f41"
+test "$(sha256sum "$rv_stage/scripts/scripts.cpp" | cut -d' ' -f1)" = "a044b19571787307fb4fa64b8dfb0c92c07dc8ba7fe42f0e25e32557dd059196"
+test "$(sha256sum "$rv_stage/wwlib/chunkio.cpp" | cut -d' ' -f1)" = "e7d44e5c8ad9490e5c19f3a3cc31f6eac529488a2e291fc0ee4e73cb76a34c88"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-factory-parameter-bounds.patch"
+test "$(sha256sum "$rv_stage/scripts/ScriptRegistrar.cpp" | cut -d' ' -f1)" = "5e9d1a186137ba7a5b69fe7337f58e97b9f26b0ec39dacf3f5aa4035b3c4556e"
+test "$(sha256sum "$rv_stage/scripts/scripts.cpp" | cut -d' ' -f1)" = "ce93256405ee6a6b44c536d889d54674c3f3d8634478617fa7583bac766133a6"
+test "$(sha256sum "$rv_stage/wwlib/chunkio.cpp" | cut -d' ' -f1)" = "c6ad83b3b2117f31a34af49ae49766c24b39d074a9b633dda7ecde685921fa04"
+
+# Route human team commands to the host and track the active command page.
+test "$(sha256sum "$rv_stage/commando/AnnounceEvent.cpp" | cut -d' ' -f1)" = "df8b55839d0a34397a3bc56bf07b5874a4f05e9da2929111f77e314b01343ca1"
+test "$(sha256sum "$rv_stage/commando/radiocommanddisplay.cpp" | cut -d' ' -f1)" = "22ae52259dcb8460b8363936bf3e7975252f143844b7d910041c2149751be5f1"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-team-radio-orders.patch"
+test "$(sha256sum "$rv_stage/commando/AnnounceEvent.cpp" | cut -d' ' -f1)" = "dd09f8fad0543d6216ca3fdf75fd19f874036315db2646ea18a1aac526814658"
+test "$(sha256sum "$rv_stage/commando/radiocommanddisplay.cpp" | cut -d' ' -f1)" = "6376ab42f9653dcc650f7e3594694519987b90acc2e59a7584f530b894240f36"
+
+# Preserve nearest-hit ties and avoid needless triangle work on swept boxes.
+test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "8ba753a657f381120096496186c96e39d1cfda0a96983f384c73b87b29bdecd7"
+test "$(sha256sum "$rv_stage/wwphys/pscene.h" | cut -d' ' -f1)" = "47939ddb56f01141ae4b3e2c70e167b8f5fad86e0aba9e59f4184e7dd00b2c28"
+test "$(sha256sum "$rv_stage/wwphys/pscene_collision.cpp" | cut -d' ' -f1)" = "e8710e3887f1f254d94e93bd04924a7b6b85b26e2e4136b0bd7c7966b7bbc99b"
+test "$(sha256sum "$rv_stage/ww3d2/aabtree.cpp" | cut -d' ' -f1)" = "58bd6d820d5b274a6c28d920888b3b74f6189006e71a1effd457a12860307ed7"
+test "$(sha256sum "$rv_stage/wwmath/colmathaabtri.cpp" | cut -d' ' -f1)" = "1744e0dd844d5e92eee9b9b9a0570e3bffc7a75a5e791d379b1a84987aec3631"
+test "$(sha256sum "$rv_stage/wwmath/colmathobbtri.cpp" | cut -d' ' -f1)" = "646160af0e6341a8e50d5b8da003c5671513bf743ed550a622db3ffe52e24c8c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/physics-box-sweep-axes.patch"
+test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "e590f0092890459963d08b6d7e1fc11cbc5ab21336712b78e4614b1356a96d82"
+test "$(sha256sum "$rv_stage/wwphys/pscene.h" | cut -d' ' -f1)" = "338071431cce172c0b4c29518136003af6a8257be42a4e36a7b299cff8beca0e"
+test "$(sha256sum "$rv_stage/wwphys/pscene_collision.cpp" | cut -d' ' -f1)" = "d6e72496748be5c1e81a5e0e865a19e9371121bf45cbf1c5c277cb4dad5c0b33"
+test "$(sha256sum "$rv_stage/ww3d2/aabtree.cpp" | cut -d' ' -f1)" = "1839e81e2368774fc5011a8ea1528f22259334e5770a926c037d820dade366e3"
+test "$(sha256sum "$rv_stage/wwmath/colmathaabtri.cpp" | cut -d' ' -f1)" = "a66b69c2ffa967236d64f4380568c4bc89e654f647c27989392f9806b8bc2270"
+test "$(sha256sum "$rv_stage/wwmath/colmathobbtri.cpp" | cut -d' ' -f1)" = "d4c3faac610df58d48ac71c9c75a58b557a15c43a6a2cb4811350f81b55b339c"
+
+# Count active timers per observer in the host simulation probe.
+test "$(sha256sum "$rv_stage/combat/scriptablegameobj.h" | cut -d' ' -f1)" = "8cf89152867aaa59963d689ed9382462cce92d95f331ae72552d2d865502a48c"
+test "$(sha256sum "$rv_stage/combat/scriptablegameobj.cpp" | cut -d' ' -f1)" = "6f1d7dd4c98c50e63728d53843aa8202c5edf437442ffd86bbf2269715460d9f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-host-observer-timers.patch"
+test "$(sha256sum "$rv_stage/combat/scriptablegameobj.h" | cut -d' ' -f1)" = "2158caad742b612c01c7058943c49d40b5c73a6dbb219395d292b8ae63912841"
+test "$(sha256sum "$rv_stage/combat/scriptablegameobj.cpp" | cut -d' ' -f1)" = "a055a1a2ecc5601e2cb4cfa44d5d85df8093ac6cdd4391bc00d09b3efa4a9ed6"
+
+# Keep one innate observer across class changes and stop dead soldiers reclaiming cover.
+test "$(sha256sum "$rv_stage/combat/soldier.cpp" | cut -d' ' -f1)" = "3d3289e6791505a18a70e75b38e1861ba116cad2fd597287ad0f53e48ca896af"
+test "$(sha256sum "$rv_stage/combat/soldierobserver.cpp" | cut -d' ' -f1)" = "6fbb6b3ad04114097dab50293a0997f1bcb2d1cca5fab6e6d9e052272af2eabc"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-innate-observer-lifetime.patch"
+test "$(sha256sum "$rv_stage/combat/soldier.cpp" | cut -d' ' -f1)" = "4edae8ca3c8eaccf471e97351316d10171498a4a111bf53ef8dba528636c47ce"
+test "$(sha256sum "$rv_stage/combat/soldierobserver.cpp" | cut -d' ' -f1)" = "f747f0913ffee9605f9df51f2d96a810f62cdbdf0f003f3ae8d3df778ed5157b"
+
+# Update building damage after importing health and report confirmed harvester losses.
+test "$(sha256sum "$rv_stage/combat/basecontroller.cpp" | cut -d' ' -f1)" = "f0e07d850e9697d28a91a1f1930eceff170b75fb50f0735cbbc967b3b4a2e90d"
+test "$(sha256sum "$rv_stage/combat/building.cpp" | cut -d' ' -f1)" = "63ef043d76b3b2f3a42b68a9a6b6d4d2808386739e5f4386de26488a30f6ba4c"
+test "$(sha256sum "$rv_stage/combat/building.h" | cut -d' ' -f1)" = "c2c455d0c178aae9bf57b4abfaf93ce42499b72aaadd822439cb7eadf37df0f2"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "77e8d0e64669f843532b5e77c6ff422a36d0bb30c93c86a813ca777c3322219c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-client-building-state.patch"
+test "$(sha256sum "$rv_stage/combat/basecontroller.cpp" | cut -d' ' -f1)" = "364eaf736e252968380398ed8c45b02220f4f7b37af738c43306f61156a803c3"
+test "$(sha256sum "$rv_stage/combat/building.cpp" | cut -d' ' -f1)" = "45e8e0efb008cf266a1984c3cb2fa2590226bef7330550585a1285f6a6b27bd5"
+test "$(sha256sum "$rv_stage/combat/building.h" | cut -d' ' -f1)" = "07b86f54931068f471e9f130f3aa8688b5efa20f3d959cc73c47a7870228abd1"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "349245f897620e5611b760a18217d320df4c29bae18d9890be79a692dcc6635f"
+
+# Keep a cinematic line alive during callbacks and restore ambient sound timers on load.
+test "$(sha256sum "$rv_stage/scripts/Test_Cinematic.cpp" | cut -d' ' -f1)" = "aca113657fae2aa0f8308f7e794c248d57a7698d83c9faa9f32859715806753e"
+test "$(sha256sum "$rv_stage/scripts/Toolkit_Sounds.cpp" | cut -d' ' -f1)" = "6f4be24348eed4766da5712866f14b75e55008b96c60b2b6f3081c3f80fb2269"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-cinematic-sound-scheduling.patch"
+test "$(sha256sum "$rv_stage/scripts/Test_Cinematic.cpp" | cut -d' ' -f1)" = "f7b3956e01dccfe32b92173823b94f4dc67be097e11f70b68c5ea2ab4019f2eb"
+test "$(sha256sum "$rv_stage/scripts/Toolkit_Sounds.cpp" | cut -d' ' -f1)" = "2ad45d85d49a810cac472a1c51404b890e7397ad48fceb22869d441e1b41fc08"
+
+# Keep network object and round ownership stable during intermission, late join and cleanup.
+test "$(sha256sum "$rv_stage/commando/bioevent.cpp" | cut -d' ' -f1)" = "8b26396073852cdb2f936571453309eedba72886f079a001e835955c67f79a37"
+test "$(sha256sum "$rv_stage/commando/changeteamevent.cpp" | cut -d' ' -f1)" = "666b63b07dd3c2fcdbfe42559bac74d87555f358409c79f79baaf829d1d927e1"
+test "$(sha256sum "$rv_stage/commando/playerkill.cpp" | cut -d' ' -f1)" = "2059f00d577a342d0d4a23067a6ce62959cea21067b030af91cfedd4b7e0e40c"
+test "$(sha256sum "$rv_stage/commando/playermanager.cpp" | cut -d' ' -f1)" = "cf65182acccc64c65844c00e649264e9c5e96acb03180f426c497bf6975b5738"
+test "$(sha256sum "$rv_stage/commando/winevent.cpp" | cut -d' ' -f1)" = "0b444d4bd88ffba881dae65ca27115854af420cc0eae19a429eff42ef1ee83b0"
+test "$(sha256sum "$rv_stage/commando/winevent.h" | cut -d' ' -f1)" = "1a9e1986d2a5f6e1a25af82b9ca9f972c8362789189303f8a0ddf4b9af7d8b4f"
+test "$(sha256sum "$rv_stage/wwnet/networkobject.cpp" | cut -d' ' -f1)" = "89c33021057f8e2e8b564caa125e64281fe3ebac950c1b4ba67f35f9d34b73e7"
+test "$(sha256sum "$rv_stage/wwnet/networkobjectmgr.cpp" | cut -d' ' -f1)" = "ea351f430ffe1616c2160c3feb594f274a3016904c82b6de6c68dfe59d145c7b"
+test "$(sha256sum "$rv_stage/wwnet/networkobjectmgr.h" | cut -d' ' -f1)" = "ae4d80bf8e6091314ac90b20a5e31f4d8170ccd5c2b7464b3bc139f7bad7f2a1"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwnet-round-result-ownership.patch"
+test "$(sha256sum "$rv_stage/commando/bioevent.cpp" | cut -d' ' -f1)" = "076372cb72086de49217ee304b43dffe0528a77e7624a453c12db1aa524d7002"
+test "$(sha256sum "$rv_stage/commando/changeteamevent.cpp" | cut -d' ' -f1)" = "52dafce2645c0e841d8e2b860c332fe09941f3f03857fef2e02a32a1d30cb609"
+test "$(sha256sum "$rv_stage/commando/playerkill.cpp" | cut -d' ' -f1)" = "6a3bcc632e0e2afd8a5173f2922b5639b7906a490423a947b97898a4d562c13d"
+test "$(sha256sum "$rv_stage/commando/playermanager.cpp" | cut -d' ' -f1)" = "0a5541dd1b01e2b9137eb46a1b30bda7858fafec86858f975570bd3443e87ce6"
+test "$(sha256sum "$rv_stage/commando/winevent.cpp" | cut -d' ' -f1)" = "d708f4a14322837967be3be937f2d65e87972d107e0e65e03adbd50722c3a9e1"
+test "$(sha256sum "$rv_stage/commando/winevent.h" | cut -d' ' -f1)" = "15702a7f6afde39dea47f314820281f9f6c29f229774cd314d3a19fc0d127570"
+test "$(sha256sum "$rv_stage/wwnet/networkobject.cpp" | cut -d' ' -f1)" = "a1218ea06ec934ebf381d7ca6e9411f1e2c202fff06fb5b52b7fcbfbff49c892"
+test "$(sha256sum "$rv_stage/wwnet/networkobjectmgr.cpp" | cut -d' ' -f1)" = "a5ad88c513662207f239a5370c7128ddcc843db65f7be41f9a652348c4af529c"
+test "$(sha256sum "$rv_stage/wwnet/networkobjectmgr.h" | cut -d' ' -f1)" = "c18e8fa1596099e28c92fbfea7c20090f3c3cb73567f5da1cc0f68f06888fb72"
+
+# Finish deliveries before releasing a factory and track late vehicle occupants on LAN.
+test "$(sha256sum "$rv_stage/combat/airstripgameobj.cpp" | cut -d' ' -f1)" = "8bc21c88583e2263b7836a1fdeb73bc495b99fd92e6f1ca3a3e3470f499acc4d"
+test "$(sha256sum "$rv_stage/combat/airstripgameobj.h" | cut -d' ' -f1)" = "f2279109a5ad6e3a5135434b98a1de7a0843006290f5d8517fdf9abb19fa5b75"
+test "$(sha256sum "$rv_stage/combat/transition.cpp" | cut -d' ' -f1)" = "3feee72ad9c23ac8036307eb5da4b066c109923a0dad68c104d3669a690f91bd"
+test "$(sha256sum "$rv_stage/combat/vehiclefactorygameobj.cpp" | cut -d' ' -f1)" = "1a3004ea5451f7fb0b7ab76ed6f3206cb9f462edf3400b33df855ac869e342f8"
+test "$(sha256sum "$rv_stage/combat/vehiclefactorygameobj.h" | cut -d' ' -f1)" = "131c71ff55d275331fc34b20b5ad9d638d38382c1d8a04d2cb8d4cd28f44e4c0"
+test "$(sha256sum "$rv_stage/combat/warfactorygameobj.cpp" | cut -d' ' -f1)" = "6f9738d79c70d10bebe0fe0b3b04e7392c3d5b1b99abd1255d4acd24119d1877"
+test "$(sha256sum "$rv_stage/combat/warfactorygameobj.h" | cut -d' ' -f1)" = "8cdfca0a57e1369bc5590f1198d598cd0c4cf0345fede765b1e964a08fbe3d13"
+test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "099b57a5b8e420c062a992b27a47c4091f2dea9d8ed226e4d187d3d4150ac1b1"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-factory-handover.patch"
+test "$(sha256sum "$rv_stage/combat/airstripgameobj.cpp" | cut -d' ' -f1)" = "bc606c73bdfa60187e26be2cc408efa1693e9ea9649f1dd3f60aa7dead989164"
+test "$(sha256sum "$rv_stage/combat/airstripgameobj.h" | cut -d' ' -f1)" = "c890d70e964693089b3c3003ef3c8fc821ec3ef188e3d39b21b38748dd5f4055"
+test "$(sha256sum "$rv_stage/combat/transition.cpp" | cut -d' ' -f1)" = "e7fa6cc5bc9b01a021fd693669dcfbf33b896b76beae19726b8004c389d06ec9"
+test "$(sha256sum "$rv_stage/combat/vehiclefactorygameobj.cpp" | cut -d' ' -f1)" = "63fcc09c873d07cf3481aa75bdd68809aa9dd1ea90d3a0e1b8c451c67d9b8021"
+test "$(sha256sum "$rv_stage/combat/vehiclefactorygameobj.h" | cut -d' ' -f1)" = "d8f7ef3d8ade950d18696cfc74753b7b11eee63c0d267a7936dfc2ebcff65c61"
+test "$(sha256sum "$rv_stage/combat/warfactorygameobj.cpp" | cut -d' ' -f1)" = "cf344bab356444c94f8fcfbb43486d92bb555848b281f4cfac9def1d928b6dc7"
+test "$(sha256sum "$rv_stage/combat/warfactorygameobj.h" | cut -d' ' -f1)" = "d8f52302f94c9336d4000bc22a759cbcaea059509a9beb37dc0606f65119d52c"
+test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "3821e1bcb638a20e2ab8620b7f3b48b44c0370182b181dee87ff44eb4f774cce"
+
+# Unlink old catalog entries and validate prices, production, choices and purchase results.
+test "$(sha256sum "$rv_stage/combat/purchasesettings.cpp" | cut -d' ' -f1)" = "72b12c8b68e617b6c8a1c914e3b12494eceaa869c30b4c43946bd83fc4b7b639"
+test "$(sha256sum "$rv_stage/combat/teampurchasesettings.cpp" | cut -d' ' -f1)" = "0383e69e616deec806dc338019bc69ea8b3d98fecb59ba7793295ab31c3a5266"
+test "$(sha256sum "$rv_stage/commando/dlgcncpurchasemainmenu.cpp" | cut -d' ' -f1)" = "998cc0c9e28774e76f651f551ff8edb8fd688d67b87a56cc4b4ed93dfb931403"
+test "$(sha256sum "$rv_stage/commando/dlgcncpurchasemenu.cpp" | cut -d' ' -f1)" = "1422d7aa1e7aa3760ec8f81ae12858ddc065b817f256183f0ba442a7cf2aca23"
+test "$(sha256sum "$rv_stage/commando/dlgcncpurchasemenu.h" | cut -d' ' -f1)" = "049183cf6ee89dbedbba0382e6610148597cced3b875203758ec6561b3f52f32"
+test "$(sha256sum "$rv_stage/commando/purchaseresponseevent.cpp" | cut -d' ' -f1)" = "1bef175037ab2cc49017ee9441c471a7d29739108c60cdcaa9218083d4dbd017"
+test "$(sha256sum "$rv_stage/commando/vendor.cpp" | cut -d' ' -f1)" = "86f33a0ce601bddc200eec1277434281d096f99b635f8594b69b3302dc66135d"
+test "$(sha256sum "$rv_stage/commando/vendor.h" | cut -d' ' -f1)" = "042d0dbdd78f361ee95726759e5e34d506106f5c37fafbdc28f27cd7474aff62"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-purchase-state.patch"
+test "$(sha256sum "$rv_stage/combat/purchasesettings.cpp" | cut -d' ' -f1)" = "4608ebfce70dbc0591b319a74ced00b84efc48ac928d87d5a05ccbf831b4e314"
+test "$(sha256sum "$rv_stage/combat/teampurchasesettings.cpp" | cut -d' ' -f1)" = "d37192833455796ce37edca91b42d7691b3588bb7734f6e441357c280d596167"
+test "$(sha256sum "$rv_stage/commando/dlgcncpurchasemainmenu.cpp" | cut -d' ' -f1)" = "83e790220e9569101eca021cb3edd755e230a1ee8d56cd9021d0f19f364b88c5"
+test "$(sha256sum "$rv_stage/commando/dlgcncpurchasemenu.cpp" | cut -d' ' -f1)" = "f37303817614c4b1363361cb2e5418a33f726723b1dc9ebeacbd900dac77cf1f"
+test "$(sha256sum "$rv_stage/commando/dlgcncpurchasemenu.h" | cut -d' ' -f1)" = "ec1d7485c478d00f62f5ee0e9911fea5c7ed5ce60ec0bc4ec24e4fa3160a31f3"
+test "$(sha256sum "$rv_stage/commando/purchaseresponseevent.cpp" | cut -d' ' -f1)" = "acc94b507ada75aaf563affa2d3088845bf97d435ea60dd5a6939440eefdd389"
+test "$(sha256sum "$rv_stage/commando/vendor.cpp" | cut -d' ' -f1)" = "11be1bfe2e8955ae1f404aa6fd1a54ab7931cc9ef24e1f044e6b126cb923792e"
+test "$(sha256sum "$rv_stage/commando/vendor.h" | cut -d' ' -f1)" = "0e5545a3e879e80cc15ebe8cba35ddef0e70955cee2f172ec62d8612224e3067"
+
+# Filter TT team visibility independently of script hiding and map radar art.
+test "$(sha256sum "$rv_stage/combat/radar.cpp" | cut -d' ' -f1)" = "fdd04bb4733a2931cfd798567572e6193f39cfe54e04eade3b4e081bb35ceaf4"
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.cpp" | cut -d' ' -f1)" = "1cd540c3d6a036ba487e22c67f0b7ac50bb63a603c52882cb9eb8dad55fa460e"
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.h" | cut -d' ' -f1)" = "34244e03a137dabefd82aa4abb209031efb788c4aca5879f5612de8f9bdf46d9"
+test "$(sha256sum "$rv_stage/ww3d2/rendobj.h" | cut -d' ' -f1)" = "ea7941921e158ccfd98713ec38f44ec5bdb4acf3041c3b75c55c52e407253776"
+test "$(sha256sum "$rv_stage/ww3d2/rendobj.cpp" | cut -d' ' -f1)" = "2e4234727fcc75481280bcfc581af82d21adf112681fe94ac8b4f864c0d506b1"
+test "$(sha256sum "$rv_stage/wwphys/dynamicshadowmanager.cpp" | cut -d' ' -f1)" = "ed5645c34faf3810dd7b05f0dd82c78ad0702dc20cbf9aafb3f4f175c23bdb9c"
+test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = "6a3ea4142cc8993c5657601aab77362e4d6feb468ff0d2346713811d5dfac4d4"
+test "$(sha256sum "$rv_stage/combat/hudinfo.cpp" | cut -d' ' -f1)" = "fa7775f1d41f2d34cb7164cfc1a47ddf6d33777c20e0951b970b35f5b6d0cc9c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-tt-team-visibility.patch"
+test "$(sha256sum "$rv_stage/combat/radar.cpp" | cut -d' ' -f1)" = "5daf4c8eb8fee856f927c299d173c29121403eaa1474fdf19e5e1e1711613abb"
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.cpp" | cut -d' ' -f1)" = "4f1b147ec3fc27c7b9e176931f940481cca9cc18aba7fe7daa15dd5d1530a3e4"
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.h" | cut -d' ' -f1)" = "ee18c849c1a679c04d239321717d98ac4c8354f66f2b5e59a62b17852bff6456"
+test "$(sha256sum "$rv_stage/ww3d2/rendobj.h" | cut -d' ' -f1)" = "746d295a454228e83cdca1c8c39065f48474fa598e3297b74e89eab9c39e5323"
+test "$(sha256sum "$rv_stage/ww3d2/rendobj.cpp" | cut -d' ' -f1)" = "059ca7e710649d3463d221a2893bfe57c40ea598609055a08444af1b3e2fd914"
+test "$(sha256sum "$rv_stage/wwphys/dynamicshadowmanager.cpp" | cut -d' ' -f1)" = "eb8585f53ecd696f3e86401973f62a9c5ece94732d218052cc4fdacb2b80edbe"
+test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = "281ad6cea622cebeced6cbff04a627ab6226c5eb29f08ad844f9555aaa050a70"
+test "$(sha256sum "$rv_stage/combat/hudinfo.cpp" | cut -d' ' -f1)" = "b61a3f7c3fd880df23316a42d14103f9e5bfb0771f2ba66ec85137238cc0ee06"
+
+# Keep random speech, text and animation on one line and accept English-only entries.
+test "$(sha256sum "$rv_stage/combat/objectivesviewer.cpp" | cut -d' ' -f1)" = "9d32c30721ccda4ac7abd6611b00457b1b8a4d7838ec3190d4c45abba327c9a5"
+test "$(sha256sum "$rv_stage/wwtranslatedb/stringtwiddler.cpp" | cut -d' ' -f1)" = "15328af89a00fe96976a543e2d95a87251d002022f1a4be21fc44cc0933f30ae"
+test "$(sha256sum "$rv_stage/wwtranslatedb/stringtwiddler.h" | cut -d' ' -f1)" = "74a1395ce04d31d9e305ce5adecbdc2a380b843e864cc83e75ba2998688bdef6"
+test "$(sha256sum "$rv_stage/wwtranslatedb/translatedb.cpp" | cut -d' ' -f1)" = "6359dfc83411ec87b3e52ee13d380c18eece9c4a8040893167450981be74dca3"
+test "$(sha256sum "$rv_stage/wwtranslatedb/translateobj.cpp" | cut -d' ' -f1)" = "7f959abc708de233001c8c4bdd6cac16e0550d2ae55f12c0a38e5a9573528abb"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/translatedb-voice-selection.patch"
+test "$(sha256sum "$rv_stage/combat/objectivesviewer.cpp" | cut -d' ' -f1)" = "96f4eb6834d89e1f72c9d4d8f42b8b4ff1c877794aa2f477d540994be57f451a"
+test "$(sha256sum "$rv_stage/wwtranslatedb/stringtwiddler.cpp" | cut -d' ' -f1)" = "f9e74cb1e8c320d304e4a1116f84ce6d89e4cca7cf0da3b348ab68bb81aebed3"
+test "$(sha256sum "$rv_stage/wwtranslatedb/stringtwiddler.h" | cut -d' ' -f1)" = "ad78b82a70e3ff558fd5b496b8e571fbb1296c228258cff28cfcc0191e4fc0da"
+test "$(sha256sum "$rv_stage/wwtranslatedb/translatedb.cpp" | cut -d' ' -f1)" = "2e6900e1bb69bdcc3a518786de9677481414f9d6eaf92b473a83c0661113e97a"
+test "$(sha256sum "$rv_stage/wwtranslatedb/translateobj.cpp" | cut -d' ' -f1)" = "96678b7f4ccd10077b05c0941539442da33ee847dfa62c65796d0aa77733e470"
+
+# Bound original MIX members while retaining the name-table checks and archive order.
+test "$(sha256sum "$rv_stage/combat/ffactorylist.cpp" | cut -d' ' -f1)" = "e1091f2610f32c53dd15b2ba6af879eab7626b77a4e767ad003573769f943ee8"
+test "$(sha256sum "$rv_stage/commando/modpackage.cpp" | cut -d' ' -f1)" = "d6da8e4068f0ee1a7476ab9b23129ada5645bdccf7c83a7577663859218f4845"
+test "$(sha256sum "$rv_stage/wwlib/ffactory.cpp" | cut -d' ' -f1)" = "13a0b6a0e1df585b5ef5c1ce8f77200d56d485e83012e0aa446323965e9388b0"
+test "$(sha256sum "$rv_stage/wwlib/mixfile.cpp" | cut -d' ' -f1)" = "f193feadc9b3df552f6dd791647736005126fda6e09f2fb73aeb7771f5769ee6"
+test "$(sha256sum "$rv_stage/wwlib/mixfile.h" | cut -d' ' -f1)" = "9d09417e587cc5e4e584a661bd42f30f3cbd4f593072ef33841cc2b5f12efb89"
+test "$(sha256sum "$rv_stage/wwlib/rawfile.cpp" | cut -d' ' -f1)" = "7fd8e1b7dc9186436fd84fb90e261390a7df06d3fa4b6b14d347a42e3a0c3c95"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/mix-member-file-bounds.patch"
+test "$(sha256sum "$rv_stage/combat/ffactorylist.cpp" | cut -d' ' -f1)" = "4ac93966bab676cb850945cc4e25095cfc5b23b7bf19ce5178d78148857eb847"
+test "$(sha256sum "$rv_stage/commando/modpackage.cpp" | cut -d' ' -f1)" = "276ca712825cf6fc4e644cff146912f0acf1288af14455b17516e7feb2964472"
+test "$(sha256sum "$rv_stage/wwlib/ffactory.cpp" | cut -d' ' -f1)" = "07a3754e3c3aa4ce9317ee3779833c21e9ee452c8e869087c21934e9205ee2c8"
+test "$(sha256sum "$rv_stage/wwlib/mixfile.cpp" | cut -d' ' -f1)" = "c5f8c9b9bcddfe11ae2cd105f8a99416f550be17d2041d48012fc5c43480a23e"
+test "$(sha256sum "$rv_stage/wwlib/mixfile.h" | cut -d' ' -f1)" = "b684de4fd147a75fca3b6cf6595dc88031885097ca1bc88fc57f7748b2fed357"
+test "$(sha256sum "$rv_stage/wwlib/rawfile.cpp" | cut -d' ' -f1)" = "f474d009a84e91df1000ef4adb409eb13d116ec942f6284e2a4343de6dda6285"
+
+# Use the same fixed-width finite checks in the separate Scripts WWMath copy.
+test "$(sha256sum "$rv_stage/scripts/wwmath.h" | cut -d' ' -f1)" = "306027cdecf4c0458b31d188d0987dab66823c76de9f4b411b125d2d23d4c670"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-wwmath-float-layout.patch"
+test "$(sha256sum "$rv_stage/scripts/wwmath.h" | cut -d' ' -f1)" = "9d7b79c2c8335bf45e6468f1a6f6f1dcba26828113c258f67430404f73594139"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
+cp -- "$rv_stage/commando/DlgMPTeamSelect.h" "$rv_stage/commando/dlgmpteamselect.h"
 cp -- "$rv_stage/wwsaveload/persistfactory.h" "$rv_stage/wwsaveload/PersistFactory.h"
 cp -- "$rv_stage/wwsaveload/definition.h" "$rv_stage/wwsaveload/Definition.h"
 cp -- "$rv_stage/combat/CNCModeSettings.h" "$rv_stage/combat/cncmodesettings.h"

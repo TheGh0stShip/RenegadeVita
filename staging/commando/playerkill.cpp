@@ -90,6 +90,8 @@ cPlayerKill::Act(void)
 	if (IS_MISSION || 
 		GameModeManager::Find("Menu")->Is_Active() ||
 		!GameModeManager::Find("Combat")->Is_Active()) {
+		// Without a message to show the event is still finished here.
+		Set_Delete_Pending();
 		return;
 	}
 

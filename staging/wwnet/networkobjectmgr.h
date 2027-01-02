@@ -95,6 +95,7 @@ public:
 	//	Delete registration support
 	//
 	static void							Register_Object_For_Deletion (NetworkObjectClass *object);
+	static void							Forget_Object_For_Deletion (NetworkObjectClass *object);
 	static void							Set_Is_Level_Loading (bool onoff)	{ _IsLevelLoading = onoff; }
 
 	//

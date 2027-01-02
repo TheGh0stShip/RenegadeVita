@@ -41,7 +41,7 @@
 #ifndef __PATHNODE_H
 #define __PATHNODE_H
 
-#include "matrix3d.h"
+#include "vector3.h"
 #include "refcount.h"
 #include "binheap.h"
 #include "mempool.h"
@@ -59,7 +59,7 @@ class PathfindSectorClass;
 //	PathNodeClass
 //
 /////////////////////////////////////////////////////////////////////////
-class PathNodeClass : public RefCountClass, public HeapNodeClass<float>, public AutoPoolClass<PathNodeClass, 512>
+class PathNodeClass final : public RefCountClass, public HeapNodeClass<float>, public AutoPoolClass<PathNodeClass, 512>
 {
 	public:
 
@@ -74,8 +74,7 @@ class PathNodeClass : public RefCountClass, public HeapNodeClass<float>, public 
 				m_HeuristicCost (0),
 				m_TraversalCost (0),
 				m_OnFinalPath (false),
-				m_EnterTransform (1),
-				m_Transform (1),
+				m_Position (0, 0, 0),
 				m_HeapLocation (0),
 				m_InClosedList (false)	{ }
 
@@ -100,12 +99,8 @@ class PathNodeClass : public RefCountClass, public HeapNodeClass<float>, public 
 		float							Get_Traversal_Cost (void) const;
 		void							Set_Traversal_Cost (float cost);
 
-		Vector3						Get_Position (void) const;	
-		const Matrix3D &			Get_Transform (void) const;
-		void							Set_Transform (const Matrix3D &tm);
-
-		const Matrix3D &			Get_Enter_Transform (void) const;
-		void							Set_Enter_Transform (const Matrix3D &tm);
+		const Vector3 &			Get_Position (void) const;
+		void							Set_Position (const Vector3 &position);
 
 		bool							Is_On_Final_Path (void) const;
 		void							On_Final_Path (bool on_path);
@@ -138,8 +133,7 @@ class PathNodeClass : public RefCountClass, public HeapNodeClass<float>, public 
 		float							m_TotalCost;
 		float							m_HeuristicCost;
 		float							m_TraversalCost;
-		Matrix3D						m_EnterTransform;
-		Matrix3D						m_Transform;
+		Vector3						m_Position;
 		bool							m_OnFinalPath;
 		bool							m_InClosedList;
 		uint32						m_HeapLocation;
@@ -185,20 +179,11 @@ PathNodeClass::Get_Traversal_Cost (void) const				{ return m_TraversalCost; }
 inline void
 PathNodeClass::Set_Traversal_Cost (float cost)				{ m_TraversalCost = cost; Eval_Total_Cost (); }
 
-inline const Matrix3D &
-PathNodeClass::Get_Transform (void) const						{ return m_Transform; }
+inline const Vector3 &
+PathNodeClass::Get_Position (void) const						{ return m_Position; }
 
 inline void
-PathNodeClass::Set_Transform (const Matrix3D &tm)			{ m_Transform = tm; }
-
-inline Vector3
-PathNodeClass::Get_Position (void) const						{ return m_Transform.Get_Translation (); }
-
-inline const Matrix3D &
-PathNodeClass::Get_Enter_Transform (void) const				{ return m_EnterTransform; }
-
-inline void
-PathNodeClass::Set_Enter_Transform (const Matrix3D &tm)	{ m_EnterTransform = tm; }
+PathNodeClass::Set_Position (const Vector3 &position)		{ m_Position = position; }
 
 inline void
 PathNodeClass::Eval_Total_Cost (void)							{ m_TotalCost = m_HeuristicCost + m_TraversalCost; }

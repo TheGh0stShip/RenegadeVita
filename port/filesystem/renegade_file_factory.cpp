@@ -252,8 +252,9 @@ void Remember_Available(const char *path)
 
 // RVIO1 bit 1. Whole-archive sizes measured by an original RawFileClass::Bias
 // probe of an immutable retail path (one entry per mounted MIX archive). Only
-// positive sizes from a successful native open are kept.
-enum { kRetailSizeCapacity = 32 };
+// positive sizes from a successful native open are kept. The retail set alone
+// has about thirty archives; added maps need room as well.
+enum { kRetailSizeCapacity = 128 };
 struct RetailSizePath {
 	uint32_t hash;
 	int size;

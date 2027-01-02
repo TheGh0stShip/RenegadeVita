@@ -118,6 +118,9 @@ class PatchRegistrationTests(unittest.TestCase):
                 if staged == COLLISION:
                     replay_to_patch(tmp, module, (staged.name,),
                                     'wwphys-weather-dynamic-groups.patch')
+                    weather = (Path(tmp) / staged.name).read_bytes()
+                    intermediate, _ = replay_to_patch(tmp, module, (staged.name,), 'physics-box-sweep-axes.patch')
+                    self.assertEqual(intermediate[staged.name].encode('latin1'), weather)
                 self.assertEqual((Path(tmp) / staged.name).read_bytes(), staged.read_bytes())
 
 

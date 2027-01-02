@@ -189,7 +189,7 @@ RenderObjClass::RenderObjClass(void) :
  *   1/28/98    EHC : Created.                                                                 *
  *=============================================================================================*/
 RenderObjClass::RenderObjClass(const RenderObjClass & src) :
-	Bits(src.Bits & ~(MESH_RAY_GROUP_VALID | MESH_RAY_TRACKED)),
+	Bits(src.Bits & ~(MESH_RAY_GROUP_VALID | MESH_RAY_TRACKED | IS_TEAM_HIDDEN)),
 	Transform(src.Transform),
 	NativeScreenSize(src.NativeScreenSize),
 	Scene(NULL),

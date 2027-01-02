@@ -109,6 +109,9 @@ NetworkObjectClass::~NetworkObjectClass (void)
 	//	Unregister this object from network updates
 	//
 	NetworkObjectMgrClass::Unregister_Object (this);
+	if (IsDeletePending) {
+		NetworkObjectMgrClass::Forget_Object_For_Deletion (this);
+	}
 	return ;
 }
 

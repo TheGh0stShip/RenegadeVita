@@ -178,15 +178,8 @@ TDBObjClass::Save (ChunkSaveClass &csave)
 		//
 		//	If we don't have the requested language, save the english
 		//
-		int lang_id = TranslateDBClass::Get_Current_Language ();
-		if (lang_id >= TranslatedStrings.Count ()) {
-			lang_id = TranslateDBClass::LANGID_ENGLISH;
-		}
-		
-		//
-		//	Save the string
-		//
-		const WideStringClass &string = TranslatedStrings[lang_id];
+		const WideStringClass &string =
+			TDBObjClass::Get_String (TranslateDBClass::Get_Current_Language ());
 		WRITE_WIDESTRING_CHUNK (csave, CHUNKID_TRANSLATED_STRING, string);
 
 	} else {
@@ -255,6 +248,14 @@ TDBObjClass::Load (ChunkLoadClass &cload)
 		}
 
 		cload.Close_Chunk ();
+	}
+
+	//
+	//	An entry may carry its english text only. Its text is then the english
+	// one in every language.
+	//
+	if (loaded && english_seen && TranslatedStrings.Count () == 0) {
+		TranslatedStrings.Add (WideStringClass (EnglishString));
 	}
 
 	return loaded && base_seen && variables_seen && english_seen &&
@@ -428,6 +429,13 @@ const WideStringClass &
 TDBObjClass::Get_String (uint32 lang_id)
 {
 	//
+	//	There is always an english entry to fall back to
+	//
+	if (TranslatedStrings.Count () == 0) {
+		TranslatedStrings.Add (WideStringClass (EnglishString));
+	}
+
+	//
 	//	Default to english on error
 	//
 	if (lang_id >= (uint32)TranslatedStrings.Count ()) {
@@ -483,7 +491,7 @@ TDBObjClass::Contains_Translation (uint32 lang_id)
 	//
 	//	Simply check to see if the string contains any data
 	//
-	if (TranslatedStrings.Count () > (int)lang_id) {
+	if (lang_id < (uint32)TranslatedStrings.Count ()) {
 		retval = (TranslatedStrings[lang_id].Get_Length () > 0);
 	}
 	

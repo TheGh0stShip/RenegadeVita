@@ -115,10 +115,13 @@ void ScriptRegistrar::UnregisterScript(ScriptFactory* factory)
 			if (previous == NULL) {
 				mScriptFactories = next;
 			} else {
-				previous->SetNext(next);
+				// SetNext appends a chain. Unlinking must not append the
+				// removed factory back onto its own successors.
+				previous->mNext = next;
 			}
 
-//			DebugPrint("Unregistered script '%s'\n", factory->GetName());
+			factory->mNext = NULL;
+			return;
 		}
 
 		// Advance to next node

@@ -1394,10 +1394,9 @@ int cGameData::Choose_Player_Type(cPlayer* player, int team_choice, bool is_grun
 			const int side = Choose_Smallest_Team();
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 			// Preserve player balance and the losing team's preference.
-			// In a tied small game, split the bot jobs evenly so a lone
-			// human can have both a driver and a repair volunteer.
-			auto *roster = RenegadeMatchBots::Session::Active();
-			if (roster && roster->Small_Roster() && player && player->Get_Id() < -1) {
+			// At any roster size break exact ties in favour of the side
+			// with fewer bots. Each team assigns jobs in join order.
+			if (RenegadeMatchBots::Session::Active() && player && player->Get_Id() < -1) {
 				auto *nod = cTeamManager::Find_Team(0);
 				auto *gdi = cTeamManager::Find_Team(1);
 				if (nod && gdi && nod->Get_Score() == gdi->Get_Score() && nod->Tally_Size() == gdi->Tally_Size()) {

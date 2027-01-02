@@ -120,7 +120,7 @@ ModPackageClass::Build_Level_List (DynamicVectorClass<StringClass> &list) const
 		//
 		//	Add this file to our list if it matches the mask
 		//
-		if (::strstr (filename, ".lsd") != 0) {
+		if (::strstr (temp_str, ".lsd") != 0) {
 			list.Add (filename);
 		}
 	}

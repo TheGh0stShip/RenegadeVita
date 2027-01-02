@@ -1609,6 +1609,14 @@ bool Check_Bot_Dialog()
 		auto *edit = popup->Get_Dlg_Item(IDC_NICKNAME_EDIT);
 		bool ok = edit && !edit->Is_Visible() && !edit->Is_Enabled() &&
 			DialogMgrClass::Get_Focus() == popup->Get_Dlg_Item(IDOK);
+		if (Selected(Mode::Practice) == 0 && key == VK_LEFT) {
+			for (int i = 0; i < 8; ++i) Press(VK_RIGHT);
+			Frames(3);
+			ok = Wide(popup->Get_Dlg_Item_Text(IDC_MP_NICKNAME_STATIC)) == u"<  8 extra bots  >" &&
+				Wide(popup->Get_Dlg_Item_Text(0xffff)) == u"Left / Right    Recommended" &&
+				Check_Written("match_bots", popup, 0xffff, { popup->Get_Dlg_Item_Text(0xffff) }) && ok;
+			for (int i = 0; i < 8; ++i) Press(VK_LEFT);
+		}
 		Press(key);
 		Frames(3);
 		for (int id : { IDC_MP_NICKNAME_STATIC, 0xffff }) {

@@ -713,7 +713,11 @@ public:
 	void							Disable_Collision_Detection(int group0,int group1);
 	void							Enable_All_Collision_Detections(int group);
 	void							Disable_All_Collision_Detections(int group);
-	bool							Do_Groups_Collide(int group0,int group1);
+	// Every candidate of every cast asks this, from three source files.
+	bool							Do_Groups_Collide(int group0,int group1)
+	{
+		return AllowCollisionFlags[group0 | (group1 << COLLISION_FLAG_SHIFT)];
+	}
 
 	/*
 	** Cause the culling systems to re-partition themselves. (Typically only done in the EDITOR!)

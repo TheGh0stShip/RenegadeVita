@@ -12,6 +12,8 @@
 
 #include "chunkio.h"
 #include "ramfile.h"
+#include "../../staging/wwtranslatedb/stringtwiddler.h"
+#include "renegade_tt_map_points.h"
 #include "../../staging/combat/scripts.h"
 #include "../../staging/combat/scriptcommands.h"
 
@@ -206,6 +208,218 @@ void CheckCampaignFields()
 	std::printf("script_autosave.campaign_fields=%zu PASS\n", sizeof(fields) / sizeof(fields[0]));
 }
 
+// Opaque handles only. Exercise the real registered scripts through the
+// public command table without needing physics objects in this fixture.
+alignas(16) unsigned char handles[10][16];
+GameObject *Handle(int id)
+{
+	return id > 0 && id < 10 ? reinterpret_cast<GameObject *>(handles[id]) : nullptr;
+}
+int HandleID(GameObject *obj)
+{
+	for (int i = 1; i < 10; ++i) if (Handle(i) == obj) return i;
+	return 0;
+}
+
+#include "tt_map_events_probe.h"
+
+// Drive actual callbacks and chunk IO, including a pending timer on a
+// restored instance where the engine intentionally skips Created().
+void CheckSpeechLines()
+{
+	struct EnglishOnly : TDBObjClass {
+		EnglishOnly() { EnglishString = "Default"; }
+	} none;
+	Require(none.Get_String(UINT32_MAX)[0] == 'D' && !none.Contains_Translation(UINT32_MAX),
+		"translation", "English-only fallback");
+
+	TranslateDBClass::Initialize();
+	TranslateDBClass::Set_Current_Language(TranslateDBClass::LANGID_ENGLISH);
+	{
+		StringTwiddlerClass lines;
+		for (int i = 0; i < 2; ++i) {
+			auto *line = new TDBObjClass;
+			line->Set_ID(1000 + i);
+			line->Set_ID_Desc(i ? "TEST_B" : "TEST_A");
+			line->Set_String(0, i ? L"B has a longer line" : L"A");
+			line->Set_String(1, i ? L"Y" : L"X");
+			line->Set_Sound_ID(i ? 222 : 111);
+			line->Set_Animation_Name(i ? "B" : "A");
+			Require(TranslateDBClass::Add_Object(line), "translation", "register line");
+			lines.Add_String(1000 + i);
+		}
+		TDBObjClass *dialogue = &lines;
+		int choices = 0;
+		for (int sample = 0; sample < 256; ++sample) {
+			const WCHAR *text = dialogue->Get_String();
+			const int pick = text[0] - 'A';
+			Require(pick == 0 || pick == 1, "translation", "English line");
+			choices |= 1 << pick;
+			const auto voice = dialogue->Get_Sound_ID();
+			const char *animation = dialogue->Get_Animation_Name();
+			const char *english = dialogue->Get_English_String();
+			Require(voice == (pick ? 222U : 111U) && animation[0] == 'A' + pick &&
+				english[0] == 'A' + pick && text[0] == 'A' + pick,
+				"translation", "text/voice/animation");
+			const WCHAR *translated = dialogue->Get_String(1);
+			Require(translated[0] == (dialogue->Get_Sound_ID() == 111 ? 'X' : 'Y'),
+				"translation", "explicit language");
+		}
+		Require(choices == 3 && dialogue->Get_String(UINT32_MAX)[0] >= 'A',
+			"translation", "two choices and bounded fallback");
+	}
+	TranslateDBClass::Shutdown();
+	std::puts("script_autosave.speech=256 PASS");
+}
+
+void CheckSoundResume(ScriptCommandsClass &original)
+{
+	static constexpr auto name = "M00_Sound_Play_3D_On_Object_RAD";
+	static unsigned timers, plays;
+	static int timer;
+	static float lastDelay;
+	ScriptCommands commands = *original.Commands;
+	commands.Get_Position = [](GameObject *obj) { return Vector3(1, 2, float(HandleID(obj))); };
+	commands.Start_Timer = [](GameObject *obj, ScriptClass *, float seconds, int number) {
+		Require(obj == Handle(1), name, "timer owner");
+		lastDelay = seconds;
+		timer = number;
+		++timers;
+	};
+	commands.Create_Sound = [](const char *sound, const Vector3 &pos, GameObject *obj) {
+		Require(obj == Handle(1) && pos.Z == 1 && !std::strcmp(sound, "probe"), name, "playback");
+		++plays;
+		return 1;
+	};
+	commands.Get_Random = [](float, float) {
+		Require(false, name, "invalid range");
+		return 0.0f;
+	};
+	ScriptCommandsClass mock;
+	mock.Commands = &commands;
+	Require(Set_Script_Commands(&mock), name, "command table");
+	auto make = []() {
+		Script s(Create_Script(name), Destroy_Script);
+		Require(bool(s), name, "factory");
+		s->Set_Parameters_String("1,10,1,0,0,probe,3,1.75,1.25,0");
+		s->Attach(Handle(1));
+		return s;
+	};
+	timers = plays = 0;
+	auto live = make();
+	live->Created(Handle(1));
+	Require(timers == 1 && lastDelay == 0.1f && !plays, name, "first delay");
+	live->Timer_Expired(Handle(1), timer);
+	Require(timers == 2 && lastDelay == 1.75f && plays == 1, name, "bounded repeat");
+	auto fields = Save(*live);
+	Require(fields.size() == 3, name, "save repeat counters");
+	live.reset();
+	auto resumed = make();
+	for (const auto &field : fields)
+		Require(Load(*resumed, field.first, field.second), name, "load repeat counters");
+	Require(Save(*resumed) == fields, name, "round trip");
+	resumed->Timer_Expired(Handle(1), timer + 1);
+	Require(timers == 2 && plays == 1, name, "unrelated timer");
+	for (int i = 0; i < 3; ++i) resumed->Timer_Expired(Handle(1), timer);
+	Require(timers == 4 && lastDelay == 1.75f && plays == 3, name, "stop at authored count");
+	// An old file contains no count. Reconstruct the finite repeat limit.
+	timers = plays = 0;
+	auto legacy = make();
+	for (int i = 0; i < 4; ++i) legacy->Timer_Expired(Handle(1), timer);
+	Require(timers == 3 && lastDelay == 1.75f && plays == 3, name, "legacy fallback");
+
+	// Both restored listeners and freshly created listeners must filter on
+	// the two authored selectors and pass the correct origin to the engine.
+	static int flat, bone, preset;
+	commands.Create_2D_WAV_Sound = [](const char *wav) {
+		Require(!std::strcmp(wav, "test.wav"), name, "2D wave");
+		return ++flat;
+	};
+	commands.Create_3D_WAV_Sound_At_Bone = [](const char *wav, GameObject *obj, const char *where) {
+		Require(obj == Handle(1) && !std::strcmp(wav, "test.wav") &&
+			!std::strcmp(where, "ROOTTRANSFORM"), name, "3D wave");
+		return ++bone;
+	};
+	commands.Create_Sound = [](const char *sound, const Vector3 &pos, GameObject *obj) {
+		Require(obj == Handle(1) && !std::strcmp(sound, "probe") &&
+			pos.X == 4 && pos.Y == -5 && pos.Z == 6, name, "authored origin");
+		return ++preset;
+	};
+	for (bool fresh : {false, true}) {
+		flat = bone = preset = 0;
+		for (int variant = 0; variant < 3; ++variant) {
+			const char *listener = variant == 2 ? "RMV_Audio_Sound_Player_Preset" : "RMV_Audio_Sound_Player_WAV";
+			Script s(Create_Script(listener), Destroy_Script);
+			Require(bool(s), listener, "factory");
+			s->Set_Parameters_String(variant == 2 ? "probe,4,7,4 -5 6" :
+				variant ? "test.wav,1,4,7" : "test.wav,0,4,7");
+			s->Attach(Handle(1));
+			if (fresh) s->Created(Handle(1));
+			s->Custom(Handle(1), 4, 6, Handle(2));
+			s->Custom(Handle(1), 3, 7, Handle(2));
+			s->Custom(Handle(1), 4, 7, Handle(2));
+		}
+		Require(flat == 1 && bone == 1 && preset == 1, name, "sound listener selection");
+	}
+	Require(Set_Script_Commands(&original), name, "restore command table");
+	std::puts("script_autosave.sound_repeat=PASS");
+}
+
+void CheckMapPoints(ScriptCommandsClass &original)
+{
+	using namespace RenegadeMapPoints;
+	ScriptCommands commands = *original.Commands;
+	commands.Find_Object = Handle;
+	commands.Get_ID = HandleID;
+	commands.Get_Position = [](GameObject *obj) { return Vector3(1, 2, float(HandleID(obj))); };
+	ScriptCommandsClass mock;
+	mock.Commands = &commands;
+	Require(Set_Script_Commands(&mock), "map points", "command table");
+	auto point = [](const char *name, const char *params, int id) {
+		Script s(Create_Script(name), Destroy_Script);
+		Require(bool(s), name, "factory");
+		s->Set_Parameters_String(params);
+		s->Attach(Handle(id));
+		s->Created(Handle(id));
+		return s;
+	};
+	RenegadeMapPoints::Node n, start;
+	const char *r = "MS_AI_Rally_Point";
+	const char *p = "MS_AI_Patrol_Point";
+	Require(!Next(Kind::Rally, 0, false, start, 0, n), r, "empty level");
+	{
+		auto r0 = point(r, "0,4,0,0", 1);
+		auto r1 = point(r, "0,4,1,1", 2);
+		auto r2 = point(r, "1,4,1,0", 3);
+		auto p0 = point(p, "0,3,0,0", 4);
+		auto p1 = point(p, "0,3,1,0", 5);
+		Require(Next(Kind::Rally, 0, true, start, 0, n) && n.id == 1 && n.center.Z == 1 &&
+			n.Radius(Kind::Rally) == 20, r, "team and group start");
+		Require(!Next(Kind::Rally, 0, true, n, 0, start), r, "infantry only");
+		Require(Next(Kind::Rally, 0, false, n, 0, n) && n.id == 2 &&
+			n.Radius(Kind::Rally) == 12, r, "next checkpoint");
+		Require(!Next(Kind::Rally, 0, false, n, 0, start), r, "stop at end");
+		Require(!Refresh(Kind::Rally, 1, false, n), r, "other team");
+		r1->Destroyed(Handle(2));
+		Require(!Refresh(Kind::Rally, 0, false, n), r, "destroyed");
+		Require(!Next(Kind::Rally, 1, false, start, 0, n), r, "missing start");
+		Require(Next(Kind::Patrol, 0, true, start, 0, n) && n.id == 4, p, "patrol start");
+		auto p2 = point(p, "0,7,0,1", 6);
+		Require(Next(Kind::Patrol, 0, true, n, 0, n) && n.id == 5, p, "patrol advance");
+		RenegadeMapPoints::Node car = n;
+		Require(Next(Kind::Patrol, 0, false, n, 0, n) && n.id == 6, p, "change group");
+		Require(Next(Kind::Patrol, 0, true, car, 0, car) && car.id == 4, p, "vehicle wrap");
+		// The save loader assigns remapped owners without a second Created callback.
+		*p2->Get_Owner_Ptr() = Handle(7);
+		Require(!Refresh(Kind::Patrol, 0, false, n), p, "old owner");
+		Require(Next(Kind::Patrol, 0, false, start, 1, n) && n.id == 7, p, "new owner");
+	}
+	Require(!Next(Kind::Patrol, 0, false, start, 0, n) &&
+		!Next(Kind::Rally, 0, false, start, 0, n), p, "round cleanup");
+	Require(Set_Script_Commands(&original), p, "restore command table");
+	std::puts("script_autosave.map_points=PASS");
+}
+
 } // namespace
 
 int Run_Script_Autosave_Probe()
@@ -215,7 +429,9 @@ int Run_Script_Autosave_Probe()
 	Require(Set_Script_Commands(&api), "provider", "command ABI");
 	const int count = Get_Script_Count();
 	const int retail_factories = 1636;
-	Require(count == retail_factories + 1, "provider", "retail factories plus tutorial extension");
+	const int map_points = 2;
+	const int tt_events = 79;
+	Require(count == retail_factories + 1 + map_points + tt_events, "provider", "retail, tutorial and TT registrations");
 	std::set<std::string> names;
 	size_t fields = 0;
 	for (int i = 0; i < count; ++i) {
@@ -224,7 +440,7 @@ int Run_Script_Autosave_Probe()
 		Script script(Create_Script(name), Destroy_Script);
 		Require(script && std::strcmp(script->Get_Name(), name) == 0, name, "factory ownership");
 		// Test_Cinematic uses a separate save format and has its own tests.
-		if (std::strcmp(name, "Test_Cinematic") == 0) continue;
+		if (!std::strcmp(name, "Test_Cinematic") || !std::strcmp(name, "JFW_Cinematic")) continue;
 		auto saved = Save(*script);
 		for (const auto &field : saved)
 			std::printf("script_field %s %u %zu\n", name, field.first, field.second.size());
@@ -235,6 +451,10 @@ int Run_Script_Autosave_Probe()
 	std::fflush(stdout);
 	for (const auto &item : cases) CheckEnum(item);
 	CheckCampaignFields();
+	CheckMapPoints(api);
+	CheckSoundResume(api);
+	CheckSpeechLines();
+	CheckMapEvents(api);
 	std::puts("script_autosave.pc_and_legacy_enum_fields=23 PASS");
 	return 0;
 }

@@ -179,20 +179,29 @@ TeamPurchaseSettingsDefClass::~TeamPurchaseSettingsDefClass (void)
 	//
 	//	Remove this entry from the static array
 	//
-	if (PublishedTeam >= 0 && PublishedTeam < TEAM_COUNT &&
-		DefinitionArray[PublishedTeam] == this) {
-		DefinitionArray[PublishedTeam] = PreviousDefinition;
-	}
-
+	TeamPurchaseSettingsDefClass::On_Load_Rejected ();
 	return ;
 }
 
 void TeamPurchaseSettingsDefClass::On_Load_Rejected (void)
 {
-	if (PublishedTeam >= 0 && PublishedTeam < TEAM_COUNT &&
-		DefinitionArray[PublishedTeam] == this) {
-		DefinitionArray[PublishedTeam] = PreviousDefinition;
+	if (PublishedTeam < 0 || PublishedTeam >= TEAM_COUNT) {
+		return ;
 	}
+
+	//
+	//	A newer entry can still refer to this one, so unlink it wherever it is
+	//
+	TeamPurchaseSettingsDefClass **link = &DefinitionArray[PublishedTeam];
+	while (*link != NULL && *link != this) {
+		link = &(*link)->PreviousDefinition;
+	}
+	if (*link == this) {
+		*link = PreviousDefinition;
+	}
+
+	PublishedTeam = -1;
+	PreviousDefinition = NULL;
 }
 
 

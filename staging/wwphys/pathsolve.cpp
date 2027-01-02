@@ -350,7 +350,7 @@ PathSolveClass::Resolve_Path (unsigned int milliseconds)
 		//	Pop the least cost path 'node' from the open list and process
 		// all of its adjacent sectors.
 		//
-		PathNodeClass *node = (PathNodeClass *)m_BinaryHeap.Remove_Min ();
+		PathNodeClass *node = m_BinaryHeap.Remove_Min ();
 
 		//
 		//	Have we found our path?
@@ -474,6 +474,24 @@ PathSolveClass::Process_Initial_Sector (void)
 		return ;
 	}
 
+	if (PathfindSectorClass::Known_Disconnected (m_StartSector, m_DestSector)) {
+		m_State = ERROR_NO_PATH;
+		return;
+	}
+
+	if (m_StartSector == m_DestSector) {
+
+		//
+		//	If the start and destination are the same
+		// sector, then we can just beeline.
+		//
+		m_State = SOLVED_PATH;
+		m_Path.Reset_Active ();
+		m_Path.Add (PathDataStruct (NULL, m_StartPos));
+		m_Path.Add (PathDataStruct (NULL, m_DestPos));
+		return ;
+	}
+
 	//
 	//	Create a set of path 'nodes' that represent all the portals of the
 	//	starting sector.
@@ -494,16 +512,6 @@ PathSolveClass::Process_Initial_Sector (void)
 			dest_point.Z = portal_box.Center.Z - (portal_box.Extent.Z - 0.1F);
 
 			//
-			//	Determine how we should be facing when we enter the portal.
-			//
-			Vector3 x_vector = dest_point - m_StartPos;
-			Vector3 y_vector;
-			Vector3 z_vector (0, 0, 1);
-			x_vector.Normalize ();
-			y_vector = Vector3::Cross_Product (x_vector, z_vector);
-			Matrix3D ending_tm (x_vector, y_vector, z_vector, dest_point);
-
-			//
 			//	Sumbit a node for this portal
 			//
 			if (Does_Object_Have_Access_To_Portal (portal)) {
@@ -511,27 +519,13 @@ PathSolveClass::Process_Initial_Sector (void)
 									NULL,
 									portal,
 									portal->Peek_Dest_Sector (m_StartSector),
-									Matrix3D (m_StartPos),
-									ending_tm);
+									m_StartPos,
+									dest_point);
 			}
 		}
 	}
 
-	if (m_StartSector == m_DestSector) {
-
-		//
-		//	If the start and destination are the same
-		// sector, then we can just beeline.
-		//
-		m_State = SOLVED_PATH;
-		m_Path.Delete_All ();
-		m_Path.Add (PathDataStruct (NULL, m_StartPos));
-		m_Path.Add (PathDataStruct (NULL, m_DestPos));
-
-	} else {
-		m_State = THINKING;
-	}
-
+	m_State = THINKING;
 	return ;
 }
 
@@ -736,16 +730,12 @@ Does_Object_Fit_Through_Portal
 (
 	const PathObjectClass &	object,
 	PathfindSectorClass *	sector,
-	PathfindPortalClass *	portal
+	int							portal_index,
+	PathfindPortalClass *	portal,
+	const AABoxClass &		portal_box
 )
 {
 	bool retval = false;
-
-	AABoxClass portal_box;
-	AABoxClass obj_box;
-
-	portal->Get_Bounding_Box (portal_box);
-	object.Get_Collision_Box (obj_box);
 
 	float min_pos = 0;
 	float max_pos = 0;
@@ -769,7 +759,12 @@ Does_Object_Fit_Through_Portal
 		// find any adjacent portals that might pass through a different
 		// sector but would end up in the correct sector.  We will combine
 		// the total length of these portals and see if the object fits...
+		//	That length only depends on the level, so the sector remembers it.
 		//
+		float passage_width = 0;
+		if (sector->Get_Passage_Width (portal_index, &passage_width)) {
+			return (object.Get_Width () <= passage_width);
+		}
 
 		PathfindSectorClass *dest_sector = portal->Peek_Dest_Sector (sector);
 
@@ -826,6 +821,8 @@ Does_Object_Fit_Through_Portal
 				retval = true;
 			}
 		}
+
+		sector->Set_Passage_Width (portal_index, max_pos - min_pos);
 	}
 
 	return retval;
@@ -878,10 +875,11 @@ PathSolveClass::Does_Object_Have_Access_To_Portal (PathfindPortalClass *portal)
 bool
 PathSolveClass::Can_Object_Go_Through_Portal
 (
-	const Matrix3D &			current_tm,
+	const Vector3 &			curr_pos,
 	PathfindSectorClass *	sector,
+	int							portal_index,
 	PathfindPortalClass *	portal,
-	Matrix3D *					ending_tm
+	Vector3 *					dest_point
 )
 {
 	bool retval = false;
@@ -897,33 +895,24 @@ PathSolveClass::Can_Object_Go_Through_Portal
 	//	Can we fit through this portal?
 	//
 	if (	portal->Does_Size_Matter () == false ||
-			::Does_Object_Fit_Through_Portal (m_PathObject, sector, portal))
+			::Does_Object_Fit_Through_Portal (m_PathObject, sector, portal_index, portal, portal_box))
 	{
 		//
 		//	Find where we should enter the portal...
 		//
-		Vector3 curr_pos		= current_tm.Get_Translation ();
-		Vector3 dest_point	= curr_pos;
+		(*dest_point) = curr_pos;
 
 		if (portal->As_PathfindActionPortalClass () != NULL) {
-			dest_point = portal_box.Center;
-			//::Clip_Point (&dest_point, portal_box, m_PathObject.Get_Width ());
+			(*dest_point) = portal_box.Center;
+			//::Clip_Point (dest_point, portal_box, m_PathObject.Get_Width ());
 		} else {
-			::Clip_Point (&dest_point, portal_box, m_PathObject.Get_Width () * 2);
+			::Clip_Point (dest_point, portal_box, m_PathObject.Get_Width () * 2);
 		}
 
-		dest_point.Z = portal_box.Center.Z - (portal_box.Extent.Z - 0.1F);
-
 		//
-		//	Calculate a complete transform for the portal enter position
+		//	Only the position is kept. Nothing in the solver reads a facing.
 		//
-		Vector3 x_vector = dest_point - curr_pos;
-		Vector3 y_vector;
-		Vector3 z_vector (0, 0, 1);
-		x_vector.Normalize ();
-		y_vector = Vector3::Cross_Product (x_vector, z_vector);
-
-		ending_tm->Set (x_vector, y_vector, z_vector, dest_point);
+		dest_point->Z = portal_box.Center.Z - (portal_box.Extent.Z - 0.1F);
 		retval = true;
 	}
 
@@ -1016,18 +1005,30 @@ PathSolveClass::Process_Portals (PathNodeClass *node)
 {
 	PathfindSectorClass *sector		= node->Peek_Sector ();
 	PathfindPortalClass *last_portal = node->Peek_Portal ();
-	const Matrix3D &current_tm			= node->Get_Transform ();
+	const Vector3 &current_pos			= node->Get_Position ();
+
+	//
+	//	A one-way waypath only leads to the portals ahead of the last one. Look the
+	// waypath up once, it can't change while we loop.
+	//
+	PathfindWaypathSectorClass *one_way_sector = sector->As_PathfindWaypathSectorClass ();
+	if (one_way_sector != NULL && one_way_sector->Is_One_Way () == false) {
+		one_way_sector = NULL;
+	}
 
 	//
 	//	Loop over all the portals that this sector has access to
 	//
+	PathfindClass *pathfind = PathfindClass::Get_Instance ();
 	for (int index = 0; index < sector->Get_Portal_Count (); index ++) {
-		PathfindPortalClass *portal = sector->Peek_Portal (index);
+		PathfindPortalClass *portal = pathfind->Peek_Portal (sector->Get_Portal_ID (index));
 
 		//
 		//	Don't process any portals we can't get to from the current portal
 		//
-		if (sector->Can_Access_Portal (last_portal, portal)) {
+		if (	portal != last_portal &&
+				(one_way_sector == NULL || one_way_sector->Is_Portal_Ahead (last_portal, portal)))
+		{
 
 			//
 			//	Get this portal's destination
@@ -1039,15 +1040,25 @@ PathSolveClass::Process_Portals (PathNodeClass *node)
 				//	Determine if we can pass through this portal, and if so where
 				// we should pass through...
 				//
-				Matrix3D ending_tm (1);
-				if (	Does_Object_Have_Access_To_Portal (portal) &&
-						Can_Object_Go_Through_Portal (current_tm, sector, portal, &ending_tm))
+				if (!Does_Object_Have_Access_To_Portal (portal)) continue;
+
+				// Submit_Node only replaces a strictly more expensive route to
+				// this portal. Horizontal distance and the vehicle surcharge
+				// cannot reduce the cost, even for a zero-length crossing.
+				const int open = portal->Get_Heap_Location ();
+				const PathNodeClass *best = open > 0
+					? m_BinaryHeap.Peek_Node (open)
+					: portal->m_ClosedListPtr;
+				if (best && best->Get_Traversal_Cost () <= node->Get_Traversal_Cost ()) continue;
+
+				Vector3 dest_pos;
+				if (Can_Object_Go_Through_Portal (current_pos, sector, index, portal, &dest_pos))
 				{
 					//
 					//	Submit a new node for the destination sector
 					//
 					Submit_Node (node->Get_Traversal_Cost (), node, portal,
-						dest_sector, current_tm, ending_tm);
+						dest_sector, current_pos, dest_pos);
 				}
 			}
 		}
@@ -1129,13 +1140,10 @@ PathSolveClass::Submit_Node
 	PathNodeClass *			current_node,
 	PathfindPortalClass *	portal,
 	PathfindSectorClass *	dest_sector,
-	const Matrix3D &			current_tm,
-	const Matrix3D &			ending_tm
+	const Vector3 &			current_pos,
+	const Vector3 &			dest_pos
 )
 {
-	const Vector3 &current_pos = current_tm.Get_Translation ();
-	const Vector3 &dest_pos		= ending_tm.Get_Translation ();
-
 	//
 	//	Calculate the total traversal cost for this path.
 	//
@@ -1145,11 +1153,11 @@ PathSolveClass::Submit_Node
 
 	float current_traversal_cost	= traversal_cost + dest_dist;
 
-	//
-	//	Calculate the heuristic for this portal
-	//
-	float heuristic_cost = ::Calculate_Heuristic_Cost (m_PathObject, *portal, *dest_sector,
-										dest_pos, m_DestPos);
+	// Only insertions and cheaper routes need a heuristic. This is a
+	// distance estimate. Only traversal costs decide the comparison.
+	const auto heuristic_cost = [&]() {
+		return ::Calculate_Heuristic_Cost (m_PathObject, *portal, *dest_sector, dest_pos, m_DestPos);
+	};
 
 	//
 	//	Try to keep vehicles from taking one-way portals
@@ -1165,7 +1173,7 @@ PathSolveClass::Submit_Node
 	//
 	int open_index = portal->Get_Heap_Location ();
 	if (open_index > 0) {
-		PathNodeClass *open_version = (PathNodeClass *)m_BinaryHeap.Peek_Node (open_index);
+		PathNodeClass *open_version = m_BinaryHeap.Peek_Node (open_index);
 
 		//
 		//	If the traversal cost is lower from our current 'path', then
@@ -1176,8 +1184,8 @@ PathSolveClass::Submit_Node
 			open_version->Set_Sector (dest_sector);
 			open_version->Set_Parent_Node (current_node);
 			open_version->Set_Traversal_Cost (current_traversal_cost);
-			open_version->Set_Transform (ending_tm);
-			open_version->Set_Heuristic_Cost (heuristic_cost);
+			open_version->Set_Position (dest_pos);
+			open_version->Set_Heuristic_Cost (heuristic_cost ());
 
 			m_BinaryHeap.Percolate_Up (open_index);
 		}
@@ -1200,8 +1208,8 @@ PathSolveClass::Submit_Node
 				closed_version->Set_Sector (dest_sector);
 				closed_version->Set_Parent_Node (current_node);
 				closed_version->Set_Traversal_Cost (current_traversal_cost);
-				closed_version->Set_Transform (ending_tm);
-				closed_version->Set_Heuristic_Cost (heuristic_cost);
+				closed_version->Set_Position (dest_pos);
+				closed_version->Set_Heuristic_Cost (heuristic_cost ());
 
 				m_BinaryHeap.Insert (closed_version);
 			}
@@ -1221,8 +1229,8 @@ PathSolveClass::Submit_Node
 			//	Calculate the path's total traversal cost
 			//
 			new_node->Set_Traversal_Cost (current_traversal_cost);
-			new_node->Set_Transform (ending_tm);
-			new_node->Set_Heuristic_Cost (heuristic_cost);
+			new_node->Set_Position (dest_pos);
+			new_node->Set_Heuristic_Cost (heuristic_cost ());
 
 			//
 			//	Insert this node into the open list
@@ -1495,14 +1503,14 @@ PathSolveClass::PATHNODE_LIST PathSolveClass::temp_node_list;
 void
 PathSolveClass::Post_Process_Path (void)
 {
-	m_Path.Delete_All ();
+	m_Path.Reset_Active ();
 
 	//
-	//	Build a list of the nodes (in order) the path passes through.
+	//	Build a list of the nodes the path passes through, last node first.
 	//
 	temp_node_list.Reset_Active();
 	for (PathNodeClass *node = m_CompletedNode; node != NULL; node = node->Peek_Parent_Node ()) {
-		temp_node_list.Add_Head (node);
+		temp_node_list.Add (node);
 	}
 
 
@@ -1513,7 +1521,7 @@ PathSolveClass::Post_Process_Path (void)
 	m_Path[m_Path.Count () - 1].m_SectorCenter = m_StartSector->Get_Bounding_Box ().Center;
 	m_Path[m_Path.Count () - 1].m_SectorExtent = m_StartSector->Get_Bounding_Box ().Extent;
 
-	for (int index = 0; index < temp_node_list.Count (); index ++) {
+	for (int index = temp_node_list.Count () - 1; index >= 0; index --) {
 
 		PathNodeClass *node				= temp_node_list[index];
 		PathfindPortalClass *portal	= node->Peek_Portal ();

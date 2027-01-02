@@ -44,7 +44,9 @@ struct RenderObjClass {
     AABoxClass box; bool hidden = false;
     RenderObjClass *container = nullptr;
     RenderObjClass *Get_Container() const { return container; }
+    bool hiddenByTeam = false;
     bool Is_Hidden() const { return hidden; }
+    bool Is_Team_Hidden() const { return hiddenByTeam; }
     void Get_Obj_Space_Bounding_Box(AABoxClass &b) { ++exact_boxes; sound_poses += id == CLASSID_HLOD; b = box; }
 };
 struct HLodClass : RenderObjClass { void Play_Bounding_Box_Sounds() { ++sound_poses; } };
@@ -137,9 +139,16 @@ int main() {
             object.sun = rand() %% 4 != 0;
             object.forced = rand() %% 4 == 0;
             current.ForceUseBlobBox = original.ForceUseBlobBox = rand() %% 4 == 0;
+            // The legacy renderer sees the combined policy. The current
+            // renderer must consider both flags without overwriting either.
+            model.hiddenByTeam = (round + step) %% 7 == 0;
+            const bool hidden = model.hidden;
+            model.hidden |= model.hiddenByTeam;
             exact_boxes = sound_poses = 0; original.Update_Shadow();
+            model.hidden = hidden;
             const int sounds = sound_poses, boxes = exact_boxes;
             exact_boxes = sound_poses = 0; current.Update_Shadow();
+            if (model.hidden != hidden || model.hiddenByTeam != ((round + step) %% 7 == 0)) ++differ;
             silent += sounds != sound_poses;
             if (model.container) unread += boxes != exact_boxes;
             else { original_calls[mode] += boxes; box_calls[mode] += exact_boxes; }

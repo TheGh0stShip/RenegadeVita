@@ -3,6 +3,7 @@
 // established compatibility/provider dependencies; do not substitute a parser.
 #include "scripts.h"
 #include "ScriptFactory.h"
+#include "ScriptRegistrar.h"
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
@@ -38,9 +39,56 @@ static bool Check(VectorFixtureFactory &factory, const char *input,
 	return passed;
 }
 
+static bool Check_Registrar()
+{
+	const int before = ScriptRegistrar::Count();
+	auto *tail = new VectorFixtureFactory;
+	auto *middle = new VectorFixtureFactory;
+	auto *head = new VectorFixtureFactory;
+	bool passed = ScriptRegistrar::GetScriptFactory("vEcToRfIxTuRe") == head;
+	delete middle;
+	passed &= ScriptRegistrar::Count() == before + 2;
+	passed &= ScriptRegistrar::GetScriptFactory(1) == tail;
+	passed &= ScriptRegistrar::GetScriptFactory("VectorFixture") == head;
+	delete tail;
+	passed &= ScriptRegistrar::Count() == before + 1;
+	passed &= ScriptRegistrar::GetScriptFactory("VectorFixture") == head;
+	delete head;
+	return passed && ScriptRegistrar::Count() == before;
+}
+
+static bool Check_Parameters(VectorFixtureFactory &factory)
+{
+	ScriptImpClass *script = factory.Create();
+	script->Set_Parameters_String("ab,,cd,");
+	script->Set_Parameters_String("\n");
+	bool passed = script->Get_Parameter_Count() == 4;
+	const char *text = "ab,,cd,";
+	for (unsigned size = 0; size <= 10; ++size) {
+		char result[12];
+		memset(result, '#', sizeof(result));
+		script->Get_Parameters_String(result + 1, size);
+		passed &= result[0] == '#' && result[size + 1] == '#';
+		if (size) {
+			const unsigned length = size > 7 ? 7 : size - 1;
+			passed &= result[length + 1] == '\0' && !memcmp(result + 1, text, length);
+		}
+	}
+	char large[301], saved[256];
+	memset(large, 'a', sizeof(large) - 1);
+	large[300] = 0;
+	script->Set_Parameters_String(large);
+	script->Get_Parameters_String(saved, sizeof(saved));
+	passed &= saved[255] == 0 && !memcmp(large, saved, 255);
+	delete script;
+	return passed;
+}
+
 int main()
 {
+	if (!Check_Registrar()) return 2;
 	VectorFixtureFactory factory;
+	if (!Check_Parameters(factory)) return 3;
 	bool passed = true;
 	passed &= Check(factory, "1.25 -2 3", 0, 1.25F, -2.0F, 3.0F);
 	passed &= Check(factory, " 1 2 3 trailing", 0, 1.0F, 2.0F, 3.0F);

@@ -101,6 +101,29 @@ inline int Physical_Rare_Test() {
             }
         }
     }
+    unsigned filters = 0;
+    for (int visibility : {0, 1, 2, 3, 255}) {
+        for (unsigned offset = 0; offset < 8; ++offset) {
+            BitStreamClass packet;
+            if (offset) packet.Add_Bits(0, offset);
+            packet.Add(4); packet.Add(12); packet.Add(static_cast<BYTE>(visibility));
+            packet.Add(31); packet.Add(false);
+            packet.Add_Terminated_String("VITA_MODEL", true);
+            packet.Add_Terminated_String("", true);
+            for (int value : {0, 0, 3, 0, 5, 1}) packet.Add(value);
+            packet.Add(true); packet.Add(false);
+            ULONG ignored = 0;
+            if (offset) packet.Get_Bits(ignored, offset);
+            passed = (Renegade_Validate_Physical_Rare(packet, true, false) == (visibility <= 2))
+                && packet.Get_Bit_Read_Position() == offset && !packet.Has_Read_Error() && passed;
+            RenegadePhysicalRarePrefix fields;
+            Renegade_Read_Physical_Rare_Prefix(packet, fields);
+            passed = fields.TeamVisibility == visibility && fields.RadarShape == 12 &&
+                fields.RadarColor == 4 && fields.CollisionGroup == 31 && !fields.ClearAnimation && passed;
+            ++filters;
+        }
+    }
+    printf("tt_physical.visibility_checks=%u\n", filters);
     printf("tt_physical.profiles_unaligned_truncations=%u result=%s\n", truncated, passed ? "PASS" : "FAIL");
     return passed ? 0 : 1;
 }

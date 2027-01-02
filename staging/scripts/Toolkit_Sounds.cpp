@@ -84,19 +84,42 @@ DECLARE_SCRIPT(M00_Sound_Play_2D_RAD, "Start_Now=0:int, Receive_Type:int, Receiv
 	float		delay_time_max;
 	float		delay_time;
 	bool		debug_mode;
+	bool		settings_read;	// false again after a load
+	bool		counts_saved;	// false in a save without the counts
 
-	void Created(GameObject* obj)
+	REGISTER_VARIABLES()
 	{
+		SAVE_VARIABLE( play_count, 1 );
+		SAVE_VARIABLE( current_count, 2 );
+		SAVE_VARIABLE( counts_saved, 3 );
+	}
+
+	// Created is not called after a load, but a pending timer still expires.
+	void Read_Settings(void)
+	{
+		if (settings_read)
+		{
+			return;
+		}
+		settings_read = true;
 		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;
-		play_count = Get_Int_Parameter("Play_Count");
 		delay_time_min = Get_Float_Parameter("Sound_Delay_Min");
 		delay_time_max = Get_Float_Parameter("Sound_Delay_Max");
-		current_count = 0;
-
 		if (delay_time_max < delay_time_min)
 		{
 			delay_time_max = delay_time_min;
 		}
+		if (!counts_saved)
+		{
+			counts_saved = true;
+			play_count = Get_Int_Parameter("Play_Count");
+			current_count = 0;
+		}
+	}
+
+	void Created(GameObject* obj)
+	{
+		Read_Settings();
 		if (Get_Int_Parameter("Start_Now"))
 		{
 			delay_time = 0.1f;
@@ -107,6 +130,7 @@ DECLARE_SCRIPT(M00_Sound_Play_2D_RAD, "Start_Now=0:int, Receive_Type:int, Receiv
 
 	void Custom(GameObject* obj, int type, int param, GameObject* sender)
 	{
+		Read_Settings();
 		SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_2D_RAD received custom type %d, param %d.\n", type, param));
 		if (type == Get_Int_Parameter("Receive_Type"))
 		{
@@ -136,6 +160,7 @@ DECLARE_SCRIPT(M00_Sound_Play_2D_RAD, "Start_Now=0:int, Receive_Type:int, Receiv
 
 	void Timer_Expired(GameObject* obj, int timer_id)
 	{
+		Read_Settings();
 		if (timer_id == M00_TIMER_SOUND_PLAY_2D_RAD)
 		{
 			current_count++;
@@ -191,19 +216,42 @@ DECLARE_SCRIPT (M00_Sound_Play_3D_On_Object_RAD, "Start_Now=0:int, Receive_Type:
 	float		delay_time;
 	Vector3		my_position;
 	bool		debug_mode;
+	bool		settings_read;	// false again after a load
+	bool		counts_saved;	// false in a save without the counts
 
-	void Created (GameObject* obj)
+	REGISTER_VARIABLES()
 	{
-		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;		
-		play_count = Get_Int_Parameter("Play_Count");
+		SAVE_VARIABLE( play_count, 1 );
+		SAVE_VARIABLE( current_count, 2 );
+		SAVE_VARIABLE( counts_saved, 3 );
+	}
+
+	// Created is not called after a load, but a pending timer still expires.
+	void Read_Settings(void)
+	{
+		if (settings_read)
+		{
+			return;
+		}
+		settings_read = true;
+		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;
 		delay_time_min = Get_Float_Parameter("Sound_Delay_Min");
 		delay_time_max = Get_Float_Parameter("Sound_Delay_Max");
-		current_count = 0;
-
 		if (delay_time_max < delay_time_min)
 		{
 			delay_time_max = delay_time_min;
 		}
+		if (!counts_saved)
+		{
+			counts_saved = true;
+			play_count = Get_Int_Parameter("Play_Count");
+			current_count = 0;
+		}
+	}
+
+	void Created (GameObject* obj)
+	{
+		Read_Settings();
 		if (Get_Int_Parameter("Start_Now"))
 		{
 			delay_time = 0.1f;
@@ -214,6 +262,7 @@ DECLARE_SCRIPT (M00_Sound_Play_3D_On_Object_RAD, "Start_Now=0:int, Receive_Type:
 
 	void Custom (GameObject* obj, int type, int param, GameObject* sender)
 	{
+		Read_Settings();
 		SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_3D_On_Object_RAD received custom type %d, param %d.\n", type, param));
 		if (type == Get_Int_Parameter("Receive_Type"))
 		{
@@ -259,6 +308,7 @@ DECLARE_SCRIPT (M00_Sound_Play_3D_On_Object_RAD, "Start_Now=0:int, Receive_Type:
 
 	void Timer_Expired (GameObject* obj, int timer_id)
 	{
+		Read_Settings();
 		if (timer_id == M00_TIMER_SOUND_PLAY_3D_ON_OBJECT_RAD)
 		{
 			current_count++;
@@ -337,20 +387,43 @@ DECLARE_SCRIPT(M00_Sound_Play_3D_At_Location_RMV, "Start_Now=0:int, Receive_Type
 	float		delay_time;
 	Vector3		my_position;
 	bool		debug_mode;
+	bool		settings_read;	// false again after a load
+	bool		counts_saved;	// false in a save without the counts
 
-	void Created(GameObject* obj)
+	REGISTER_VARIABLES()
 	{
+		SAVE_VARIABLE( play_count, 1 );
+		SAVE_VARIABLE( current_count, 2 );
+		SAVE_VARIABLE( counts_saved, 3 );
+	}
+
+	// Created is not called after a load, but a pending timer still expires.
+	void Read_Settings(void)
+	{
+		if (settings_read)
+		{
+			return;
+		}
+		settings_read = true;
 		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;
-		play_count = Get_Int_Parameter("Play_Count");
 		delay_time_min = Get_Float_Parameter("Sound_Delay_Min");
 		delay_time_max = Get_Float_Parameter("Sound_Delay_Max");
 		my_position = Get_Vector3_Parameter("Origin");
-		current_count = 0;
-
 		if (delay_time_max < delay_time_min)
 		{
 			delay_time_max = delay_time_min;
 		}
+		if (!counts_saved)
+		{
+			counts_saved = true;
+			play_count = Get_Int_Parameter("Play_Count");
+			current_count = 0;
+		}
+	}
+
+	void Created(GameObject* obj)
+	{
+		Read_Settings();
 		if (Get_Int_Parameter("Start_Now"))
 		{
 			delay_time = 0.1f;
@@ -361,6 +434,7 @@ DECLARE_SCRIPT(M00_Sound_Play_3D_At_Location_RMV, "Start_Now=0:int, Receive_Type
 
 	void Custom(GameObject* obj, int type, int param, GameObject* sender)
 	{
+		Read_Settings();
 		SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_3D_At_Location_RMV received custom type %d, param %d.\n", type, param));
 		if (type == Get_Int_Parameter("Receive_Type"))
 		{
@@ -389,6 +463,7 @@ DECLARE_SCRIPT(M00_Sound_Play_3D_At_Location_RMV, "Start_Now=0:int, Receive_Type
 
 	void Timer_Expired(GameObject* obj, int timer_id)
 	{
+		Read_Settings();
 		if (timer_id == M00_TIMER_SOUND_PLAY_3D_RAD)
 		{
 			current_count++;
@@ -439,19 +514,42 @@ DECLARE_SCRIPT(M00_Sound_Play_3D_At_Bone_RMV, "Start_Now=0:int, Receive_Type:int
 	float		delay_time;
 	Vector3		my_position;
 	bool		debug_mode;
+	bool		settings_read;	// false again after a load
+	bool		counts_saved;	// false in a save without the counts
 
-	void Created(GameObject* obj)
+	REGISTER_VARIABLES()
 	{
+		SAVE_VARIABLE( play_count, 1 );
+		SAVE_VARIABLE( current_count, 2 );
+		SAVE_VARIABLE( counts_saved, 3 );
+	}
+
+	// Created is not called after a load, but a pending timer still expires.
+	void Read_Settings(void)
+	{
+		if (settings_read)
+		{
+			return;
+		}
+		settings_read = true;
 		debug_mode = (Get_Int_Parameter("Debug_Mode") == 1) ? true : false;
-		play_count = Get_Int_Parameter("Play_Count");
 		delay_time_min = Get_Float_Parameter("Sound_Delay_Min");
 		delay_time_max = Get_Float_Parameter("Sound_Delay_Max");
-		current_count = 0;
-
 		if (delay_time_max < delay_time_min)
 		{
 			delay_time_max = delay_time_min;
 		}
+		if (!counts_saved)
+		{
+			counts_saved = true;
+			play_count = Get_Int_Parameter("Play_Count");
+			current_count = 0;
+		}
+	}
+
+	void Created(GameObject* obj)
+	{
+		Read_Settings();
 		if (Get_Int_Parameter("Start_Now"))
 		{
 			SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_3D_At_Bone_RMV ACTIVATED.\n"));
@@ -462,6 +560,7 @@ DECLARE_SCRIPT(M00_Sound_Play_3D_At_Bone_RMV, "Start_Now=0:int, Receive_Type:int
 
 	void Custom(GameObject* obj, int type, int param, GameObject* sender)
 	{
+		Read_Settings();
 		SCRIPT_DEBUG_MESSAGE(("M00_Sound_Play_3D_At_Bone_RMV received custom type %d, param %d.\n", type, param));
 		if (type == Get_Int_Parameter("Receive_Type"))
 		{
@@ -496,6 +595,7 @@ DECLARE_SCRIPT(M00_Sound_Play_3D_At_Bone_RMV, "Start_Now=0:int, Receive_Type:int
 
 	void Timer_Expired(GameObject* obj, int timer_id)
 	{
+		Read_Settings();
 		if (timer_id == M00_TIMER_SOUND_PLAY_3D_ON_OBJECT_RAD)
 		{
 			current_count++;
@@ -660,16 +760,20 @@ DECLARE_SCRIPT(RMV_Audio_Sound_Player_WAV, "WAV_File:string, Is_3D=1:int, Custom
 {
 	bool is3d;
 	int c_type, c_param;
-	
+	bool configured = false;
+
 	void Created(GameObject * obj)
 	{
 		is3d = (Get_Int_Parameter("Is_3D") == 1) ? true : false;
 		c_type = Get_Int_Parameter("Custom_Type");
 		c_param = Get_Int_Parameter("Custom_Param");
+		configured = true;
 	}
 
 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
 	{
+		// Restored observers can receive events without a creation notification.
+		if (!configured) Created(obj);
 		if ((c_type == type) && (c_param == param))
 		{
 			const char *sound;
@@ -690,16 +794,20 @@ DECLARE_SCRIPT(RMV_Audio_Sound_Player_Preset, "Preset_Name:string, Custom_Type=0
 {
 	Vector3 origin;
 	int c_type, c_param;
-	
+	bool configured = false;
+
 	void Created(GameObject * obj)
 	{
 		origin = Get_Vector3_Parameter("Sound_Origin");
 		c_type = Get_Int_Parameter("Custom_Type");
 		c_param = Get_Int_Parameter("Custom_Param");
+		configured = true;
 	}
 
 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
 	{
+		// Restored observers can receive events without a creation notification.
+		if (!configured) Created(obj);
 		if ((c_type == type) && (c_param == param))
 		{
 			const char *sound;
@@ -712,29 +820,42 @@ DECLARE_SCRIPT(RMV_Audio_Sound_Player_Preset, "Preset_Name:string, Custom_Type=0
 DECLARE_SCRIPT(RMV_Sound_Play_Near_Player, "Receive_Type:int, Receive_Param:int, Max_Offset:vector3, Sound_Preset:string, Frequency_Min:float, Frequency_Max=0.0:float")
 {
 	Vector3 offset, current;
-	bool enabled;
+	bool enabled = false, pending = false;
 	float freq_min, freq_max, freq;
 	enum {SOUND_PLAYER_TIMER};
-	
+
+	REGISTER_VARIABLES()
+	{
+		SAVE_VARIABLE( enabled, 1 );
+		SAVE_VARIABLE( pending, 2 );
+	}
+
 	void Created(GameObject * obj)
 	{
 		enabled = false;
-		offset = Get_Vector3_Parameter("Max_Offset");
-		freq_min = Get_Float_Parameter("Frequency_Min");
-		freq_max = Get_Float_Parameter("Frequency_Max");
 	}
 
 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
 	{
 		if ((type == Get_Int_Parameter("Receive_Type")) && (param == Get_Int_Parameter("Receive_Param")))
+		{
+			// Another event must not start a second chain of timers.
 			enabled = !enabled;
-		Timer_Expired(obj, SOUND_PLAYER_TIMER);
+			if (enabled && !pending) Timer_Expired(obj, SOUND_PLAYER_TIMER);
+		}
 	}
 
 	void Timer_Expired(GameObject * obj, int timer_id)
 	{
-		if ((enabled) && (timer_id == SOUND_PLAYER_TIMER))
+		if (timer_id != SOUND_PLAYER_TIMER) return;
+		pending = false;
+		if (enabled)
 		{
+			// Created is not called after a load, so read these where they are used.
+			offset = Get_Vector3_Parameter("Max_Offset");
+			freq_min = Get_Float_Parameter("Frequency_Min");
+			freq_max = Get_Float_Parameter("Frequency_Max");
+
 			const char *preset;
 			preset = Get_Parameter("Sound_Preset");
 			GameObject *player;
@@ -748,6 +869,7 @@ DECLARE_SCRIPT(RMV_Sound_Play_Near_Player, "Receive_Type:int, Receive_Param:int,
 				freq = freq_min;
 			else freq = Commands->Get_Random(freq_min, freq_max);
 			Commands->Create_Sound(preset, sound_pos, obj);
+			pending = true;
 			Commands->Start_Timer(obj, this, freq, SOUND_PLAYER_TIMER);
 		}
 	}
@@ -780,6 +902,7 @@ DECLARE_SCRIPT (M00_BuildingStateSoundSpeaker, "Sound_Normal:string,Sound_Destro
 	{
 		SAVE_VARIABLE( sound_int, 1 );
 		SAVE_VARIABLE( building_destroyed, 3);
+		SAVE_VARIABLE( building_explode, 4 );
 	}
 
 	void Created( GameObject * obj )

@@ -1,0 +1,824 @@
+--- a/wwphys/physaabtreecull.cpp
++++ b/wwphys/physaabtreecull.cpp
+@@ -183,47 +183,68 @@
+ }
+ 
+ 
+-bool PhysAABTreeCullClass::Cast_AABox_Recursive
+-(
+-	AABTreeNodeClass *					node,
+-	PhysAABoxCollisionTestClass &		boxtest
+-)
++static inline bool Cast_Object(PhysClass *obj,PhysAABoxCollisionTestClass &boxtest)
+ {
+-	/*
+-	** Cull the collision test against the bounding volume of this node
+-	** If it is culled, stop descending the tree.
+-	*/
+-	if (boxtest.Cull(node->Box)) {
+-		return false;
+-	}
++	return obj->Cast_AABox(boxtest);
++}
++
++static inline bool Cast_Object(PhysClass *obj,PhysOBBoxCollisionTestClass &boxtest)
++{
++	return obj->Cast_OBBox(boxtest);
++}
+ 
+-	/*
+-	** Test any objects in this node
+-	*/
++
++/*
++** The comparisons of AABoxCollisionTestClass::Cull and OBBoxCollisionTestClass::Cull, one axis
++** at a time. A cast never moves the sweep it was given: the meshes shift a copy of the test.
++*/
++template<class BoxTest>
++static inline bool Sweep_Misses(const BoxTest &boxtest,const AABoxClass &box)
++{
++	return	(boxtest.SweepMin.X > box.Center.X + box.Extent.X) ||
++				(boxtest.SweepMax.X < box.Center.X - box.Extent.X) ||
++				(boxtest.SweepMin.Y > box.Center.Y + box.Extent.Y) ||
++				(boxtest.SweepMax.Y < box.Center.Y - box.Extent.Y) ||
++				(boxtest.SweepMin.Z > box.Center.Z + box.Extent.Z) ||
++				(boxtest.SweepMax.Z < box.Center.Z - box.Extent.Z);
++}
++
++
++/*
++** The caller has already found that the sweep reaches this node. Objects, back, front is the
++** original order and decides ties. A cast may bring a pose up to date and relink an object, which
++** can widen a box, so front is tested only once back is done. Only back needs a call of its own.
++*/
++template<class BoxTest>
++static bool Cast_Box_Node(PhysicsSceneClass *scene,AABTreeNodeClass *node,BoxTest &boxtest)
++{
+ 	bool res = false;
+-	if (node->Object) {
+-		PhysClass * obj = get_first_object(node);
+-		while (obj) {
+-			if (	Scene->Do_Groups_Collide(obj->Get_Collision_Group(),boxtest.CollisionGroup) && 
+-					!obj->Is_Ignore_Me()	) 
+-			{
+-				res |= obj->Cast_AABox(boxtest);
++	for (;;) {
++		if (node->Object) {
++			for (PhysClass *obj = get_first_object(node); obj; obj = get_next_object(obj)) {
++				if (scene->Do_Groups_Collide(obj->Get_Collision_Group(),boxtest.CollisionGroup) &&
++					!obj->Is_Ignore_Me()) {
++					res |= Cast_Object(obj,boxtest);
++				}
+ 			}
+-			obj = get_next_object(obj);
+ 		}
++		AABTreeNodeClass *back = node->Back;
++		if (back && !Sweep_Misses(boxtest,back->Box)) {
++			res |= Cast_Box_Node(scene,back,boxtest);
++		}
++		node = node->Front;
++		if (!node || Sweep_Misses(boxtest,node->Box)) return res;
+ 	}
++}
+ 
+-	/*
+-	** If it wasn't culled, collision test on to the children
+-	*/
+-	if (node->Back) {
+-		res = res | Cast_AABox_Recursive(node->Back,boxtest);
+-	}
+-	if (node->Front) {
+-		res = res | Cast_AABox_Recursive(node->Front,boxtest);
+-	}
+ 
+-	return res;
++bool PhysAABTreeCullClass::Cast_AABox_Recursive
++(
++	AABTreeNodeClass *					node,
++	PhysAABoxCollisionTestClass &		boxtest
++)
++{
++	return !Sweep_Misses(boxtest,node->Box) && Cast_Box_Node(Scene,node,boxtest);
+ }
+ 
+ bool PhysAABTreeCullClass::Cast_OBBox_Recursive
+@@ -232,41 +253,7 @@
+ 	PhysOBBoxCollisionTestClass &		boxtest
+ )
+ {
+-	/*
+-	** Cull the collision test against the bounding volume of this node
+-	** If it is culled, stop descending the tree.
+-	*/
+-
+-	if (boxtest.Cull(node->Box)) {
+-		return false;
+-	}
+-
+-	/*
+-	** Test any objects in this node
+-	*/
+-	bool res = false;
+-	if (node->Object) {
+-		PhysClass * obj = get_first_object(node);
+-		while (obj) {
+-			if (	Scene->Do_Groups_Collide(obj->Get_Collision_Group(),boxtest.CollisionGroup) && 
+-					!obj->Is_Ignore_Me()	) {
+-				res |= obj->Cast_OBBox(boxtest);
+-			}
+-			obj = get_next_object(obj);
+-		}
+-	}
+-
+-	/*
+-	** If it wasn't culled, collision test on to the children
+-	*/
+-	if (node->Back) {
+-		res = res | Cast_OBBox_Recursive(node->Back,boxtest);
+-	}
+-	if (node->Front) {
+-		res = res | Cast_OBBox_Recursive(node->Front,boxtest);
+-	}
+-
+-	return res;
++	return !Sweep_Misses(boxtest,node->Box) && Cast_Box_Node(Scene,node,boxtest);
+ }
+ 
+ bool PhysAABTreeCullClass::Intersection_Test(PhysAABoxIntersectionTestClass & boxtest)
+--- a/wwphys/pscene.h
++++ b/wwphys/pscene.h
+@@ -713,7 +713,11 @@
+ 	void							Disable_Collision_Detection(int group0,int group1);
+ 	void							Enable_All_Collision_Detections(int group);
+ 	void							Disable_All_Collision_Detections(int group);
+-	bool							Do_Groups_Collide(int group0,int group1);
++	// Every candidate of every cast asks this, from three source files.
++	bool							Do_Groups_Collide(int group0,int group1)
++	{
++		return AllowCollisionFlags[group0 | (group1 << COLLISION_FLAG_SHIFT)];
++	}
+ 
+ 	/*
+ 	** Cause the culling systems to re-partition themselves. (Typically only done in the EDITOR!)
+@@ -1292,4 +1296,4 @@
+ 
+ 	
+ 
+-#endif
+\ No newline at end of file
++#endif
+--- a/wwphys/pscene_collision.cpp
++++ b/wwphys/pscene_collision.cpp
+@@ -83,13 +83,6 @@
+ 	EmptyScene = scene;
+ }
+ 
+-bool PhysicsSceneClass::Do_Groups_Collide(int group0,int group1)
+-{
+-	int index = group0 | (group1 << COLLISION_FLAG_SHIFT);
+-	return AllowCollisionFlags[index];
+-}
+-
+-
+ void PhysicsSceneClass::Enable_Collision_Detection(int group0,int group1)
+ {
+ 	WeatherRayBatch::Invalidate();
+@@ -463,15 +456,13 @@
+ 
+ bool PhysicsSceneClass::Intersection_Test(const AABoxClass & box,int collision_group,int collision_type,bool use_collision_region)
+ {
+-	NonRefPhysListClass intersect_list;
+-	PhysAABoxIntersectionTestClass test(box,collision_group,collision_type,&intersect_list);
++	PhysAABoxIntersectionTestClass test(box,collision_group,collision_type);
+ 	return Intersection_Test(test,use_collision_region);
+ }
+ 
+ bool PhysicsSceneClass::Intersection_Test(const OBBoxClass & box,int collision_group,int collision_type,bool use_collision_region)
+ {
+-	NonRefPhysListClass intersect_list;
+-	PhysOBBoxIntersectionTestClass test(box,collision_group,collision_type,&intersect_list);
++	PhysOBBoxIntersectionTestClass test(box,collision_group,collision_type);
+ 	return Intersection_Test(test,use_collision_region);
+ }
+ 
+--- a/ww3d2/aabtree.cpp
++++ b/ww3d2/aabtree.cpp
+@@ -374,9 +374,8 @@
+ #if (!OPTIMIZE_PLANEEQ_RAM)
+ 				tri.N = (Vector3*)&(norms[poly_index]);
+ #else
+-				Vector3 normal;
+-				tri.N = &normal;
+-				tri.Compute_Normal();
++				// The intersection test does not use the normal.
++				tri.N = NULL;
+ #endif
+ 				if (CollisionMath::Intersection_Test(context.Box,tri)) {;
+ 					context.APT.Add(poly_index);
+@@ -919,9 +918,8 @@
+ #if (!OPTIMIZE_PLANEEQ_RAM)
+ 			tri.N = (Vector3*)&(norms[poly_index]);
+ #else
+-			Vector3 normal;
+-			tri.N = &normal;
+-			tri.Compute_Normal();
++			// The OBBox test derives the normal when a result needs it.
++			tri.N = NULL;
+ #endif
+ 
+ 			if (CollisionMath::Collide(boxtest.Box,boxtest.Move,tri,Vector3(0,0,0),boxtest.Result)) {
+@@ -985,9 +983,8 @@
+ #if (!OPTIMIZE_PLANEEQ_RAM)
+ 			tri.N = (Vector3*)&(norms[poly_index]);
+ #else
+-			Vector3 normal;
+-			tri.N = &normal;
+-			tri.Compute_Normal();
++			// The intersection test does not use the normal.
++			tri.N = NULL;
+ #endif
+ 
+ 			if (CollisionMath::Intersection_Test(test.Box,tri)) {
+--- a/wwmath/colmathaabtri.cpp
++++ b/wwmath/colmathaabtri.cpp
+@@ -106,7 +106,8 @@
+ 	the BTCollisionStruct.  The compiler was generating lots of extra code for the
+ 	constructor of this object and testing determined that re-using the same static
+ 	struct was slightly faster anyway.  
+-	NOTE: this makes the code not Thread-Safe!!!!
++	The Vita build keeps each call's scratch data on the stack. This lets the
++	compiler hold the current axis in registers and keeps nested calls independent.
+ 
+ 
+ ******************************************************************************************/
+@@ -124,8 +125,9 @@
+ {
+ 	BTCollisionStruct(void) {}
+ 
+-	void Init(const AABoxClass &box,const Vector3 &move,const TriClass &tri,const Vector3 &trimove)
++	void Init(const AABoxClass &box,const Vector3 &move,const TriClass &tri,const Vector3 &trimove,float limit)
+ 	{
++		Limit = limit;				// a move allowed past this cannot change the result
+ 		StartBad = true;			// true until an axis clears it
+ 		MaxFrac = -0.01f;			// maximum move allowed so far
+ 		AxisId = INTERSECTION;	// axis that allowed the longest move
+@@ -148,6 +150,7 @@
+ 
+ 	bool						StartBad;			// Inital configuration is intersecting?
+ 	float						MaxFrac;				// Longest move allowed so far
++	float						Limit;				// Fraction allowed by the nearest hit so far
+ 
+ 	int						AxisId;				// Last separating axis
+ 	int						Side;					// which side of the interval
+@@ -180,8 +183,6 @@
+ 	BTCollisionStruct & operator = (const BTCollisionStruct &);
+ };
+ 
+-static BTCollisionStruct CollisionContext;
+-
+ /***********************************************************************************************
+  * aabtri_separation_test -- test the projected extents for separation                         *
+  *                                                                                             *
+@@ -200,6 +201,7 @@
+  *=============================================================================================*/
+ static inline bool aabtri_separation_test
+ (
++	BTCollisionStruct & CollisionContext,
+ 	float lp,float leb0,float leb1
+ )	
+ {
+@@ -224,8 +226,8 @@
+ 		CollisionContext.StartBad = false;
+ 		if (leb1 - leb0 > 0.0f) {
+ 			float frac = (lp-leb0)/(leb1-leb0);	
+-			if (frac >= 1.0f) {
+-				/* moving toward but not hitting triangle */ 
++			if ((frac >= 1.0f) || (frac > CollisionContext.Limit)) {
++				/* moving toward but not hitting triangle, or only behind the nearest hit */
+ 				CollisionContext.AxisId = CollisionContext.TestAxisId;
+ 				CollisionContext.MaxFrac = 1.0f; 
+ 				return true;  
+@@ -265,7 +267,7 @@
+  *   4/8/99     GTH : Created.                                                                 *
+  *   7/12/99    GTH : converted to AABox                                                       *
+  *=============================================================================================*/
+-static inline bool aabtri_check_axis(void)
++static inline bool aabtri_check_axis(BTCollisionStruct & CollisionContext)
+ {
+ 	float		dist;						// separation along the axis
+ 	float		axismove;				// size of the move along the axis.
+@@ -299,7 +301,7 @@
+ 	tmp = Vector3::Dot_Product(CollisionContext.E[1],CollisionContext.TestAxis); if (tmp < lp) lp = tmp;
+ 	lp = dist + lp;	
+ 
+-	return aabtri_separation_test(/*CollisionContext,*/lp,leb0,leb1);
++	return aabtri_separation_test(CollisionContext,lp,leb0,leb1);
+ }
+ 
+ 
+@@ -321,6 +323,7 @@
+  *=============================================================================================*/
+ static inline bool aabtri_check_cross_axis
+ (
++	BTCollisionStruct &	CollisionContext,
+ 	float						dp,
+ 	int						dpi,
+ 	float						leb0
+@@ -353,7 +356,7 @@
+ 	if (dp < 0) { lp = dp; CollisionContext.TestPoint = dpi; }
+ 	lp = p0 + lp;	
+ 
+-	return aabtri_separation_test(/*CollisionContext,*/lp,leb0,leb1);
++	return aabtri_separation_test(CollisionContext,lp,leb0,leb1);
+ }
+ 
+ 
+@@ -375,6 +378,7 @@
+  *=============================================================================================*/
+ static inline bool aabtri_check_basis_axis
+ (
++	BTCollisionStruct & CollisionContext,
+ 	float leb0,
+ 	float dp1,
+ 	float dp2
+@@ -409,7 +413,7 @@
+ 	if (dp2 < lp) { lp = dp2; CollisionContext.TestPoint = 2; }
+ 	lp = dist + lp;	
+ 
+-	return aabtri_separation_test(/*CollisionContext,*/lp,leb0,leb1);
++	return aabtri_separation_test(CollisionContext,lp,leb0,leb1);
+ }
+ 
+ 
+@@ -428,7 +432,7 @@
+  * HISTORY:                                                                                    *
+  *   4/8/99     GTH : Created.                                                                 *
+  *=============================================================================================*/
+-static inline bool aabtri_check_normal_axis(void)
++static inline bool aabtri_check_normal_axis(BTCollisionStruct & CollisionContext)
+ {
+ 	float		dist;						// separation along the axis
+ 	float		axismove;				// size of the move along the axis.
+@@ -456,7 +460,7 @@
+ 	CollisionContext.TestPoint = 0;
+ 	lp = dist;	// this is the "optimization", don't have to find lp
+ 
+-	return aabtri_separation_test(/*CollisionContext,*/lp,leb0,leb1);
++	return aabtri_separation_test(CollisionContext,lp,leb0,leb1);
+ }
+ 
+ /***********************************************************************************************
+@@ -496,6 +500,7 @@
+  *=============================================================================================*/
+ static inline void aabtri_compute_contact_normal
+ (
++	const BTCollisionStruct &	CollisionContext,
+ 	Vector3 &						set_norm
+ )
+ {
+@@ -578,6 +583,61 @@
+ #endif
+ }
+ 
++/*
++** Each face axis of the box needs three subtractions in place of a
++** cross product and two dot products. A face axis settles the whole test when the box can make its
++** entire move along it, or when it only blocks the move behind the nearest hit so far: the other
++** axes can raise the allowed fraction but never lower it, and any axis that clears the start clears
++** it for good. Both ways the original ends without touching the result, whatever axis it met first.
++** These are the sums of aabtri_check_basis_axis with a unit axis (so the epsilon needs no length).
++*/
++static inline bool aabtri_face_axis_settles(float dist,float axismove,float dp1,float dp2,float extent,float fraction)
++{
++	if (dist < 0.0f) {
++		dist = -dist;
++		axismove = -axismove;
++		dp1 = -dp1;
++		dp2 = -dp2;
++	}
++	float lp = 0.0f;
++	if (dp1 < lp) lp = dp1;
++	if (dp2 < lp) lp = dp2;
++	lp = dist + lp;
++
++	const float room = lp - extent;
++	if (!(room > -COLLISION_EPSILON)) return false;
++	const float run = (extent + axismove) - extent;
++	if (!(run > 0.0f)) return true;
++	const float frac = room / run;
++	return (frac >= 1.0f) || (frac > fraction);
++}
++
++static inline bool aabtri_cannot_change_result
++(
++	const AABoxClass &		box,
++	const Vector3 &			move,
++	const TriClass &			tri,
++	float							fraction
++)
++{
++	const Vector3 & v0 = *tri.V[0];
++	const Vector3 & v1 = *tri.V[1];
++	const Vector3 & v2 = *tri.V[2];
++	if (	!aabtri_face_axis_settles(v0.X - box.Center.X,move.X,v1.X - v0.X,v2.X - v0.X,box.Extent.X,fraction) &&
++			!aabtri_face_axis_settles(v0.Y - box.Center.Y,move.Y,v1.Y - v0.Y,v2.Y - v0.Y,box.Extent.Y,fraction) &&
++			!aabtri_face_axis_settles(v0.Z - box.Center.Z,move.Z,v1.Z - v0.Z,v2.Z - v0.Z,box.Extent.Z,fraction)	)
++	{
++		return false;
++	}
++
++	// The original projects with dot products, where an infinite or invalid coordinate spoils the
++	// other two as well. Leave those to it.
++	const float sum =	(v0.X - box.Center.X) + (v0.Y - box.Center.Y) + (v0.Z - box.Center.Z) +
++							move.X + move.Y + move.Z;
++	return (sum - sum) == 0.0f;
++}
++
++
+ /***********************************************************************************************
+  * CollisionMath::Collide -- collide an aabox into a triangle                                  *
+  *                                                                                             *
+@@ -602,7 +662,10 @@
+ 
+ 	float dp,leb0;
+ 
+-	CollisionContext.Init(box,move,tri,Vector3(0,0,0));
++	if (aabtri_cannot_change_result(box,move,tri,result->Fraction)) return false;
++
++	BTCollisionStruct CollisionContext;
++	CollisionContext.Init(box,move,tri,Vector3(0,0,0),result->Fraction);
+ 
+ 	/*
+ 	** AXIS_N
+@@ -612,7 +675,7 @@
+ 	CollisionContext.AN[0] = CollisionContext.N.X;
+ 	CollisionContext.AN[1] = CollisionContext.N.Y;
+ 	CollisionContext.AN[2] = CollisionContext.N.Z;
+-	if (aabtri_check_normal_axis()) goto exit;
++	if (aabtri_check_normal_axis(CollisionContext)) goto exit;
+ 
+ 	/*
+ 	** AXIS_A0
+@@ -621,7 +684,7 @@
+ 	CollisionContext.TestAxisId = AXIS_A0;
+ 	CollisionContext.AE[0][0] = CollisionContext.E[0].X;
+ 	CollisionContext.AE[0][1] = CollisionContext.E[1].X;
+-	if (aabtri_check_basis_axis(box.Extent.X,CollisionContext.AE[0][0],CollisionContext.AE[0][1])) goto exit;
++	if (aabtri_check_basis_axis(CollisionContext,box.Extent.X,CollisionContext.AE[0][0],CollisionContext.AE[0][1])) goto exit;
+ 
+ 	/*
+ 	** AXIS_A1
+@@ -630,7 +693,7 @@
+ 	CollisionContext.TestAxisId = AXIS_A1;
+ 	CollisionContext.AE[1][0] = CollisionContext.E[0].Y;
+ 	CollisionContext.AE[1][1] = CollisionContext.E[1].Y;
+-	if (aabtri_check_basis_axis(box.Extent.Y,CollisionContext.AE[1][0],CollisionContext.AE[1][1])) goto exit;
++	if (aabtri_check_basis_axis(CollisionContext,box.Extent.Y,CollisionContext.AE[1][0],CollisionContext.AE[1][1])) goto exit;
+ 
+ 	/*
+ 	** AXIS_A2
+@@ -639,7 +702,7 @@
+ 	CollisionContext.TestAxisId = AXIS_A2;
+ 	CollisionContext.AE[2][0] = CollisionContext.E[0].Z;
+ 	CollisionContext.AE[2][1] = CollisionContext.E[1].Z;
+-	if (aabtri_check_basis_axis(box.Extent.Z,CollisionContext.AE[2][0],CollisionContext.AE[2][1])) goto exit;
++	if (aabtri_check_basis_axis(CollisionContext,box.Extent.Z,CollisionContext.AE[2][0],CollisionContext.AE[2][1])) goto exit;
+ 
+ 	/*
+ 	** AXIS_A0xE0
+@@ -651,7 +714,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = CollisionContext.AN[0];
+ 		leb0 = box.Extent[1]*WWMath::Fabs(CollisionContext.AE[2][0]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[1][0]);
+-		if (aabtri_check_cross_axis(dp,2,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,2,leb0)) goto exit;
+ 	} 
+ 
+ 	/*
+@@ -664,7 +727,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = -CollisionContext.AN[0];
+ 		leb0 = box.Extent[1]*WWMath::Fabs(CollisionContext.AE[2][1]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[1][1]);
+-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
+ 	}
+ 
+ 	/*
+@@ -682,7 +745,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = -CollisionContext.AN[0];
+ 		leb0 = box.Extent[1]*WWMath::Fabs(CollisionContext.AE[2][2]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[1][2]);
+-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
+ 	}
+ 
+ 	/*
+@@ -695,7 +758,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = CollisionContext.AN[1];
+ 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[2][0]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[0][0]);
+-		if (aabtri_check_cross_axis(dp,2,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,2,leb0)) goto exit;
+ 	}
+ 
+ 	/*
+@@ -708,7 +771,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = -CollisionContext.AN[1];
+ 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[2][1]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[0][1]);
+-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
+ 	}
+ 
+ 	/*
+@@ -721,7 +784,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = -CollisionContext.AN[1];
+ 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[2][2]) + box.Extent[2]*WWMath::Fabs(CollisionContext.AE[0][2]);
+-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
+ 	}
+ 
+ 	/*
+@@ -734,7 +797,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = CollisionContext.AN[2];
+ 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[1][0]) + box.Extent[1]*WWMath::Fabs(CollisionContext.AE[0][0]);
+-		if (aabtri_check_cross_axis(dp,2,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,2,leb0)) goto exit;
+ 	}
+ 
+ 	/*
+@@ -747,7 +810,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = -CollisionContext.AN[2];
+ 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[1][1]) + box.Extent[1]*WWMath::Fabs(CollisionContext.AE[0][1]);
+-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
+ 	}
+ 	
+ 	/*
+@@ -760,7 +823,7 @@
+ 	if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+ 		dp = -CollisionContext.AN[2];
+ 		leb0 = box.Extent[0]*WWMath::Fabs(CollisionContext.AE[1][2]) + box.Extent[1]*WWMath::Fabs(CollisionContext.AE[0][2]);
+-		if (aabtri_check_cross_axis(dp,1,leb0)) goto exit;
++		if (aabtri_check_cross_axis(CollisionContext,dp,1,leb0)) goto exit;
+ 	}
+ 
+ 	/*
+@@ -773,17 +836,17 @@
+ 		CollisionContext.TestAxis.Set(0,-CollisionContext.Move.Z,CollisionContext.Move.Y);						// A0 X Move
+ 		VERIFY_CROSS(Vector3(1,0,0),CollisionContext.Move,CollisionContext.TestAxis);
+ 		if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {					
+-			if (aabtri_check_axis()) goto exit;
++			if (aabtri_check_axis(CollisionContext)) goto exit;
+ 		}
+ 		CollisionContext.TestAxis.Set(CollisionContext.Move.Z,0,-CollisionContext.Move.X);						// A1 X Move
+ 		VERIFY_CROSS(Vector3(0,1,0),CollisionContext.Move,CollisionContext.TestAxis);
+ 		if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+-			if (aabtri_check_axis()) goto exit;
++			if (aabtri_check_axis(CollisionContext)) goto exit;
+ 		}
+ 		CollisionContext.TestAxis.Set(-CollisionContext.Move.Y,CollisionContext.Move.X,0);						// A2 X Move
+ 		VERIFY_CROSS(Vector3(0,0,1),CollisionContext.Move,CollisionContext.TestAxis);
+ 		if (CollisionContext.TestAxis.Length2() > AXISLEN_EPSILON2) {
+-			if (aabtri_check_axis()) goto exit;
++			if (aabtri_check_axis(CollisionContext)) goto exit;
+ 		}
+ 	}
+ 
+@@ -827,7 +890,7 @@
+ 		** (probably hitting the back side of a polygon)
+ 		*/
+ 		Vector3 tmp_norm(0.0f,0.0f,0.0f);
+-		aabtri_compute_contact_normal(tmp_norm);
++		aabtri_compute_contact_normal(CollisionContext,tmp_norm);
+ //		if (Vector3::Dot_Product(tmp_norm,move) > 0.0f) {
+ //			tmp_norm = -tmp_norm;
+ //		}
+--- a/wwmath/colmathobbtri.cpp
++++ b/wwmath/colmathobbtri.cpp
+@@ -119,6 +119,21 @@
+ 
+ ******************************************************************************************/
+ 
++/*
++** Vita port: the unit normal of a triangle. Callers may leave it out, as most triangles are done
++** with before anyone needs the square root. It is then computed here, the way they would have. Kept
++** away from the scratchpad, so that the compiler can hold that one in registers.
++*/
++static __attribute__((noinline)) Vector3 obbtri_unit_normal(const TriClass & tri)
++{
++	if (tri.N != NULL) return *tri.N;
++	Vector3 normal;
++	TriClass copy(tri);
++	copy.N = &normal;
++	copy.Compute_Normal();
++	return normal;
++}
++
+ /**
+ ** BoxTriColStruct
+ ** Scratchpad variables for the OBBox-Triangle collision detection functions.  One instance
+@@ -136,7 +151,8 @@
+ */
+ struct BTCollisionStruct
+ {
+-	BTCollisionStruct(const OBBoxClass &box,const Vector3 &move,const TriClass &tri,const Vector3 &trimove) :
++	BTCollisionStruct(const OBBoxClass &box,const Vector3 &move,const TriClass &tri,const Vector3 &trimove,float limit) :
++		Limit(limit),
+ 		Box(box),															
+ 		Tri(tri),
+ 		BoxMove(move),
+@@ -158,15 +174,20 @@
+ 
+ 		Vector3::Subtract(*Tri.V[1],*Tri.V[0],&E[0]);			
+ 		Vector3::Subtract(*Tri.V[2],*Tri.V[0],&E[1]);			
+-		Vector3::Subtract(E[1],E[0],&E[2]);
+ 
+ 		A[0].Set(Box.Basis[0][0],Box.Basis[1][0],Box.Basis[2][0]);
+ 		A[1].Set(Box.Basis[0][1],Box.Basis[1][1],Box.Basis[2][1]);
+ 		A[2].Set(Box.Basis[0][2],Box.Basis[1][2],Box.Basis[2][2]);
+-	
++	}
++
++	// Vita port: the rest is only needed when the axes of the box do not settle the test
++	void Init_Edge2_And_Normal(void)
++	{
++		Vector3::Subtract(E[1],E[0],&E[2]);
+ 		Vector3::Cross_Product(E[0],E[1],&N);	
+ 	}
+ 
++	float						Limit;				// Fraction allowed by the nearest hit so far
+ 	bool						StartBad;			// Inital configuration is intersecting?
+ 	float						MaxFrac;				// Longest move allowed so far
+ 	int						AxisId;				// Last separating axis
+@@ -180,6 +201,8 @@
+ 
+ 	Vector3					D;						// Vector from the center of the box to v0
+ 	Vector3					Move;					// Move vector relative to stationary triangle
++	float						DA[3];				// Dot products of the Basis vectors and D
++	float						MA[3];				// Dot products of the Basis vectors and the move
+ 	float						AE[3][3];			// Dot products of the Basis vectors and edges
+ 	float						AN[3];				// Dot products of the Basis vectors and the normal
+ 	Vector3					AxE[3][3];			// Cross produts of the Basis vectors and edges
+@@ -249,8 +272,8 @@
+ 		context.StartBad = false;
+ 		if (leb1 - leb0 > 0.0f) {
+ 			float frac = (lp-leb0)/(leb1-leb0);	
+-			if (frac >= 1.0f) {
+-				/* moving toward but not hitting triangle */ 
++			if ((frac >= 1.0f) || (frac > context.Limit)) {
++				/* moving toward but not hitting triangle, or only behind the nearest hit */
+ 				context.AxisId = context.TestAxisId;
+ 				context.MaxFrac = 1.0f; 
+ 				return true;  
+@@ -290,7 +313,8 @@
+  * HISTORY:                                                                                    *
+  *   4/8/99     GTH : Created.                                                                 *
+  *=============================================================================================*/
+-static inline bool obbtri_check_collision_axis(BTCollisionStruct & context)
++// Vita port: forced, an outlined copy would push the whole context to memory for every triangle
++static __forceinline bool obbtri_check_collision_axis(BTCollisionStruct & context)
+ {
+ 	float		dist;						// separation along the axis
+ 	float		axismove;				// size of the move along the axis.
+@@ -405,18 +429,15 @@
+ (
+ 	BTCollisionStruct & context,
+ 	float leb0,
++	float dist,
++	float axismove,
+ 	float dp1,
+ 	float dp2
+ )
+ {
+-	float		dist;						// separation along the axis
+-	float		axismove;				// size of the move along the axis.
+ 	float		leb1;						// final coordinate of the leading edge of the box
+ 	float		lp;						// leading edge of the polygon.
+ 
+-	dist = Vector3::Dot_Product(context.D,context.TestAxis);
+-	axismove = Vector3::Dot_Product(context.Move,context.TestAxis);
+-
+ 	// we want the axis centered at the box, pointing towards the triangle
+ 	if (dist < 0) {		
+ 		dist = -dist;
+@@ -536,7 +557,7 @@
+ //			WWASSERT(0);
+ 			break;
+ 		case AXIS_N:
+-			*set_normal = -context.Side * *context.Tri.N;
++			*set_normal = -context.Side * obbtri_unit_normal(context.Tri);
+ 			break;
+ 		case AXIS_A0:
+ 			*set_normal = -context.Side * context.A[0];
+@@ -867,6 +888,41 @@
+ 
+ 
+ 
++/*
++** Vita port: project onto one of the axes of the box and tell whether that settles the whole test.
++** It does when the box can make its entire move along the axis, or when the axis only blocks the
++** move behind the nearest hit so far: the other axes can raise the allowed fraction but never lower
++** it, and any axis that clears the start clears it for good. Both ways the original ends without
++** touching the result, whatever axis it met first. The sums are those of
++** obbtri_check_collision_basis_axis, and the projections are kept for it.
++*/
++static inline bool obbtri_box_axis_settles(const Vector3 & axis,float dist,float axismove,float dp1,float dp2,float leb0,float fraction)
++{
++	if (dist < 0) {
++		dist = -dist;
++		axismove = -axismove;
++		dp1 = -dp1;
++		dp2 = -dp2;
++	}
++	float lp = 0.0f;
++	if (dp1 < lp) lp = dp1;
++	if (dp2 < lp) lp = dp2;
++	lp = dist + lp;
++
++	// The length is only needed close to the epsilon. An axis longer than two may reach past this
++	// bound; that only leaves the triangle to the full test below.
++	const float room = lp - leb0;
++	if (!(room > 0.0f)) {
++		if (!(room > -2.0f * COLLISION_EPSILON)) return false;
++		if (!(room > -(COLLISION_EPSILON * axis.Length()))) return false;
++	}
++	const float run = (leb0 + axismove) - leb0;
++	if (!(run > 0.0f)) return true;
++	const float frac = room / run;
++	return (frac >= 1.0f) || (frac > fraction);
++}
++
++
+ /***********************************************************************************************
+  * CollisionMath::Collide -- collide an obbox into a triangle                                  *
+  *                                                                                             *
+@@ -890,7 +946,24 @@
+ {
+ 	TRACK_COLLISION_OBBOX_TRI;
+ 	float dp,leb0;
+-	BTCollisionStruct	context(box,move,tri,trimove);
++	BTCollisionStruct	context(box,move,tri,trimove,result->Fraction);
++
++	context.DA[0] = Vector3::Dot_Product(context.D,context.A[0]);
++	context.MA[0] = Vector3::Dot_Product(context.Move,context.A[0]);
++	context.AE[0][0] = Vector3::Dot_Product(context.A[0],context.E[0]);
++	context.AE[0][1] = Vector3::Dot_Product(context.A[0],context.E[1]);
++	if (obbtri_box_axis_settles(context.A[0],context.DA[0],context.MA[0],context.AE[0][0],context.AE[0][1],box.Extent.X,result->Fraction)) return false;
++	context.DA[1] = Vector3::Dot_Product(context.D,context.A[1]);
++	context.MA[1] = Vector3::Dot_Product(context.Move,context.A[1]);
++	context.AE[1][0] = Vector3::Dot_Product(context.A[1],context.E[0]);
++	context.AE[1][1] = Vector3::Dot_Product(context.A[1],context.E[1]);
++	if (obbtri_box_axis_settles(context.A[1],context.DA[1],context.MA[1],context.AE[1][0],context.AE[1][1],box.Extent.Y,result->Fraction)) return false;
++	context.DA[2] = Vector3::Dot_Product(context.D,context.A[2]);
++	context.MA[2] = Vector3::Dot_Product(context.Move,context.A[2]);
++	context.AE[2][0] = Vector3::Dot_Product(context.A[2],context.E[0]);
++	context.AE[2][1] = Vector3::Dot_Product(context.A[2],context.E[1]);
++	if (obbtri_box_axis_settles(context.A[2],context.DA[2],context.MA[2],context.AE[2][0],context.AE[2][1],box.Extent.Z,result->Fraction)) return false;
++	context.Init_Edge2_And_Normal();
+ 
+ 	/*
+ 	** AXIS_N
+@@ -907,27 +980,21 @@
+ 	*/
+ 	context.TestAxis = context.A[0];
+ 	context.TestAxisId = AXIS_A0;
+-	context.AE[0][0] = Vector3::Dot_Product(context.A[0],context.E[0]);
+-	context.AE[0][1] = Vector3::Dot_Product(context.A[0],context.E[1]);
+-	if (obbtri_check_collision_basis_axis(context,box.Extent.X,context.AE[0][0],context.AE[0][1])) goto exit;
++	if (obbtri_check_collision_basis_axis(context,box.Extent.X,context.DA[0],context.MA[0],context.AE[0][0],context.AE[0][1])) goto exit;
+ 
+ 	/*
+ 	** AXIS_A1
+ 	*/
+ 	context.TestAxis = context.A[1];
+ 	context.TestAxisId = AXIS_A1;
+-	context.AE[1][0] = Vector3::Dot_Product(context.A[1],context.E[0]);
+-	context.AE[1][1] = Vector3::Dot_Product(context.A[1],context.E[1]);
+-	if (obbtri_check_collision_basis_axis(context,box.Extent.Y,context.AE[1][0],context.AE[1][1])) goto exit;
++	if (obbtri_check_collision_basis_axis(context,box.Extent.Y,context.DA[1],context.MA[1],context.AE[1][0],context.AE[1][1])) goto exit;
+ 
+ 	/*
+ 	** AXIS_A2
+ 	*/
+ 	context.TestAxis = context.A[2];
+ 	context.TestAxisId = AXIS_A2;
+-	context.AE[2][0] = Vector3::Dot_Product(context.A[2],context.E[0]);
+-	context.AE[2][1] = Vector3::Dot_Product(context.A[2],context.E[1]);
+-	if (obbtri_check_collision_basis_axis(context,box.Extent.Z,context.AE[2][0],context.AE[2][1])) goto exit;
++	if (obbtri_check_collision_basis_axis(context,box.Extent.Z,context.DA[2],context.MA[2],context.AE[2][0],context.AE[2][1])) goto exit;
+ 
+ 	/*
+ 	** AXIS_A0xE0
+@@ -1079,7 +1146,7 @@
+ 	if (context.StartBad) {
+ 		result->StartBad = true;
+ 		result->Fraction = 0.0f;
+-		result->Normal = *tri.N;
++		result->Normal = obbtri_unit_normal(tri);
+ 		TRACK_COLLISION_OBBOX_TRI_HIT;
+ 		return true;
+ 	}

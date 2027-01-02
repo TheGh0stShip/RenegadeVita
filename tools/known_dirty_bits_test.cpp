@@ -14,6 +14,7 @@ int NetworkObjectMgrClass::Get_New_Dynamic_ID(void) { return 1; }
 void NetworkObjectMgrClass::Register_Object(NetworkObjectClass *) {}
 void NetworkObjectMgrClass::Unregister_Object(NetworkObjectClass *) {}
 void NetworkObjectMgrClass::Register_Object_For_Deletion(NetworkObjectClass *) {}
+void NetworkObjectMgrClass::Forget_Object_For_Deletion(NetworkObjectClass *) {}
 SysTimeClass SystemTime;
 void SysTimeClass::Reset(void) {}
 

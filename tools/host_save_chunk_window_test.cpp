@@ -99,6 +99,22 @@ uint32_t Sum(const std::vector<unsigned char> &bytes)
 
 int main()
 {
+	// A script string's terminator belongs to the payload. Both single
+	// writes and several smaller writes must fit the one-byte length.
+	for (unsigned initial : {0U, 1U, 254U}) {
+		MemoryFile valid, oversized;
+		ChunkSaveClass ok(&valid), bad(&oversized);
+		for (ChunkSaveClass *save : {&ok, &bad}) {
+			if (!save->Begin_Chunk(1) || !save->Begin_Micro_Chunk(7)) return 3;
+			if (initial && save->Write(data, initial) != initial) return 4;
+		}
+		if (ok.Write(data, 255 - initial) != 255 - initial ||
+			!ok.End_Micro_Chunk() || !ok.End_Chunk() || ok.Has_Error()) return 5;
+		if (valid.bytes.size() != 8 + 2 + 255 || valid.bytes[9] != 255) return 6;
+		if (bad.Write(data, 256 - initial) != 0 || !bad.Has_Error()) return 7;
+		bad.End_Micro_Chunk();
+		bad.End_Chunk();
+	}
 	for (size_t i = 0; i < sizeof(data); ++i) data[i] = (unsigned char)(i * 7 + i / 256);
 	unsigned long calls = 0;
 	for (uint32_t round = 1; round <= 120; ++round) {

@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 468,
+  "modules": 469,
   "lanes": {
    "pure": 193,
    "retail": 9,
    "artifact": 8,
    "compiled": 67,
-   "sanitizer": 191,
+   "sanitizer": 192,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 462
+   "unittest": 463
   },
   "tags": {
-   "compiles-host-c++": 258,
+   "compiles-host-c++": 259,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 193,
    "runs-build-script": 2,
-   "sanitizer": 191,
+   "sanitizer": 192,
    "sanitizer-optional": 11,
    "skips-without-retail": 23,
    "tsan": 6,
@@ -2486,6 +2486,20 @@
   },
   "tools/test_match_bot_regressions.py": {
    "module": "tools.test_match_bot_regressions",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_match_replication.py": {
+   "module": "tools.test_match_replication",
    "kind": "unittest",
    "run": "module",
    "lane": "sanitizer",

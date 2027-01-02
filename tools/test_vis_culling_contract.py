@@ -143,6 +143,20 @@ class VisCullingContractTests(unittest.TestCase):
             if name == "physaabtreecull.cpp":
                 prefix = b"return Verify_Recursive(RootNode,error_report);\n}\n\n\n"
                 suffix = b"bool PhysAABTreeCullClass::Cast_AABox_Recursive"
+                # Isolate the two reviewed sweep walkers first. Neither the ray
+                # fingerprints above nor any visibility code changes with them.
+                sweep = b"static inline bool Cast_Object(PhysClass *obj,PhysAABoxCollisionTestClass &boxtest)"
+                end = b"bool PhysAABTreeCullClass::Intersection_Test(PhysAABoxIntersectionTestClass & boxtest)"
+                bodies = []
+                for src, start, expected in (
+                        (up, suffix, "f81ad94fb01b11e1d3b65e7ac9e5c0a7f3275a4f7768cb2f29844e78473bc3b3"),
+                        (st, sweep, "29fd252a0ef42d6d28ec796528ca80730290717e4f0ffbf85fbbeda88dc240a2")):
+                    self.assertEqual(src.count(start), 1)
+                    self.assertEqual(src.count(end), 1)
+                    body = src[src.index(start):src.index(end)]
+                    self.assertEqual(hashlib.sha256(body).hexdigest(), expected, name)
+                    bodies.append(body)
+                st = st.replace(bodies[1], bodies[0], 1)
                 bodies = []
                 for src, expected in zip((up, st), RAY_WALK_SHA256):
                     self.assertEqual(src.count(prefix), 1)

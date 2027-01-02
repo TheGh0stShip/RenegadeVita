@@ -11,6 +11,72 @@ from tools.audit_tt_reference import audit_reference, audit_supplemental
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+class ScriptProviderComparisonTests(unittest.TestCase):
+    @staticmethod
+    def registry(rows):
+        return "".join(f"a31.script_factory {i} {name.encode().hex()} {params.encode().hex()}\n"
+                       for i, (name, params) in enumerate(rows)) + f"a31.script_factories={len(rows)}\n"
+
+    def test_missing_duplicate_and_out_of_order_provider_rows_are_errors(self):
+        from tools.audit_tt_script_registry import linked_provider
+        text = self.registry([("Map_Event", ""), ("Entry", "x=0:int")])
+        self.assertEqual(linked_provider(text), {"map_event": "", "entry": "x=0:int"})
+        for invalid in ("", text.splitlines()[0], text.replace("factory 1", "factory 0"),
+                        text.replace("factories=2", "factories=3"), text + text,
+                        self.registry([("Once", ""), ("ONCE", "x:int")])):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                linked_provider(invalid)
+
+    def test_source_scan_ignores_comments_literals_and_macro_definition(self):
+        from tools.audit_tt_script_registry import script_declarations
+        source = ('// REGISTER_SCRIPT(hidden, "")\n'
+                  '/* ScriptRegistrant<A> fake("A",""); */\n'
+                  'const char *x = "REGISTER_SCRIPT(Quoted, 0)";\n'
+                  '#define REGISTER_SCRIPT(n,p) ScriptRegistrant<n> n##R(#n, p)\n'
+                  'REGISTER_SCRIPT(Point, "Team=0:int," \n "Hint=x//y:string");\n'
+                  'ScriptRegistrant < Old > R( "Alias", "");\n'
+                  'ScriptRegistrant<Other> Z("Indirect", DEFAULTS);')
+        self.assertEqual(list(script_declarations(source, "mock.cpp")), [
+            ("Point", "Team=0:int,Hint=x//y:string", 5), ("Alias", "", 7), ("Indirect", None, 8)])
+        with self.assertRaisesRegex(ValueError, "Unknown registrar"):
+            list(script_declarations("ScriptRegistrant<A> item(ALIAS, VALUE);", "mock.cpp"))
+
+    def test_compare_release_active_duplicates_header_and_optional(self):
+        from tools.audit_tt_script_registry import inventory
+        with tempfile.TemporaryDirectory() as temporary:
+            path = pathlib.Path(temporary)
+            archive = path / "source.zip"
+            live = path / "live.txt"
+            live.write_text(self.registry([("Alias", ""), ("Order", "a, b"), ("Third", "new")]))
+            with zipfile.ZipFile(archive, "w") as z:
+                z.writestr("source/scripts/scripts.vcxproj",
+                           '<Project xmlns="msbuild"><ClCompile Include="a.cpp"/>'
+                           '<ClCompile Include="off.cpp"><ExcludedFromBuild '
+                           'Condition="&apos;cfg&apos;==&apos;Release|Win32&apos;">true</ExcludedFromBuild>'
+                           '</ClCompile></Project>')
+                z.writestr("source/scripts/A.cpp", 'REGISTER_SCRIPT(One, "");REGISTER_SCRIPT(ONE, "");\n'
+                           'ScriptRegistrant<Legacy> f("alias", "");\nREGISTER_SCRIPT(Order, "a,b");\n'
+                           'REGISTER_SCRIPT(Third, "old");')
+                z.writestr("source/scripts/off.cpp", 'REGISTER_SCRIPT(Off, "");')
+                z.writestr("source/scripts/example.h", 'REGISTER_SCRIPT(Header, "");')
+                z.writestr("source/Optional/game.cpp", 'REGISTER_SCRIPT(Addon, "");')
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                inventory(archive, live)
+            sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+            with patch("tools.audit_tt_script_registry.TT_ARCHIVE_SHA256", sha):
+                result = inventory(archive, live)
+            self.assertFalse(result["behavior_verified"])
+            groups = result["project_groups"]
+            self.assertEqual(groups["core"]["names"], 4)
+            self.assertEqual(groups["core"]["unique_names_absent"], 1)
+            self.assertEqual(groups["core"]["duplicates"], {"one": 2})
+            self.assertEqual(groups["core"]["lookup_counts"], {
+                "absent": 2, "same parameters": 1, "separator whitespace": 1, "different parameters": 1})
+            for group in ("header", "optional", "inactive"):
+                self.assertEqual(groups[group]["names"], 1)
+            self.assertEqual(len(list(path.iterdir())), 2)
+
+
 class TiberianTechnologiesReferenceAuditTests(unittest.TestCase):
     def test_supplemental_archive_is_pinned_and_not_extracted(self):
         with tempfile.TemporaryDirectory() as temporary:

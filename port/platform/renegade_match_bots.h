@@ -25,6 +25,7 @@ public:
 	bool Small_Roster() const { return Count < 8; }
 	void Think();
 	void Share_Refinery(int team, int funds);
+	void Radio_Command(int sender, int team, int command);
 	void Clear_Spawn(SoldierGameObj &soldier, Matrix3D &transform);
 	void Spawned(SoldierGameObj &soldier);
 	static SoldierGameObj *Body(cPlayer &player);

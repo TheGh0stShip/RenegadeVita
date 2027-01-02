@@ -7,7 +7,33 @@
 #include <string>
 
 // Exercise the original script directly; only the chunk transport is a fixture.
+#define RENEGADE_TT_CINEMATIC_TEST 1
 #include "../staging/scripts/Test_Cinematic.cpp"
+
+static int SceneNearest, SceneStopped, SceneMessages, SceneAnimations;
+static GameObject *SceneActor()
+{
+	alignas(16) static unsigned char handle[16];
+	return reinterpret_cast<GameObject *>(handle);
+}
+namespace RenegadeScene {
+int Nearest(GameObject *, const char *name)
+{
+	assert(!strcmp(name, "SceneActor"));
+	++SceneNearest;
+	return 7;
+}
+void Stop(GameObject *obj)
+{
+	assert(obj == SceneActor());
+	++SceneStopped;
+}
+void Message(const char *s, int team, int r, int g, int b)
+{
+	assert(!strcmp(s, "Hello, World") && team == 1 && r == 50 && g == 100 && b == 150);
+	++SceneMessages;
+}
+}
 
 struct SavedField {
 	int id;
@@ -30,6 +56,8 @@ public:
 	explicit ScriptLoader(const ScriptSaver &saved) : chunks(saved.chunks) {}
 };
 
+static Test_Cinematic *Running = nullptr;
+static void Quiet(char *, ...) {}
 static unsigned Clock = 1000;
 static std::vector<std::string> PlayedCues;
 
@@ -84,6 +112,7 @@ int main()
 {
 	Check_Command_Parameters();
 	ScriptCommands commands = {};
+	commands.Debug_Message = Quiet;
 	commands.Get_Sync_Time = []() { return Clock; };
 	commands.Get_ID = [](GameObject *) { return 1; };
 	commands.Start_Timer = [](GameObject *, ScriptClass *, float duration, int) {
@@ -92,6 +121,11 @@ int main()
 	commands.Destroy_Object = [](GameObject *) {};
 	commands.Create_2D_Sound = [](const char *name) {
 		PlayedCues.emplace_back(name);
+		if (Running && !strcmp(name, "Primary")) {
+			Running->Custom(nullptr, M00_CUSTOM_CINEMATIC_PRIMARY_KILLED, 0, nullptr);
+			// A synchronous callback cannot free its caller's line.
+			assert(!strcmp(name, "Primary"));
+		}
 		return static_cast<int>(PlayedCues.size());
 	};
 	commands.Begin_Chunk = [](ScriptSaver &saved, unsigned id) {
@@ -190,8 +224,75 @@ int main()
 		assert((PlayedCues == std::vector<std::string>{"Cue_Before_Save", "Cue_After_Save"}));
 		assert(restored.Controls == NULL);
 	}
+	{
+		Test_Cinematic nested;
+		nested.IsCameraCinematic = false;
+		nested.PrimaryKilled = false;
+		nested.Time = 0;
+		nested.LastSyncTime = Clock;
+		nested.Add_Control_Line(0.0f, "Play_Audio,Primary");
+		nested.Add_Control_Line(1.0f, "Play_Audio,Skipped");
+		nested.Add_Control_Line(999001.0f, "Play_Audio,Tail");
+		PlayedCues.clear();
+		Running = &nested;
+		nested.Parse_Commands(nullptr);
+		Running = nullptr;
+		assert((PlayedCues == std::vector<std::string>{"Primary", "Tail"}));
+		assert(!nested.Controls && !nested.IsParsing && nested.PrimaryKilled);
+		assert(!nested.Find_Slot_Object(-1) && !nested.Find_Slot_Object(40));
+	}
+	puts("Original cinematic primary callback and tail dispatch PASS");
 	puts("Original cinematic pending audio executes once after save/load PASS");
 	puts("Original cinematic save/load camera, clock, slots and commands PASS");
+	{
+		static int next;
+		commands.Text_File_Open = [](const char *) { next = 0; return 1; };
+		commands.Text_File_Get_String = [](int, char *buffer, int bytes) {
+			const char *lines[] = {
+				"0 Add_Object,40,Invalid", "0 Add_Object,3,SceneActor",
+				"0 Play_Complete_Animation,3,run", "0 Show_Message,\"Hello, World\",1,50,100,150",
+				"0.25 Stop_Animation,3", nullptr
+			};
+			if (!lines[next]) return false;
+			snprintf(buffer, bytes, "%s", lines[next++]);
+			return true;
+		};
+		commands.Text_File_Close = [](int) {};
+		commands.Enable_Hibernation = [](GameObject *, bool) {};
+		commands.Find_Object = [](int id) { return id == 7 ? SceneActor() : nullptr; };
+		commands.Set_Animation = [](GameObject *obj, const char *name, bool loop, const char *part,
+			float first, float last, bool blend) {
+			assert(obj == SceneActor() && !strcmp(name, "run") && !loop && !part);
+			assert(first == 0 && last == -1 && !blend);
+			++SceneAnimations;
+		};
+		JFW_Cinematic scene;
+		scene.SetFactory(&_JFW_CinematicRegistrant);
+		scene.Set_Parameters_String("scene.txt,1");
+		scene.Created(nullptr);
+		assert(scene.WaitingForStart && scene.Controls && !SceneNearest);
+		scene.Custom(nullptr, 10005, 1234, nullptr);
+		ScriptSaver paused;
+		scene.Save(paused);
+		ScriptLoader loader(paused);
+		JFW_Cinematic restored;
+		restored.SetFactory(&_JFW_CinematicRegistrant);
+		restored.Set_Parameters_String("scene.txt,1");
+		restored.Load(loader);
+		assert(restored.WaitingForStart && restored.ObjectSlots[5] == 1234);
+		Clock += 9000;
+		restored.Timer_Expired(nullptr, 0);
+		assert(restored.Time == 0 && !SceneNearest);
+		restored.Custom(nullptr, 99000, 0, nullptr);
+		assert(!restored.WaitingForStart && restored.Time == 0 && restored.ObjectSlots[3] == 7);
+		assert(SceneNearest == 1 && SceneAnimations == 1 && SceneMessages == 1 && !SceneStopped);
+		Clock += 200;
+		restored.Custom(nullptr, 99000, 0, nullptr);
+		Clock += 50;
+		restored.Timer_Expired(nullptr, 0);
+		assert(SceneNearest == 1 && SceneAnimations == 1 && SceneMessages == 1 && SceneStopped == 1);
+	}
+	puts("TT cinematic delayed start, restored slots, animation and local message PASS");
 	Commands = NULL;
 	return 0;
 }

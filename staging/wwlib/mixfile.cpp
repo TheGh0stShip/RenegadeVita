@@ -68,6 +68,7 @@ typedef struct
 MixFileFactoryClass::MixFileFactoryClass( const char * mix_filename, FileFactoryClass * factory )	:
 	FileCount (0),
 	NamesOffset (0),
+	ArchiveSize (0),
 	IsValid (false),
 	BaseOffset (0),
 	Factory (NULL),
@@ -151,6 +152,7 @@ MixFileFactoryClass::MixFileFactoryClass( const char * mix_filename, FileFactory
 			}
 			BaseOffset	= 0;
 			NamesOffset	= header.names_offset;
+			ArchiveSize	= archive_size;
 			WWDEBUG_SAY(( "MixFileFactory( %s ) loaded successfully  %d files\n", MixFilename, FileInfo.Length() ));
 		} else {
 			FileInfo.Resize(0);
@@ -215,7 +217,7 @@ bool MixFileFactoryClass::Read_Filenames (DynamicVectorClass<StringClass> *list,
 
 FileClass * MixFileFactoryClass::Get_File( char const *filename )
 {
-	if ( FileInfo.Length() == 0 ) {
+	if ( !IsValid || !filename || !*filename || FileInfo.Length() == 0 ) {
 		return NULL;
 	}
 //	WWDEBUG_SAY(( "MixFileFactoryClass::Get_File( %s )\n", filename ));
@@ -243,6 +245,18 @@ FileClass * MixFileFactoryClass::Get_File( char const *filename )
 			stride -= pivot + 1;
 		}
 	}		
+
+	// Bias() treats offset 0 and size -1 as "the whole archive" and does not
+	// subtract the offset from its limit. Skip a member that is not inside the
+	// archive, so that the next factory can still supply it.
+	if ( info != NULL ) {
+		const uint32 archive_size = static_cast<uint32>(ArchiveSize);
+		if ( info->Offset < sizeof(MIXFILE_HEADER) || info->Offset > archive_size ||
+			  info->Size > archive_size - info->Offset ) {
+			WWDEBUG_SAY(( "MixFileFactory( %s ) member outside archive: %s\n", (const char *)MixFilename, filename ));
+			info = NULL;
+		}
+	}
 
 	if ( info != NULL) {
 //		WWDEBUG_SAY(( "MixFileFactoryClass::Get_File( %s ) FOUND\n", filename ));

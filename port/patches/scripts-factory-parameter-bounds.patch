@@ -1,0 +1,99 @@
+--- a/scripts/ScriptRegistrar.cpp
++++ b/scripts/ScriptRegistrar.cpp
+@@ -115,10 +115,13 @@
+ 			if (previous == NULL) {
+ 				mScriptFactories = next;
+ 			} else {
+-				previous->SetNext(next);
++				// SetNext appends a chain. Unlinking must not append the
++				// removed factory back onto its own successors.
++				previous->mNext = next;
+ 			}
+ 
+-//			DebugPrint("Unregistered script '%s'\n", factory->GetName());
++			factory->mNext = NULL;
++			return;
+ 		}
+ 
+ 		// Advance to next node
+--- a/scripts/scripts.cpp
++++ b/scripts/scripts.cpp
+@@ -244,6 +244,7 @@
+ 		Get_Name(), params);
+ 
+ 	char* working = strdup(params);
++	if (!working) return;
+ 
+ 	if ( strlen( working ) && working[ strlen( working ) - 1 ] == '\n' ) {
+ 		working[ strlen( working ) - 1 ] = 0;
+@@ -258,6 +259,7 @@
+ 	}
+ 
+ 	if (count == 0) {
++		free(working);
+ 		return;
+ 	}
+ 
+@@ -314,29 +316,18 @@
+ 
+ void ScriptImpClass::Get_Parameters_String(char* buffer, unsigned int size)
+ {
++	if (!size) return;
+ 	assert(buffer != NULL);
+ 
+-	buffer[0] = '\0';
+-
+-	// Build parameter string (comma seperated)
+-	int count = Get_Parameter_Count();
+-	int i = 0;
+-	unsigned int stringLen = 0;
+-
+-	while ((i < count) && (stringLen < size)) {
+-		if (i > 0) {
+-			stringLen++;
+-			strcat(buffer, ",");
+-		}
+-
+-		const char* param = Get_Parameter(i);
+-		stringLen += strlen(param);
+-
+-		if (stringLen <= size) {
+-			strcat(buffer, param);
+-			i++;
+-		}
++	// Preserve empty fields and the terminating byte. A full buffer
++	// signals an oversized string to the one-byte chunk writer.
++	unsigned int used = 0;
++	for (int i = 0; i < Get_Parameter_Count() && used < size - 1; ++i) {
++		if (i > 0) buffer[used++] = ',';
++		const char *arg = Get_Parameter(i);
++		while (*arg && used < size - 1) buffer[used++] = *arg++;
+ 	}
++	buffer[used] = '\0';
+ }
+ 
+ 
+--- a/wwlib/chunkio.cpp
++++ b/wwlib/chunkio.cpp
+@@ -352,6 +352,13 @@
+  *=============================================================================================*/
+ uint32 ChunkSaveClass::Write(const void * buf, uint32 nbytes)
+ {
++	// The header stores one byte of payload length, including a script
++	// string's terminator. Reject an oversized field before appending it.
++	if (InMicroChunk && nbytes > 255U - MCHeader.Get_Size()) {
++		Error = true;
++		return 0;
++	}
++
+ 	// If this assert hits, you mixed data and chunks within the same chunk NO NO!
+ 	assert(HeaderStack[StackIndex-1].Get_Sub_Chunk_Flag() == 0);
+ 	
+@@ -369,7 +376,6 @@
+ 	
+ 	// track them if you are using a micro-chunk too.
+ 	if (InMicroChunk) {
+-		assert(MCHeader.Get_Size() < 255 - nbytes);	// micro chunks can only be 255 bytes
+ 		MCHeader.Add_Size(nbytes);
+ 	}
+ 

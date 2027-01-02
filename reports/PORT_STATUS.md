@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## January 2, 2027 UTC · Dev556
+
+[Dev556](DEV556_MATCHES_AND_PATHS.md) passed the ARM link checks, Vita3K file comparison and 252 two-round host cases. Both consoles entered Practice with 24, zero and eight added players. The live run exposed a guard stuck at the refinery, traffic jams and inactive vehicle fire. The host now recognizes 94 of 2,090 upstream TT names. Performance, gameplay, script parity and physical acceptance remain open. Dev541 is still the public VPK.
+
 ## January 2, 2027 UTC
 
 [Dev555](DEV555_SHARED_BOTS.md) brings the same team decisions, repairs, shopping, driving and team calls to Multiplayer Practice and LAN. **Host Game** now has **Bot Count** on the page. Both consoles launched Practice with 24 extras and showed a playable camera. A Vita host and PS TV client also played Field and loaded Walls. The 24-bot Practice stress case averaged 22–23 FPS in play. The public download is still dev541.

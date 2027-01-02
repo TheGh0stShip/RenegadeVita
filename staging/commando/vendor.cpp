@@ -35,6 +35,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "vendor.h"
+#include <climits>
 #include "gameobjmanager.h"
 #include "playerdata.h"
 #include "soldier.h"
@@ -80,9 +81,8 @@ VendorClass::Purchase_Vehicle
 	//
 	//	Check to see if this vehicle is available to build
 	//
-	VehicleGameObjDef *definition = NULL;
-	definition = (VehicleGameObjDef *)DefinitionMgrClass::Find_Definition (vehicle_id);
-	if (definition != NULL) {
+	DefinitionClass *definition = DefinitionMgrClass::Find_Definition (vehicle_id);
+	if (definition && definition->Get_Class_ID () == CLASSID_GAME_OBJECT_DEF_VEHICLE) {
 
 		PlayerDataClass *player_data	= NULL;
 		bool has_funds						= true;
@@ -108,9 +108,9 @@ VendorClass::Purchase_Vehicle
 				//
 				//	If we have a vehicle factory that isn't busy, then start building the vehicle
 				//
-				if (factory->Is_Available ()) {			
+				if (factory != NULL && factory->Is_Available_For_Purchase ()) {
 					float time = 5.0F * base->Get_Operation_Time_Factor ();
-					factory->Request_Vehicle (vehicle_id, time, player);
+					if (!factory->Request_Vehicle (vehicle_id, time, player)) return PERR_NO_FACTORY;
 					retval = PERR_SUCCESS;
 
 					//
@@ -160,6 +160,17 @@ VendorClass::Purchase_Powerup
 	DefinitionClass *definition = DefinitionMgrClass::Find_Definition (powerup_id);
 	if (definition != NULL && definition->Get_Class_ID () == CLASSID_GAME_OBJECT_DEF_POWERUP) {
 		PowerUpGameObjDef *powerup_def = reinterpret_cast<PowerUpGameObjDef *> (definition);
+
+		//
+		//	Don't charge for a weapon the player can't hold any more of. The
+		// terminal disables this purchase, but its state can be out of date.
+		//
+		int weapon_id = powerup_def->Get_Grant_Weapon_ID ();
+		if (weapon_id != 0 && player->Get_Weapon_Bag () != NULL &&
+				player->Get_Weapon_Bag ()->Is_Ammo_Full (weapon_id))
+		{
+			return PERR_NOT_IN_STOCK;
+		}
 
 		//
 		//	If a player is purcahsing the powerup, then debit
@@ -246,6 +257,8 @@ VendorClass::Purchase_Character
 				//	Debit the player's account
 				//
 				player_data->Purchase_Item (cost);
+			} else {
+				retval = PERR_NOT_IN_STOCK;
 			}
 		}
 	}
@@ -269,6 +282,35 @@ VendorClass::Purchase_Item
 	bool					is_from_server
 )
 {
+	PURCHASE_ERROR retval = Process_Purchase (player, type, item_index, alt_skin_index);
+
+	//
+	//	Send the response to the server locally as necessary. Every outcome is
+	// reported, including the requests that are refused before a sale starts.
+	//
+	if (is_from_server && player != NULL && CombatManager::I_Am_Server ()) {
+		cPurchaseResponseEvent *event = new cPurchaseResponseEvent;
+		event->Init ((int)retval, cNetwork::Get_My_Id ());
+	}
+
+	return retval;
+}
+
+
+////////////////////////////////////////////////////////////////
+//
+//	Process_Purchase
+//
+////////////////////////////////////////////////////////////////
+VendorClass::PURCHASE_ERROR
+VendorClass::Process_Purchase
+(
+	SoldierGameObj *	player,
+	PURCHASE_TYPE		type,
+	int					item_index,
+	int					alt_skin_index
+)
+{
 	PURCHASE_ERROR retval = PERR_NO_FUNDS;
 
 	//
@@ -286,6 +328,14 @@ VendorClass::Purchase_Item
 		return PERR_NOT_IN_STOCK;
 	}
 	if (player->Get_Player_Data() == NULL) return PERR_NO_FUNDS;
+
+	//
+	//	A request can arrive, or a terminal can still be open, after the player has
+	// died. Don't charge for something that would be applied to the dead body.
+	//
+	if (type != TYPE_VEHICLE && type != TYPE_SECRET_VEHICLE && (player->Is_Dead () || player->Is_Destroyed ())) {
+		return PERR_NO_FACTORY;
+	}
 
     const auto catalog_team = player->Get_Player_Type() == PLAYERTYPE_NOD ?
         PurchaseSettingsDefClass::TEAM_NOD : PurchaseSettingsDefClass::TEAM_GDI;
@@ -335,12 +385,14 @@ VendorClass::Purchase_Item
 		int cost					= 0;
 		int definition_id		= 0;
 		Get_Merchandise_Information (player, type, item_index, alt_skin_index, cost, definition_id);
+		if (cost < 0) return PERR_NOT_IN_STOCK;
 
 		//
 		//	Cost is doubled if the base isn't powered
 		//
 		//if (base != NULL && base->Is_Base_Powered () == false) {
 		if (type != TYPE_BEACON && base != NULL && base->Is_Base_Powered () == false) {
+			if (cost > INT_MAX / 2) return PERR_NOT_IN_STOCK;
 			cost = cost * 2;
 		}
 
@@ -369,14 +421,6 @@ VendorClass::Purchase_Item
 			//
 			Grant_Supplies (player);
 			retval = PERR_SUCCESS;
-		}
-
-		//
-		//	Send the response to the server locally as necessary
-		//
-		if (is_from_server) {
-			cPurchaseResponseEvent *event = new cPurchaseResponseEvent;
-			event->Init ((int)retval, cNetwork::Get_My_Id ());
 		}
 	}
 

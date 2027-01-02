@@ -36,6 +36,7 @@
 
 #include "hudinfo.h"
 #include "combat.h"
+#include "physicalgameobj.h"
 #include "ccamera.h"
 #include "gametype.h"
 #include "debug.h"
@@ -61,6 +62,12 @@ bool					HUDInfo::IsMCT	 = false;
 /*
 **
 */
+static bool Hidden_From_Team( DamageableGameObj *obj )
+{
+	PhysicalGameObj *physical = obj ? obj->As_PhysicalGameObj() : NULL;
+	return physical && !physical->Is_Team_Visible();
+}
+
 void	HUDInfo::Set_Info_Object( DamageableGameObj * obj, bool is_mct )
 { 
 	static void * last_info_object = NULL;
@@ -68,6 +75,7 @@ void	HUDInfo::Set_Info_Object( DamageableGameObj * obj, bool is_mct )
 
 //	Debug_Say(( "--- Info Object %s\n", obj ? obj->Get_Definition().Get_Name() : "NONE" ));
 
+	if ( Hidden_From_Team( obj ) ) obj = NULL;
 	IsMCT	= is_mct;
 
 	if ( obj != NULL && obj->As_BuildingGameObj() != NULL ) {
@@ -100,6 +108,10 @@ void	HUDInfo::Update_Info_Object( void )
 {
 	// Timeout info for buildings	only
 	DamageableGameObj * info = Get_Info_Object();
+	if ( Hidden_From_Team( info ) ) {
+		InfoObject = NULL;
+		return;
+	}
 
 	// Forget Building as soon as we are off them (in MP)
 	if ( !IS_MISSION && info != NULL && info->As_BuildingGameObj() != NULL ) {
@@ -158,5 +170,5 @@ void	HUDInfo::Update_Info_Object( void )
 void	HUDInfo::Set_Weapon_Target_Object( DamageableGameObj * obj )
 { 
 //	Debug_Say(( "Set Weapon Target %s\n", obj ? obj->Get_Definition().Get_Name() : "NONE" ));
-	WeaponTargetObject = obj; 
+	WeaponTargetObject = Hidden_From_Team( obj ) ? NULL : obj;
 }

@@ -751,8 +751,20 @@ void PhysicalGameObj::Teleport_To_Host_Bone( void )
 	}
 }
 
+bool PhysicalGameObj::Is_Team_Visible()
+{
+	if ( TeamVisibility == 0 || this == COMBAT_STAR ) return true;
+	return COMBAT_STAR && Renegade_Team_Can_See( TeamVisibility,
+		Get_Player_Type(), COMBAT_STAR->Get_Player_Type() );
+}
+
 void PhysicalGameObj::Post_Think( void )
 {
+	// The local player can change teams or arrive after the object.
+	if ( TeamVisibility && Peek_Model() ) {
+		Peek_Model()->Set_Team_Hidden( !Is_Team_Visible() );
+	}
+
 	if ( AnimControl != NULL ) {
 		if ( AnimControl->Peek_Model() != Peek_Model() ) {
 			Debug_Say(( "Anim control doesn't match Model\n" ));
@@ -785,7 +797,7 @@ void PhysicalGameObj::Post_Think( void )
 
 	WWPROFILE( "Physical PostThink" );
 
-	if ( HibernationEnable && HibernationTimer > 0 ) {
+	if ( HibernationEnable && HibernationTimer > 0 && TeamVisibility == 0 ) {
 		HibernationTimer -= TimeManager::Get_Frame_Seconds();
 
 		if ( HibernationTimer <= 0 ) {
@@ -1312,6 +1324,13 @@ void	PhysicalGameObj::Import_Rare( BitStreamClass &packet )
 	if (modern) {
 		RadarBlipColorType = prefix.RadarColor;
 		RadarBlipShapeType = prefix.RadarShape;
+		TeamVisibility = prefix.TeamVisibility;
+		if ( TeamVisibility ) {
+			Reset_Hibernating();
+			Do_Not_Hibernate();
+		}
+		// Refresh on a transition back to ALL too.
+		if ( Peek_Model() ) Peek_Model()->Set_Team_Hidden( !Is_Team_Visible() );
 	}
 
 	HUDPokableIndicatorEnabled = packet.Get( HUDPokableIndicatorEnabled );

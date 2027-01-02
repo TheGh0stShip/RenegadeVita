@@ -153,6 +153,7 @@ protected:
 	void					Load_Variables (ChunkLoadClass &cload);
 	void					Play_Creation_Animation (bool onoff);
 	void					Begin_Generation (void);
+	bool					Is_Delivery_Pending (void) const;
 
 
 	////////////////////////////////////////////////////////////////

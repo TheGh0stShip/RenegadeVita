@@ -1,5 +1,48 @@
 # Tiberian Technologies patch integration
 
+## January 2, 2027 · Scripts 4.8 Update 4 on dev556
+
+The port can join some TT sessions. A server can run scripts that never execute on a connecting Vita. Hosting that map locally is a separate test.
+
+### What the native build supports
+
+* **Multiplayer Practice** and **Multiplay LAN** use the same match AI. The host assigns roles, buys upgrades through the original purchase system, coordinates repairs and responds to team radio. Map authors can use `MS_AI_Rally_Point` and `MS_AI_Patrol_Point` to guide groups. Host tests supply those points because the 27 maps we checked have none. The remaining MS_AI controller and objective scripts still need work.
+* The original provider recognizes 78 additional JFW event scripts and `JFW_Cinematic`. Host tests call the event handlers through a recording command table. The original cinematic player resumes a paused scene and accepts one start signal after reload. Rendered scenes, audio delivery to other clients and complete behavior on custom maps require more testing.
+* The client accepts TT team visibility values 0, 1 and 2. We inferred the team rule from TT's public enum. Team hiding stays independent of animation and script visibility. Unknown visibility values still fail preflight. Radar shapes 5 through 12 use the stationary marker until matching artwork is available.
+* TTFS mounts the winning copy of a repeated archive once. A nested MIX member can use a relative folder. The loose cache remains flat. Retail mount order stays intact. Bad member ranges are rejected. Tests cover seek, priority, remount, malformed records and the aggregate index limit.
+
+Tiberian Technologies publishes [Scripts 4.8 Update 4, revision 9000](https://www.tiberiantechnologies.org/Downloads). [Scripts 4.7](https://w3dhub.com/forum/topic/421406-scripts-47-is-now-available/) introduced Moonsense715’s smart bots. The author describes [bot setup and objectives](https://w3dhub.com/forum/topic/416719-ai-bots-advanced-1/) and [coordinated attacks and rally points](https://w3dhub.com/forum/topic/416724-ai-bots-advanced-2/). The [native event handlers](../port/platform/renegade_tt_events.cpp) implement Jonathan Wilson’s JFW map interfaces using the EA engine. The VPK contains no Windows TT binaries or retail data.
+
+### What the counts measure
+
+| Check | Before dev556 | Dev556 |
+| --- | ---: | ---: |
+| Names in the linked host script provider | 1,637 | 1,718 |
+| Unique names also registered by the TT core project | 13 | 94 |
+| Identical parameter descriptions | 9 | 90 |
+| Differences limited to separator spacing | 2 | 2 |
+| Other parameter differences | 2 | 2 |
+| Unique TT core names without a local match | 2,077 | 1,996 |
+
+The two unresolved parameter differences are `M00_Advanced_Guard_Tower` and `M00_Nod_Obelisk_CnC`. A shared name may still hide a difference in gameplay. Names absent from the registry include scripts for other game modes and custom maps.
+
+The audit reads the 118 C++ units selected by the TT Scripts Release Win32 project. There are 2,091 declarations and 2,090 distinct names. One declaration appears twice. The 17 optional plugin names and 35 inactive names are tracked separately. All 607 archive entries were inventoried. The review left 71 as metadata and covered 179 through mechanical comparisons alone. Missing engine method bodies remain unverified.
+
+The installed-data scan found 8,304 serialized references to 1,007 names across 27 maps. Of these references, 1,405 use 11 names shared with TT and 8,301 resolve locally. Three [M11 spawner references](campaign/SCRIPT_BINDING_CLOSURE.md) have no matching factory in either registry. The installed M09 differs from the earlier retail sweep. All maps have outstanding structural findings, including missing definition IDs. Neither a high binding count nor a TT join proves campaign completeness.
+
+### Repeat the inventory
+
+Use a local copy of the [official source archive](https://www.tiberiantechnologies.org/files/source-4.8.4.zip) with SHA-256 `8d3c2df2af0b2a7bb49b4e1a0353947b49fc2b228f849024e1a7bf18a0fddfcd`. From the repository root, with the host interactive runtime built, run
+
+```sh
+build/host-a30-definitions/a31_m00_interactive_runtime --script-registry > build/tt-registry.txt
+python3 tools/audit_tt_script_registry.py --archive /path/to/source-4.8.4.zip \
+  --registry build/tt-registry.txt --output build/tt-audit.json
+build/host-a30-definitions/a31_m00_interactive_runtime --script-autosave-selftest
+```
+
+Priorities for live testing include late joins, seat ownership, reconnects, map rotation, announcements and incoming team visibility changes. Keep separate evidence for stock retail PC games, TT PC games and matches between the two consoles.
+
 ## Dev348 · 2026-12-19
 
 The original message window already displays incoming chat by default.

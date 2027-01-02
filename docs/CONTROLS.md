@@ -109,7 +109,19 @@ Hold Select first. These bindings apply during gameplay with dialogs closed.
 
 For radio commands, keep Select and the shoulder buttons held. Use D-pad Up, Down, Left or Right for commands 1–4. Triangle, Circle, Cross and Square select 5–8. Move the left stick up or down for 9 or 0. Release the command button before changing pages.
 
-These are source mappings. Remote chat, radio delivery and TT server compatibility still need live verification.
+### Team commands for added bots in dev556
+
+The following commands apply to the internal development build. In Practice, choose **Left** or **Right** at team selection and confirm with **Cross**. In a LAN match the host controls the bot count. See [setting up a match](MULTIPLAYER.md#setting-up-a-match).
+
+| Buttons held together | What teammates can do |
+| --- | --- |
+| Select + R + D-pad Right | **Follow Me** asks nearby teammates to escort you. |
+| Select + R + Circle | **Cover Me** asks escorts to leave more space. |
+| Select + L + Circle | **Stand Clear** releases your escorts. |
+| Select + L + D-pad Up | **Needs Repairs** checks whether an engineer is already on the job. |
+| Select + L + R + Circle | **Defend the Base** checks whether a defender is responding. |
+
+A nearby bot can decline an order if it has another assignment. A repair or defense request can go unanswered when there is no active job. Follow and cover orders expire after two minutes, when you change teams or respawn, or when the escort loses you. The host tests cover responses from both teams. Live radio delivery and TT server compatibility still need verification.
 
 ## Prerecorded movies
 

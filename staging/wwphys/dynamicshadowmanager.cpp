@@ -105,7 +105,7 @@ void DynamicShadowManagerClass::Update_Shadow(void)
 	{
 		posed = (HLodClass *)model;
 	}
-	if (	!contained && ((model == NULL) || model->Is_Hidden() ||
+	if (	!contained && ((model == NULL) || (model->Is_Hidden() || model->Is_Team_Hidden()) ||
 			(shadow_mode == PhysicsSceneClass::SHADOW_MODE_NONE) ||
 			(Parent.Is_Shadow_Generation_Enabled() == false) ||
 			(Parent.Do_Any_Effects_Suppress_Shadows())) )
@@ -169,7 +169,7 @@ void DynamicShadowManagerClass::Update_Shadow(void)
 			(shadow_mode == PhysicsSceneClass::SHADOW_MODE_NONE) ||
 			(shadow_dist2 > shadow_shutoff2) || 
 			(model == NULL) ||
-			(model->Is_Hidden()) ||
+			(model->Is_Hidden() || model->Is_Team_Hidden()) ||
 			(objbox.Extent.Length2() < 0.1f) )
 	{
 		if (Shadow != NULL) {

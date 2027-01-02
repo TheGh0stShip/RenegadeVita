@@ -140,6 +140,7 @@ public:
 	void Start_Observers( void );
 	const GameObjObserverList & Get_Observers( void )	{ return Observers; }
 #ifdef RENEGADE_HOST_ABI_TEST
+	int Diagnostic_Observer_Timers(int observer_id) const;
 	int Diagnostic_Observer_Timers() const { return ObserverTimerList.Count(); }
 	int Diagnostic_Custom_Timers() const { return CustomTimerList.Count(); }
 #endif

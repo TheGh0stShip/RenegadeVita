@@ -1,4 +1,68 @@
 {
+  "dev556_matches_and_paths_20270102": {
+    "build": "A3.5-dev556",
+    "report": "reports/DEV556_MATCHES_AND_PATHS.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 466,
+      "tests_run": 2537,
+      "asan_ubsan": 84,
+      "tsan": 5,
+      "matrix_cases_passed": 252,
+      "matrix_cases": 252,
+      "rounds": 504,
+      "matrix_host_sha256": "4162a3d135e033f8a73a88999a37d72e425d62a66b876c55cb42ab9efa85753b",
+      "driver_pairs_sampled": 60,
+      "driver_pairs_firing": 0
+    },
+    "scripts": {
+      "registry": 1718,
+      "tt_unique": 2090,
+      "tt_matching_names": 94,
+      "tt_missing_names": 1996,
+      "retail_bound": 8301,
+      "retail_references": 8304,
+      "all_tt_behavior_verified": false
+    },
+    "arm": {
+      "elf_sha256": "e71f71c23e4f129ba8cf19e1d39a0b9845cbffdd949ab2cda3718a54a90e6c90",
+      "eboot_sha256": "c4835f074eba370d29c1bc871c5bf0f38bb3d4ac3648e95af0f9ff3f54ed227d",
+      "vpk_sha256": "f4b561e1171b9a3b0c42378b522305f4e1d458f6450fce9a0a149d9c9168c8fd",
+      "vpk_bytes": 7030505,
+      "identity_checks": 19,
+      "vita3k_checks": 7,
+      "shader_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
+      "legacy_host_validation": "A3.5-dev318",
+      "patches": 996,
+      "patch_registry_sha256": "10014fb326eaa41338cdc3bf9244ee99b4b2c224abf7337dd38b8b2339b2b536"
+    },
+    "physical": {
+      "practice_extras": [
+        24,
+        0,
+        8
+      ],
+      "play_confirmed_both": true,
+      "ps_tv_restored": true,
+      "handheld_restoration_verified": false,
+      "handheld_manual_input": true,
+      "profile_24_extras_fps_vita": 22.79,
+      "profile_24_extras_fps_ps_tv": 19.68,
+      "frame_budget_met": false
+    },
+    "open": [
+      "Nod guard loops by refinery",
+      "Harvester traffic",
+      "Vehicle AI never fired in diagnostic sample",
+      "Role upgrades",
+      "Physical LAN retest",
+      "Frame time and soak",
+      "TT and retail parity"
+    ]
+  },
   "dev555_shared_bots_20270102": {
     "build": "A3.5-dev555",
     "report": "reports/DEV555_SHARED_BOTS.md",

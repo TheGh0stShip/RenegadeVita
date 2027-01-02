@@ -550,6 +550,7 @@ void A4_Frontend_Pump_WWUI_Key_Transitions(void)
 				else if (dialog && focus &&
 					(dialog->Get_Dlg_ID() == IDD_MP_LAN_GAME_LIST ||
 					 dialog->Get_Dlg_ID() == IDD_MP_LAN_HOST_OPTIONS ||
+					 dialog->Get_Dlg_ID() == IDD_MP_TEAM_SELECT ||
 					 dialog->Get_Dlg_ID() == IDD_MENU_CNC_REFERENCE ||
 					 dialog->Get_Dlg_ID() == IDD_MP_CHANGE_LAN_NICKNAME))
 					A30_Vita_Log("A4 LAN: dialog=%d focus=%d key=%d\n",

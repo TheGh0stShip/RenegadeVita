@@ -1,0 +1,182 @@
+--- a/combat/smartgameobj.h
++++ b/combat/smartgameobj.h
+@@ -241,6 +241,7 @@
+ 	StealthEffectClass *	StealthEffect;			// possible stealth effect
+ 
+ private:
++	bool	Is_Obj_Visible( PhysicalGameObj *obj, Matrix3D &look_tm, bool &look_ready );
+ 
+ 	ActionClass				Action;		 			// for actions
+ 
+--- a/combat/smartgameobj.cpp
++++ b/combat/smartgameobj.cpp
+@@ -45,6 +45,7 @@
+ #include "renegade_client_effects.h"
+ #include "gameobjmanager.h"
+ #include "renegade_pickup_candidates.h"
++#include "renegade_sight_candidates.h"
+ #include "weapons.h"
+ #include "bittype.h"
+ #include "combat.h"
+@@ -191,6 +192,7 @@
+ {
+ 	GameObjManager::Add_Smart( this );
+ 	RenegadePickupFrame::Invalidate();
++	RenegadeSightWalk::Invalidate();
+ 	Listener = WWAudioClass::Get_Instance()->Create_Logical_Listener();
+ 	SET_REF_OWNER( Listener );
+ 
+@@ -202,6 +204,7 @@
+ {
+ 	RenegadePickupFrame::Invalidate();
+ 	GameObjManager::Remove_Smart( this );
++	RenegadeSightWalk::Invalidate();
+ 	Listener->Remove_From_Scene();
+ 	Listener->Release_Ref();
+ 	REF_PTR_RELEASE(StealthEffect);
+@@ -766,26 +769,27 @@
+ 
+ 			// if I have sight, see who I see
+ 			if ( Is_Enemy_Seen_Enabled() ) {
+-				// for all physicalgameobjs
+-				SLNode<BaseGameObj> *objnode;
+-				for (	objnode = GameObjManager::Get_Game_Obj_List()->Head(); objnode; objnode = objnode->Next()) {
+-					SmartGameObj *obj = objnode->Data()->As_SmartGameObj();
+-					if ( obj ) {
+-						if ( obj == this )	continue;
+-						if ( !Is_Enemy( obj ) ) continue;
+-						if ( !obj->Is_Visible() ) continue;
+-						// Don't see hidden models
+-						if ( obj != COMBAT_STAR && obj->Peek_Model() && obj->Peek_Model()->Is_Hidden() ) {
+-							continue;
+-						}
+-						if ( Is_Obj_Visible( obj ) ) {
+-							const GameObjObserverList & observer_list = Get_Observers();
+-							for( int index = 0; index < observer_list.Count(); index++ ) {
+-								observer_list[ index ]->Enemy_Seen( this, obj );
+-							}		
++				// for all smartgameobjs, in the order of the master list
++				Matrix3D look_tm;
++				bool look_ready = false;
++				RenegadeSightWalk::Visit<SmartGameObj>( *GameObjManager::Get_Smart_Game_Obj_List(),
++						*GameObjManager::Get_Game_Obj_List(), [&]( SmartGameObj *obj ) {
++					if ( obj == this )	return;
++					if ( !Is_Enemy( obj ) ) return;
++					if ( !obj->Is_Visible() ) return;
++					// Don't see hidden models
++					if ( obj != COMBAT_STAR && obj->Peek_Model() && obj->Peek_Model()->Is_Hidden() ) {
++						return;
++					}
++					if ( Is_Obj_Visible( obj, look_tm, look_ready ) ) {
++						const GameObjObserverList & observer_list = Get_Observers();
++						for( int index = 0; index < observer_list.Count(); index++ ) {
++							observer_list[ index ]->Enemy_Seen( this, obj );
+ 						}
++						// an observer may have moved or turned this object
++						look_ready = false;
+ 					}
+-				}
++				} );
+ 			}
+ 		}
+ 
+@@ -857,10 +861,22 @@
+ 
+ bool	SmartGameObj::Is_Obj_Visible( PhysicalGameObj *obj ) 
+ {
+-	if (Practice_Target_Cloaked(this, obj)) return false;
+-	Vector3 diff = obj->Get_Bullseye_Position();
++	Matrix3D look_tm;
++	bool look_ready = false;
++	return Is_Obj_Visible( obj, look_tm, look_ready );
++}
+ 
+-	Matrix3D	look_tm = Get_Look_Transform();
++// A sight pass uses the same view until an observer has run. Individual
++// queries still start with a fresh transform. Keep the ray in this owner.
++bool	SmartGameObj::Is_Obj_Visible( PhysicalGameObj *obj, Matrix3D &look_tm, bool &look_ready )
++{
++	if (Practice_Target_Cloaked(this, obj)) return false;
++	const Vector3 him = obj->Get_Bullseye_Position();
++	Vector3 diff = him;
++	if (!look_ready) {
++		look_tm = Get_Look_Transform();
++		look_ready = true;
++	}
+ 	Matrix3D::Inverse_Transform_Vector( look_tm, diff, &diff );
+ 
+ 	float dist = diff.Length();
+@@ -874,7 +890,6 @@
+ 
+ 			// if it passes this test, do a raycast to see if we see it.
+ 			Vector3	me = look_tm.Get_Translation();
+-			Vector3	him = obj->Get_Bullseye_Position();
+ 
+ 			Peek_Physical_Object()->Inc_Ignore_Counter();
+ 
+--- a/commando/god.cpp
++++ b/commando/god.cpp
+@@ -200,9 +200,9 @@
+ 			 cPlayerManager::Get_Player_Object_List()->Head() != NULL ) {
+ 
+ 			cPlayer * p_player = cPlayerManager::Get_Player_Object_List()->Head()->Data();
+-			if ( p_player != NULL ) {
+-		   		SmartGameObj * p_soldier = GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
+-				if ( p_soldier && p_player->Get_GameObj() == NULL ) {
++			if ( p_player != NULL && p_player->Get_GameObj() == NULL ) {
++				SmartGameObj * p_soldier = GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
++				if ( p_soldier ) {
+ 					// Remap
+ 					p_soldier->Set_Player_Data( p_player );
+ 					Debug_Say(( "Fixing up player data after load\n" ));
+@@ -240,9 +240,10 @@
+ 
+ 			SmartGameObj * p_soldier =
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+-				bots && !p_player->Is_Human() ? RenegadeMatchBots::Session::Body(*p_player) :
+-#endif
++				RenegadeMatchBots::Session::Body(*p_player);
++#else
+ 				GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
++#endif
+ 
+ 			if (p_soldier == NULL) {
+ 				//
+@@ -402,7 +403,9 @@
+ 		transform = SpawnManager::Get_Multiplayer_Spawn_Location(player_type,p_soldier);
+ 	}
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+-	auto *bots = client_id < -1 ? RenegadeMatchBots::Session::Active() : NULL;
++	// Humans can join or switch teams while a bot occupies the last
++	// start. The same physical clearance rule applies to either arrival.
++	auto *bots = RenegadeMatchBots::Session::Active();
+ 	if (bots) bots->Clear_Spawn(*p_soldier, transform);
+ #endif
+ 	p_soldier->Set_Transform(transform);
+@@ -425,12 +428,14 @@
+ 	//
+ 	//p_soldier->Remove_All_Observers();
+ 
+-	if (!p_soldier->Is_Human_Controlled()) {
++	if (!p_soldier->Is_Human_Controlled() && p_soldier->Get_Innate_Observer() == NULL) {
+ 		//
+-		// Add an observer to do innate AI
++		// Add an observer to do innate AI. Start_Observers below reports the
++		// creation; Add_Observer would report it here as well and leave the
++		// observer with two think timers.
+ 		//
+ 		p_soldier->Set_Innate_Observer(new SoldierObserverClass);
+-		p_soldier->Add_Observer(p_soldier->Get_Innate_Observer());
++		p_soldier->Insert_Observer(p_soldier->Get_Innate_Observer());
+ 	}
+ 
+ 	//
+@@ -440,7 +445,7 @@
+ 
+ 	The_Game()->Soldier_Added(p_soldier);
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+-	if (bots) bots->Spawned(*p_soldier);
++	if (bots && client_id < -1) bots->Spawned(*p_soldier);
+ #endif
+ 
+ 	if (cNetwork::I_Am_Client() && client_id == cNetwork::Get_My_Id()) {

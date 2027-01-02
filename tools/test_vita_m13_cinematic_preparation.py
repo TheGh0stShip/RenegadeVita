@@ -150,7 +150,8 @@ def test_campaign_cinematic_dispatch_completes_authored_due_batch():
         struct ControlLine { float Time; const char *Command; ControlLine *Next; };
         static constexpr float LAST_VALID_TIMESTAMP=999999;
         unsigned LastSyncTime=0; float Time=0, FrameSync=0;
-        int MyID=0, executed=0; bool PrimaryKilled=false, IsCameraCinematic=false;
+        int MyID=0, executed=0; bool PrimaryKilled=false, IsCameraCinematic=false, IsParsing=false;
+        bool WaitingForStart=true;
         ControlLine *Controls=nullptr;
         void Remove_Head_Control_Line() { Controls=Controls->Next; }
         void Parse_Command(const char *command) {
@@ -164,6 +165,8 @@ def test_campaign_cinematic_dispatch_completes_authored_due_batch():
         Cinematic::ControlLine lines[]={{0,"0",nullptr},{0,"1",nullptr},{0,"2",nullptr},{0,"3",nullptr},{1,"4",nullptr}};
         for(int i=0;i<4;++i) lines[i].Next=&lines[i+1];
         c.Controls=lines; c.Parse_Commands(&obj);
+        if(c.executed || provider.timers || provider.freeze) return 3;
+        c.WaitingForStart=false; c.Parse_Commands(&obj);
         if(c.executed!=4 || provider.timers!=1 || provider.delay!=1 || !c.IsCameraCinematic || provider.freeze!=1) return 1;
         provider.tick=1500; c.Parse_Commands(&obj);
         if(c.executed!=5 || provider.destroyed!=1 || c.Controls || c.FrameSync!=15) return 2;

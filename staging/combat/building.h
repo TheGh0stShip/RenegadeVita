@@ -255,6 +255,7 @@ public:
 	*/
    virtual	void								Import_Rare (BitStreamClass &packet);
    virtual	void								Export_Rare (BitStreamClass &packet);
+	virtual	void								Import_Occasional (BitStreamClass &packet);
 	virtual	void								Export_Creation (BitStreamClass &packet);
 	virtual	void								Import_Creation (BitStreamClass &packet);
 	static void									Set_Precision (void);

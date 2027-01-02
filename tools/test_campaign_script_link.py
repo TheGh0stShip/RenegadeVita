@@ -7,7 +7,7 @@ import unittest
 
 from tools.check_campaign_script_link import (
     ArmImage, ENTRY_POINTS, SLOTS, Script, Symbols, compare, compile_owners,
-    registry, surface_hash, verify_link,
+    SharedFactory, include_cinematic_alias, registry, shared_factories, surface_hash, verify_link,
 )
 
 
@@ -71,6 +71,25 @@ class OriginalRegistryTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     compile_owners(records, scripts, {"Example.cpp"})
 
+    def test_cinematic_alias_requires_literal_contract_and_real_override(self):
+        scripts = {"Test_Cinematic": Script("Test_Cinematic.cpp", "", frozenset({"Custom"}))}
+        source = """class JFW_Cinematic final : public Test_Cinematic {
+            void Created(GameObject *obj) override {}
+        };
+        REGISTER_SCRIPT(JFW_Cinematic, "ControlFilename=:string,StartPaused=0:int")"""
+        self.assertEqual(include_cinematic_alias(scripts, source)["JFW_Cinematic"].callbacks, {"Created"})
+        for text in (source + source, source.replace("=0:int", "=1:int"), source.replace("Created", "Custom"),
+                     source.replace("public Test_Cinematic", "public Other"), '/* ' + source + ' */'):
+            with self.assertRaises(ValueError):
+                include_cinematic_alias(scripts, text)
+
+    def test_group_contract_covers_unique_storage(self):
+        groups = list(shared_factories())
+        self.assertEqual(len({g.storage for g in groups}), len(groups))
+        self.assertEqual(sum(g.count for g in groups), 80)
+        self.assertEqual({g.storage.split("::")[-1] for g in groups if g.stride == 16}, {"patrol", "rally"})
+        self.assertTrue(all(g.callbacks and g.callbacks <= {s.partition("(")[0] for s in SLOTS} for g in groups))
+
 
 class LinkedArmTests(unittest.TestCase):
     def setUp(self):
@@ -111,6 +130,24 @@ class LinkedArmTests(unittest.TestCase):
 
     def check(self):
         return verify_link(ArmImage(self.raw), Symbols(self.lines), self.scripts)
+
+    def test_shared_array_storage_size_and_callback_owner(self):
+        # A group of three registrations sharing the fixture's factory table.
+        self.symbol("sharedArray", 0x3210, "OBJECT", 60)
+        group = SharedFactory("Example.cpp", "sharedArray", 3, 20, "ScriptRegistrant<Example>",
+                              "Example", "Example", frozenset({"Created"}))
+
+        def check(item):
+            return verify_link(ArmImage(self.raw), Symbols(self.lines), self.scripts, [item])
+
+        self.assertEqual(check(group), 1)
+        for change in ({"count": 2}, {"stride": 16}, {"callbacks": frozenset()},
+                       {"implementation": "Wrong"}, {"owner": "Wrong.cpp"}):
+            with self.assertRaises(ValueError):
+                check(replace(group, **change))
+        self.symbol("overlap", 0x320C, "OBJECT", 60)
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            check(replace(group, storage="overlap"))
 
     def test_full_dispatch_and_bss(self):
         self.assertEqual(self.check(), 1)

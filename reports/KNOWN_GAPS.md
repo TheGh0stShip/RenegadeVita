@@ -1,5 +1,9 @@
 # Known gaps
 
+## January 2, 2027 UTC · Dev556
+
+[Dev556](DEV556_MATCHES_AND_PATHS.md) reproduced the refinery approach loop, harvester queues and zero shots from 60 sampled bot driver and vehicle pairs. The match checks need to measure individual upgrades, recovery and firing. Both consoles missed the p95 target in every sampled window at 24 extras. Verify the current build in a two-console match and on the retail PC pairings. The script audit leaves 1,996 TT names and three M11 map references unresolved.
+
 ## January 2, 2027 UTC
 
 [Dev555](DEV555_SHARED_BOTS.md) missed the 33.33 ms p95 target in all sampled in-play Practice windows with 24 extras. Team selection initially focuses a list. The Under, Canyon and Volcano repair cases each missed a deadline in round two. Verify a complete match on each map, hot joins and reconnects, bot driving and team messages with stock and TT peers, and release performance before expanding multiplayer claims.

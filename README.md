@@ -69,6 +69,7 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 
 | Build | What we verified |
 | --- | --- |
+| [Dev556 · Internal testing](reports/DEV556_MATCHES_AND_PATHS.md) | Both consoles entered Practice with 0, 8 and 24 added players. The [TT inventory](reports/TT_PATCH_INTEGRATION.md) covers 2,090 names. Vehicle AI, guard movement and frame time remain open. |
 | [Dev541 · Current VPK](reports/DEV541_PLAYER.md) | Both consoles loaded an M05 save and returned to the menu through EVA. The handheld stayed at Quit once and exited cleanly on a repeat. [See the Vita screenshots](docs/HISTORICAL_SCREENSHOT_TIMELINE.md). |
 | [Dev540 · Texture detail, audio and CPU cores](reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md) | The handheld used 40% less texture memory at the start of M04 and 20% less in M09. The shared M04 opening showed no clear FPS change. |
 | [Dev539 · Textures and M09–M11](reports/DEV539_RENDERING_AND_ESCORTS.md) | Fixes incorrect texture layers, reduces peak DDS loading memory and addresses three mission events. The Vita reached both M09 keys. Evacuation, the M10 marker and the M11 ending still need hardware tests. |

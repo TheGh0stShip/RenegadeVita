@@ -6,9 +6,21 @@
 #include "connect.h"
 #include "gameobjmanager.h"
 #include "soldier.h"
+#include "soldierobserver.h"
+#include "simplegameobj.h"
+#include "playerterminal.h"
+#include "pathfind.h"
+#include "pathfindsector.h"
+#include "pathsolve.h"
+#include "pathmgr.h"
+#include "humanphys.h"
+#include "objlibrary.h"
+#include "../../staging/combat/scripts.h"
 #include "action.h"
 #include "building.h"
 #include "messagewindow.h"
+#include "announceevent.h"
+#include "renegade_bot_radio.h"
 #include "purchasesettings.h"
 #include "vehicle.h"
 #include "weapons.h"
@@ -54,6 +66,11 @@ public:
 		Expected = expected;
 		if (server && (!cNetwork::PServerConnection || cNetwork::PServerConnection->Get_Max_RHost() != 1 ||
 			The_Game()->Get_Max_Players() != 1 + expected)) Valid = false;
+		if (RadioTest && server && !check_respawn) Check_Radio();
+		if (RouteTest && server && !Placed && Frames >= 120 && !PathMgrClass::Peek_Active_Path()) {
+			Placed = true;
+			Place_Points();
+		}
 		if (Teamplay) Check_Repairs(server);
 		if (Teamplay) Check_Messages();
 		if ((Teamplay || Economy) && check_respawn) {
@@ -98,6 +115,13 @@ public:
 			if (!b) continue;
 			if (server && RenegadeMatchBots::Session::Body(*p) != b) Valid = false;
 			++bodies;
+			if (server && !b->Is_Dead() && !b->Is_Delete_Pending()) {
+				++Alive;
+				auto *ai = b->Get_Innate_Observer();
+				int timers = ai ? b->Diagnostic_Observer_Timers(ai->Get_ID()) : 0;
+				if (!timers) ++MissingTimers;
+				if (timers > 1) ++ExtraTimers;
+			}
 			if (b->Get_Action() && b->Get_Action()->Is_Acting()) ++orders;
 			Vector3 pos;
 			b->Get_Position(&pos);
@@ -115,6 +139,21 @@ public:
 				track.Start = pos;
 				track.Money = p->Get_Money();
 				track.Score = p->Get_Score();
+			}
+			if (RouteTest && server && b->Get_Action() && b->Get_Action()->Is_Acting() && !b->Get_Vehicle()) {
+				const auto &a = b->Get_Action()->Get_Parameters();
+				for (int i = track.Team; i < 4; i += 2) {
+					const unsigned mask = 1u << i;
+					if (!(Markers & mask) || a.ActionID != (i < 2 ? 23013 : 23016)) continue;
+					int target = i;
+					if ((a.MoveLocation - Targets[target]).Length2() > 0.01f) target = i ^ 2;
+					if ((a.MoveLocation - Targets[target]).Length2() > 0.01f) continue;
+					Ordered |= mask;
+					const float distance = (pos - Targets[target]).Length();
+					float &from = track.From[i][target == i ? 0 : 1];
+					if (!from) from = distance;
+					if (distance + 1 < from) Approached |= mask;
+				}
 			}
 			if ((pos - track.Start).Length2() > 9) ++moved;
 			if (!Teamplay && !p->Get_Score() && !track.Score && p->Get_Money() > track.Money)
@@ -177,6 +216,21 @@ public:
 			return Valid && Frames >= 30;
 		}
 		bool ok = Valid && Full && Moved > 0 && (!server || (Acting && (!check_respawn || Economy || Replaced)));
+		if (server) {
+			ok = ok && Alive && !MissingTimers && !ExtraTimers;
+			printf("a31.bot_innate active=%u missing=%u multiple=%u\n", Alive, MissingTimers, ExtraTimers);
+		}
+		if (RouteTest) {
+			const bool routes = Markers == 15 && Ordered == 15 && Approached == 15;
+			printf("a31.bot_routes=%s markers=%u orders=%u approached=%u\n",
+				routes ? "PASS" : "FAIL", Markers, Ordered, Approached);
+			ok = ok && routes;
+		}
+		if (RadioTest) {
+			ok = ok && Sent == 4 && Replies >= 2 && Replies + Refused <= Sent && EscortMoves > 0;
+			printf("a31.bot_radio=%s sent=%d yes=%d no=%d escorts=%d\n", ok ? "PASS" : "FAIL",
+				Sent, Replies, Refused, EscortMoves);
+		}
 		if (Economy) {
 			ok = ok && Drove == 3 && Earned == 3 && (!server || Paid == 3);
 			printf("a31.bot_economy=%s earned=%d paid=%d drove=%d moved=%d\n",
@@ -216,9 +270,17 @@ private:
 			const bool second = kind == BuildingConstants::TYPE_REFINERY;
 			const int index = second ? side + 2 : side;
 			auto *d = b->Get_Defense_Object();
-			if (server && Frames == 1200 && d->Get_Health() == d->Get_Health_Max()) {
-				b->Set_Normalized_Health(second ? 0.45f : 0.65f);
-				if (d->Get_Health() < d->Get_Health_Max()) Damaged[index] = b->Get_ID();
+			if (server && Frames == 1200 && !b->Is_Destroyed() && d->Get_Health() > 0) {
+				// Earlier crossfire can already have nicked the building.
+				// Always require the full test loss. Never heal it here.
+				const float loss = second ? 0.45f : 0.65f;
+				const float before = d->Get_Health();
+				if (before > loss * d->Get_Health_Max()) b->Set_Normalized_Health(loss);
+				const float after = d->Get_Health();
+				if (after > 0 && after <= loss * d->Get_Health_Max() && after <= before)
+					Damaged[index] = b->Get_ID();
+				printf("a31.repair_target slot=%d id=%d before=%.3f after=%.3f max=%.3f\n",
+					index, Damaged[index], before, after, d->Get_Health_Max());
 			} else if (!server && d->Get_Health() > 0 && d->Get_Health() < 0.8f * d->Get_Health_Max()) {
 				Damaged[index] = b->Get_ID();
 			} else if (Damaged[index] == b->Get_ID() && !b->Is_Destroyed() &&
@@ -227,6 +289,181 @@ private:
 				d->Get_Health() > Previous[index]) Healed[side] = d;
 			Previous[index] = d->Get_Health();
 		}
+	}
+
+	// Attach real TT markers to existing stationary objects in the test
+	// world only. Observe the resulting host orders and a closing distance
+	// to each marker separately. Retail files stay untouched.
+	bool Placed = false;
+	bool RouteTest = getenv("A31_HOST_BOT_ROUTES") != nullptr;
+	Vector3 Targets[4] = {Vector3(0,0,0), Vector3(0,0,0), Vector3(0,0,0), Vector3(0,0,0)};
+	unsigned Markers = 0, Ordered = 0, Approached = 0;
+	// Pick open ground near each landmark. A purchase terminal can be
+	// embedded in a wall and cannot double as a walkable patrol point.
+	PhysicalGameObj *Make_Point(Vector3 &target, SoldierGameObj &walker)
+	{
+		auto *nav = PathfindClass::Get_Instance();
+		if (!nav || !nav->Does_Pathfind_Data_Exist()) return nullptr;
+		DynamicVectorClass<PathfindSectorClass *> sectors;
+		nav->Collect_Sectors(sectors, AABoxClass(target, Vector3(24,24,5)));
+		// A large sector can still be isolated. Verify a foot path from
+		// the actual team's spawn before creating either marker.
+		auto *body = walker.Peek_Human_Phys();
+		if (!body) return nullptr;
+		Vector3 start;
+		walker.Get_Position(&start);
+		PathObjectClass path;
+		path.Initialize(*body);
+		path.Set_Max_Speed(walker.Get_Max_Speed());
+		path.Set_Turn_Radius(0);
+		path.Set_Flag(PathObjectClass::IS_VEHICLE, false);
+		path.Set_Key_Ring(walker.Get_Key_Ring());
+		auto *solve = new PathSolveClass;
+		solve->Set_Path_Object(path);
+		float best = 24 * 24;
+		Vector3 chosen = target;
+		for (int i = 0; i < sectors.Count(); ++i) {
+			auto *sector = sectors[i];
+			if (!sector->Is_Valid() || sector->As_PathfindWaypathSectorClass() ||
+				sector->Get_Portal_Count() < 2) continue;
+			const auto &box = sector->Get_Bounding_Box();
+			if (box.Extent.X < 2 || box.Extent.Y < 2) continue;
+			Vector3 p = box.Center;
+			p.Z -= box.Extent.Z - 0.35f;
+			float d = (p - target).Length2();
+			if (d >= best || !nav->Find_Sector(p)) continue;
+			if (solve->Reset(start, p, 2.0f) != PathSolveClass::THINKING) continue;
+			solve->Process_Initial_Sector();
+			auto state = solve->Timestep(250);
+			solve->Unlink_Pathfind_Hooks();
+			if (state != PathSolveClass::SOLVED_PATH) continue;
+			best = d;
+			chosen = p;
+		}
+		solve->Release_Ref();
+		if (best >= 24 * 24) {
+			std::printf("a31.bot_marker=unreachable candidates=%d start=%.1f,%.1f,%.1f\n",
+				sectors.Count(), start.X, start.Y, start.Z);
+			return nullptr;
+		}
+		auto *point = ObjectLibraryManager::Create_Object("Invisible_Object");
+		if (!point) return nullptr;
+		Matrix3D tm(true);
+		tm.Set_Translation(chosen);
+		point->Set_Transform(tm);
+		point->Start_Observers();
+		point->Get_Position(&target);
+		return point;
+	}
+
+	void Place_Points()
+	{
+		for (int side = 0; side < 2; ++side) {
+			bool found = false;
+			float spread = 0;
+			for (auto *n = GameObjManager::Get_Game_Obj_List()->Head(); n; n = n->Next()) {
+				auto *physical = n->Data()->As_PhysicalGameObj();
+				auto *zone = physical ? physical->As_SimpleGameObj() : nullptr;
+				if (!zone || zone->Is_Delete_Pending()) continue;
+				auto team = zone->Get_Definition().Get_Player_Terminal_Type();
+				if (team != (side == PLAYERTYPE_NOD ? PlayerTerminalClass::TYPE_NOD :
+					PlayerTerminalClass::TYPE_GDI)) continue;
+				Vector3 pos;
+				zone->Get_Position(&pos);
+				if (!found) {
+					Targets[side] = pos;
+					found = true;
+				}
+				const float d = (pos - Targets[side]).Length2();
+				if (d > spread) {
+					spread = d;
+					Targets[side + 2] = pos;
+				}
+			}
+			if (spread < 400) continue;
+			PhysicalGameObj *first = nullptr, *last = nullptr;
+			// A single spawn can be disconnected from the rest of the team.
+			for (auto *node = cPlayerManager::Get_Player_Object_List()->Head(); node; node = node->Next()) {
+				auto *p = node->Data();
+				if (p->Is_Human() || p->Get_Player_Type() != side) continue;
+				auto *walker = GameObjManager::Find_Soldier_Of_Client_ID(p->Get_Id());
+				if (!walker) continue;
+				if (!first) first = Make_Point(Targets[side], *walker);
+				if (!last) last = Make_Point(Targets[side + 2], *walker);
+				if (first && last) break;
+			}
+			if (!first || !last || (Targets[side] - Targets[side + 2]).Length2() < 400) continue;
+			for (int kind = 0; kind < 2; ++kind) {
+				unsigned attached = 0;
+				for (int step = 0; step < 2; ++step) {
+					auto *zone = kind == step ? first : last;
+					auto *script = ScriptManager::Create_Script(kind ? "MS_AI_Patrol_Point" : "MS_AI_Rally_Point");
+					if (!script) continue;
+					char params[24];
+					snprintf(params, sizeof(params), "%d,2,%d,1", side, step);
+					script->Set_Parameters_String(params);
+					zone->Add_Observer(script);
+					++attached;
+				}
+				if (attached == 2) Markers |= 1u << (side + kind * 2);
+			}
+		}
+	}
+
+	// Send real team events on the local listen server. Test the recipient's
+	// movement and the reply reaching the original message window separately.
+	bool RadioTest = getenv("A31_HOST_BOT_RADIO") != nullptr;
+	int RadioLines = 0, Replies = 0, Sent = 0, EscortMoves = 0, Refused = 0;
+	void Check_Radio()
+	{
+		using namespace RenegadeMatchBots::Radio;
+		auto *human = cNetwork::Get_My_Player_Object();
+		auto *window = CombatManager::Get_Message_Window();
+		auto *settings = CNCModeSettingsDef::Get_Instance();
+		if (!human || !window || !settings || !human->Get_GameObj()) return;
+		const int team = human->Get_Player_Type();
+		if (Frames == 900 || Frames == 1560 || Frames == 2160 || Frames == 2880) {
+			const int command = Frames == 900 ? FollowMe : Frames == 2160 ? CoverMe : StandClear;
+			const int message = settings->Get_Radio_Command(command);
+			printf("a31.radio_request frame=%u team=%d command=%d text=%d\n", Frames, team, command, message);
+			if (!message) { Valid = false; return; }
+			(new CSAnnouncement)->Init(team, message, ANNOUNCEMENT_TEAM, command);
+			++Sent;
+		}
+		if (!Sent) { RadioLines = window->Get_Log_Count(); return; }
+		Vector3 leader;
+		human->Get_GameObj()->Get_Position(&leader);
+		if (RadioLines > window->Get_Log_Count()) RadioLines = 0;
+		auto *yes = TranslateDBClass::Find_Object(settings->Get_Radio_Command(Affirmative));
+		auto *no = TranslateDBClass::Find_Object(settings->Get_Radio_Command(Negative));
+		if (!yes || !no) { Valid = false; return; }
+		for (auto *n = cPlayerManager::Get_Player_Object_List()->Head(); n; n = n->Next()) {
+			auto *p = n->Data();
+			if (p->Is_Human() || !p->Get_Is_Active().Is_True()) continue;
+			auto *body = RenegadeMatchBots::Session::Body(*p);
+			const bool teammate = p->Get_Player_Type() == team;
+			if (teammate && body && (Sent == 1 || Sent == 3)) {
+				auto *action = body->Get_Action();
+				if (action && action->Is_Acting()) {
+					auto &params = action->Get_Parameters();
+					if (params.ActionID == 23016 && (params.MoveLocation - leader).Length2() < 0.1f)
+						++EscortMoves;
+				}
+			}
+			WideStringClass positive, negative;
+			positive.Format(L"%ls: %ls", static_cast<const WCHAR *>(p->Get_Name()), static_cast<const WCHAR *>(yes->Get_String()));
+			negative.Format(L"%ls: %ls", static_cast<const WCHAR *>(p->Get_Name()), static_cast<const WCHAR *>(no->Get_String()));
+			for (int i = RadioLines; i < window->Get_Log_Count(); ++i) {
+				const auto &actual = window->Get_Log_Entry(i);
+				const bool accepted = positive == actual;
+				if (!accepted && !(negative == actual)) continue;
+				if (!teammate) Valid = false;
+				printf("a31.radio_reply frame=%u friendly=%u accepted=%u\n", Frames, unsigned(teammate), unsigned(accepted));
+				if (accepted) ++Replies;
+				else ++Refused;
+			}
+		}
+		RadioLines = window->Get_Log_Count();
 	}
 
 	void Check_Messages()
@@ -253,8 +490,9 @@ private:
 					friendly = p->Get_Player_Type() == human->Get_Player_Type();
 			}
 			if (!friendly) Valid = false;
-			if (strstr(call, "Attacking their")) ++Focus;
-			if (strstr(call, "Help defend our") || strstr(call, "Repairing our")) ++Response;
+			if (strstr(call, "Attacking their") || strstr(call, "Moving to attack their")) ++Focus;
+			if (strstr(call, "Help defend our") || strstr(call, "Repairing our") ||
+				strstr(call, "Going to repair our")) ++Response;
 			++Calls;
 		}
 	}
@@ -262,6 +500,7 @@ private:
 	struct Track {
 		int Player = 0, Team = -1, Body = 0, Vehicle = 0;
 		float Money = 0, Score = 0;
+		float From[4][2] = {};
 		Vector3 Start{0,0,0}, Boarded{0,0,0};
 	};
 	bool Multiple = Multiple_Targets();
@@ -273,7 +512,7 @@ private:
 	int Damaged[4] = {}, Repaired = 0, Upgraded = 0, Drove = 0, Expected = 0;
 	int Lines = 0, Calls = 0, Focus = 0, Response = 0, Earned = 0;
 	Track Tracks[RenegadeMatchBots::MaxExtra];
-	unsigned Frames = 0;
+	unsigned Frames = 0, Alive = 0, MissingTimers = 0, ExtraTimers = 0;
 	int Moved = 0;
 	int Removed = 0, OldBody = 0;
 	bool Replaced = false;

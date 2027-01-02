@@ -5,6 +5,7 @@
 #include "quat.h"
 #include "wwmath.h"
 #include <vector>
+#include <utility>
 
 // TT b9000 wire state. These are runtime values, not packed disk/ABI layouts.
 struct RenegadeVehicleRareState {
@@ -24,7 +25,7 @@ inline void Renegade_Read_Vehicle_Float(BitStreamClass &packet, float &value,
 }
 
 inline bool Renegade_Read_Vehicle_Rare(BitStreamClass &packet, int seats,
-    RenegadeVehicleRareState &state)
+    RenegadeVehicleRareState &state, bool modern = true)
 {
     if (packet.Has_Read_Error() || seats < 0 ||
         unsigned(seats) > (packet.Get_Bit_Write_Position() - packet.Get_Bit_Read_Position()) / 32) {
@@ -35,15 +36,17 @@ inline bool Renegade_Read_Vehicle_Rare(BitStreamClass &packet, int seats,
     next.Occupants.resize(seats);
     for (int &id : next.Occupants) packet.Get(id);
     packet.Get(next.Delivered);
-    packet.Get(next.AllowEmptyStealth);
-    packet.Get(next.LockTeam);
-    packet.Get(next.OwnerID);
-    packet.Get(next.CanBeStolen);
-    packet.Get(next.CanDrive);
-    for (int axis = 0; axis < 3; ++axis)
-        Renegade_Read_Vehicle_Float(packet, next.UndergroundColor[axis]);
+    if (modern) {
+        packet.Get(next.AllowEmptyStealth);
+        packet.Get(next.LockTeam);
+        packet.Get(next.OwnerID);
+        packet.Get(next.CanBeStolen);
+        packet.Get(next.CanDrive);
+        for (int axis = 0; axis < 3; ++axis)
+            Renegade_Read_Vehicle_Float(packet, next.UndergroundColor[axis]);
+    }
     if (packet.Has_Read_Error()) return false;
-    state = next;
+    state = std::move(next);
     return true;
 }
 

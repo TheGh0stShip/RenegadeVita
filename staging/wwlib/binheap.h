@@ -68,13 +68,15 @@ class HeapNodeClass
 // WARNING!
 // To reduce the number of compares, element [0] is a sentinel.  It's key value must be the smallest or NULL.
 // Keeps track of pointers to objects.
-template <class Key_Type>
+// Node_Type is the class actually stored. Naming it lets a final class answer the heap's
+// key and location calls without a virtual dispatch for every step up or down the tree.
+template <class Key_Type, class Node_Type = HeapNodeClass<Key_Type> >
 class BinaryHeapClass
 {
 	public:
 
 		// This constructor uses elements that have already been allocated.
-		BinaryHeapClass(HeapNodeClass<Key_Type> **allocated_list, unsigned int max_number_of_elements)
+		BinaryHeapClass(Node_Type **allocated_list, unsigned int max_number_of_elements)
 		{
 			assert(allocated_list);
 			assert(max_number_of_elements > 0);
@@ -122,7 +124,7 @@ class BinaryHeapClass
 			Release_Array ();
 			
 			// Reallocate
-			Elements						= new HeapNodeClass<Key_Type> *[new_size];
+			Elements						= new Node_Type *[new_size];
 			Max_Number_Of_Elements	= new_size;
 			Number_Of_Elements		= 0;
 			Own_Array					= true;
@@ -158,13 +160,13 @@ class BinaryHeapClass
 		}
 
 		// Return a pointer to a node in the tree
-		HeapNodeClass<Key_Type> *Peek_Node (unsigned int location)
+		Node_Type *Peek_Node (unsigned int location)
 		{
 			return Elements[location];
 		}
 
 		// Insert an element into the tree.
-		void Insert(HeapNodeClass<Key_Type> *node)
+		void Insert(Node_Type *node)
 		{
 
 			// Increment the number of elements in the heap.
@@ -192,7 +194,7 @@ class BinaryHeapClass
 			assert(location < Max_Number_Of_Elements);
 
 			unsigned int i = location;
-			HeapNodeClass<Key_Type> *node = Elements[i];
+			Node_Type *node = Elements[i];
 
 			// Find the elements's place in the tree.  Remember: the smallest element is the root.
 			while (Greater_Than(Elements[i / 2], node))
@@ -207,11 +209,11 @@ class BinaryHeapClass
 		}
 
 		// Take the smallest element out of the tree and reorder
-		HeapNodeClass<Key_Type>* Remove_Min (void)
+		Node_Type* Remove_Min (void)
 		{
 			unsigned int	child;
-			HeapNodeClass<Key_Type>*  	last_element;
-			HeapNodeClass<Key_Type>* 	min_element;
+			Node_Type*  	last_element;
+			Node_Type* 	min_element;
 
 			if (Number_Of_Elements == 0) {
 				return NULL;
@@ -264,7 +266,7 @@ class BinaryHeapClass
 
 	private:
 
-		bool	Less_Than(HeapNodeClass<Key_Type> *op1, HeapNodeClass<Key_Type> *op2)
+		bool	Less_Than(Node_Type *op1, Node_Type *op2)
 		{
 			if (op1 == 0)
 			{
@@ -279,7 +281,7 @@ class BinaryHeapClass
 			return (op1->Heap_Key() < op2->Heap_Key());
 		}
 
-		bool	Less_Than_Equal(HeapNodeClass<Key_Type> *op1, HeapNodeClass<Key_Type> *op2)
+		bool	Less_Than_Equal(Node_Type *op1, Node_Type *op2)
 		{
 			if (op1 == 0)
 			{
@@ -295,7 +297,7 @@ class BinaryHeapClass
 		}
 
 
-		bool	Greater_Than(HeapNodeClass<Key_Type> *op1, HeapNodeClass<Key_Type> *op2)
+		bool	Greater_Than(Node_Type *op1, Node_Type *op2)
 		{
 			if (op1 == 0)
 			{
@@ -313,7 +315,7 @@ class BinaryHeapClass
 	private:
 
 		// The list of elements.
-		HeapNodeClass<Key_Type>	**Elements;
+		Node_Type	**Elements;
 
 		// The number of allocated elements.
 		unsigned int					Max_Number_Of_Elements;

@@ -52,6 +52,33 @@ inline int Validate_TT_Vehicle_Vectors()
             printf("%02x", static_cast<unsigned char>(packet.Get_Data()[i]));
         printf("\n");
     };
+    // The classic seat list stops immediately after Delivered. The next
+    // data in the stream belongs to the following update, never to TT.
+    for (bool swap : {false, true}) {
+        BitStreamClass packet;
+        packet.Add(swap ? 81 : 12);
+        packet.Add(swap ? 12 : 81);
+        packet.Add(swap);
+        const unsigned end = packet.Get_Bit_Write_Position();
+        packet.Add(99);
+        for (unsigned n = 0; n < end; ++n) {
+            BitStreamClass partial;
+            partial = packet;
+            partial.Set_Bit_Write_Position(n);
+            RenegadeVehicleRareState state;
+            state.OwnerID = 99;
+            passed = !Renegade_Read_Vehicle_Rare(partial, 2, state, false) &&
+                partial.Has_Read_Error() && state.OwnerID == 99 && state.Occupants.empty() && passed;
+        }
+        RenegadeVehicleRareState state;
+        passed = Renegade_Read_Vehicle_Rare(packet, 2, state, false) &&
+            packet.Get_Bit_Read_Position() == end && state.Delivered == swap &&
+            state.Occupants.size() == 2 && state.Occupants[0] == (swap ? 81 : 12) &&
+            state.Occupants[1] == (swap ? 12 : 81) && passed;
+        int next = 0;
+        packet.Get(next);
+        passed = packet.Is_Flushed() && next == 99 && passed;
+    }
     for (bool alternate : {false, true}) {
         BitStreamClass packet;
         Write_TT_Vehicle_Rare(packet, {alternate ? 1234 : -1, -1}, alternate, alternate ? 1234 : 0);

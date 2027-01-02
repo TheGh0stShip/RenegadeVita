@@ -1774,6 +1774,11 @@ public:
 	void Render_Original_Progress(const char *phase, bool update_network = true,
 		int minimum_progress = -1)
 	{
+		// A texture completion can call cNetwork::Update many times between
+		// simulation frames. In a campaign that advances local game logic,
+		// including hibernation, using the loading screen's last time step.
+		// Keep servicing actual peers and honour explicit suppression.
+		update_network = update_network && !IS_MISSION;
 		StringClass load_status;
 		StringClass load_sub_status;
 		SaveLoadStatus::Get_Status_Text(load_status, 0);
@@ -7474,9 +7479,9 @@ static void Serve_Loading_Without_Picture(uint64_t now_us)
 {
 	sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
-	A31ClientConnect::Service_Loading(uint32_t(now_us / 1000ULL));
+	if (!IS_MISSION) A31ClientConnect::Service_Loading(uint32_t(now_us / 1000ULL));
 #endif
-	TextureLoader::Update(&cNetwork::Update);
+	TextureLoader::Update(IS_MISSION ? NULL : &cNetwork::Update);
 }
 
 void A31_Vita_Render_Original_Loading_Callback(const char *phase,
@@ -7528,8 +7533,8 @@ void A31_Vita_Render_Original_Loading_Callback(const char *phase,
 			CombatManager::Set_Load_Progress(minimum_progress);
 		}
 		Apply_Original_Loading_Presentation_Rect("original-reload-callback", false);
-		A31ClientConnect::Service_Loading(uint32_t(now_us / 1000ULL));
-		Commando_Render_Original_Loading_Screen(g_original_reload_loading_screen, true);
+		if (!IS_MISSION) A31ClientConnect::Service_Loading(uint32_t(now_us / 1000ULL));
+		Commando_Render_Original_Loading_Screen(g_original_reload_loading_screen, !IS_MISSION);
 	} else
 #endif
 	{

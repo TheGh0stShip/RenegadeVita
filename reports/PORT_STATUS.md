@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## January 2, 2027 UTC · Dev559
+
+The internal [dev559 build](DEV559_CAMPAIGN_LOADING.md) raised the PS TV M09 lift from 18.21 FPS to a median 30.12 over the first 480 frames with the frame profiler off. M11 on Vita reached 31.31 FPS. Both still miss the beta p95 target. The PS TV left a Vita-hosted LAN match on Walls and rejoined on Field with eight bots.
+
 ## January 2, 2027 UTC · Dev558
 
 [Dev558](DEV558_LAN_AND_ACTIVITY.md) is an internal alpha. The Vita left Walls and rejoined the PS TV on Field with eight bots still playing. The host comparison found fewer long stops near harvesters. A campaign trace identified repeated multiplayer service calls during single-player texture preparation. Test that fix against the same M09 and M11 saves. Dev541 is still the public download.

@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2027-01-02
 
+[Dev559](../DEV559_CAMPAIGN_LOADING.md) reached 30.12 FPS on the PS TV lift and 31.31 FPS on Vita M11, taking the median of three starts with the frame profiler off. Frame pacing still fails on both. The PS TV rejoined a Vita host with eight bots after a map rotation. The two console host directions passed on separate builds.
+
 [Dev558](../DEV558_LAN_AND_ACTIVITY.md) passed one host direction for the LAN rejoin. The M09 lift on PS TV measured 74.71 ms at p95 and 81.47 ms at p99. The M11 control room on Vita measured 41.50 and 44.31 ms respectively. The campaign frame-time gate remains open. These are single checkpoint runs with the frame profiler on.
 
 [Dev557](../DEV557_BOT_DRIVERS.md) confirmed bot vehicle fire on both teams in Practice and LAN. Field rotated to Walls on PS TV and Vita, but rejoining after the next map change failed. At eight extras, the median of the 15 measured p95 windows was 36.28 ms on the Vita and 43.35 ms on PS TV. Both exceed the 33.33 ms target. Rejoining, traffic, pacing and the remaining campaign requirements are still open.
@@ -38,7 +40,7 @@ uses developer checkpoints and cannot certify progression.
 | Presentation and controls | Inspect matching captures and listen on-device. Check original detail, lighting, captions, music, speech and sound under load. Check prompts, both stick directions, inversion, menus, touch, physical controller, text entry and supported language assets. | The controls and audio still need ordinary human play on both models. |
 | Lifecycle and memory | Complete a two-hour session on each device with at least ten load or restart cycles, suspend and resume in play and menus, then Quit to LiveArea. No progressive loss of available memory, lost input, persistent audio breakup or unhandled allocation failure. | Short level tests do not establish stability over repeated visits. |
 | Delivery | Green build and repository checks, a matching symbol archive, clean install and upgrade, missing-data guidance, working shaders on a fresh setup and only redistributable files in the player VPK. | Dev545 enables developer checkpoints. Dev541 remains the public alpha. |
-| Practice and multiplayer | Verify bots, teams, purchases, chat, replication, joins, content loading, round changes and reconnects on controlled peers. Document optional provider support separately. | Paired hardware covered LAN bots, a map change and a clean exit. Test Practice, all pairings, repeat joins and sustained performance. |
+| Practice and multiplayer | Verify bots, teams, purchases, chat, replication, joins, content loading, round changes and reconnects on controlled peers. Document optional provider support separately. | Practice and both LAN host directions passed short tests across builds. Repeat on one candidate, test both unmodified PC pairings and verify sustained play. |
 
 Use the same route, camera, difficulty and content for frame comparisons.
 Before reducing detail, compare a cold start with the second visit,

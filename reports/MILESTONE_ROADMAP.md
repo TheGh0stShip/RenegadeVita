@@ -1,5 +1,9 @@
 # Capability roadmap
 
+## January 2, 2027 UTC · Dev559
+
+[Campaign loading and LAN rejoin](DEV559_CAMPAIGN_LOADING.md) passed the fixed hardware checks. Next, isolate M11 drawing costs and the roughly 200 ms in-play stalls on Field. Verify the improvements on moving routes and repeat the LAN matrix with retail PC clients.
+
 ## January 2, 2027 UTC · Dev558
 
 The [PS TV rejoin test](DEV558_LAN_AND_ACTIVITY.md) passed after a complete two-map cycle with eight extra bots. Repeat it with the handheld hosting. For campaign performance, keep local loading pictures from running multiplayer updates and compare the M09 lift and M11 control room against dev558. Preserve texture processing, LAN discovery, replication and the original 30-second timer.

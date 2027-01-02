@@ -73,7 +73,7 @@ int main()
 }
 '''
 
-CALLBACK = r'''
+LOADING_PREAMBLE = r'''
 #include "renegade_load_io.h"
 #include "renegade_vita_loading_pace.h"
 #include <cstdint>
@@ -86,6 +86,10 @@ static void sceKernelPowerTick(int) { ++ticks; }
 static unsigned Renegade_File_Factory_Get_Load_Io_Mode() { return mode; }
 static void A30_Vita_Log(const char *, ...) {}
 static void Apply_Original_Loading_Presentation_Rect(const char *, bool) {}
+'''
+
+CALLBACK = LOADING_PREAMBLE + r'''
+#define IS_MISSION false
 static void Commando_Render_Original_Loading_Screen(void *, bool) {}
 struct A31ClientConnect { static void Service_Loading(uint32_t) { ++services; } };
 struct cNetwork { static void Update() {} };
@@ -128,6 +132,74 @@ int main()
 	pictures = 0;
 	for (int call = 0; call < 200; ++call) { now += 1000U; A31_Vita_Render_Original_Loading_Callback("status", -1); }
 	printf("%%u\n", pictures);
+}
+'''
+
+
+# Exercise the real presenter and synchronous callback in the same translation
+# unit. Long texture queues can pump the supplied callback repeatedly, with no
+# matching game frame. Count both network owners separately from finished work.
+LOADING_SERVICE = LOADING_PREAMBLE + r'''
+#include <cstring>
+static unsigned updates;
+static bool mission;
+#define IS_MISSION mission
+struct A31ClientConnect { static void Service_Loading(uint32_t) { ++services; } };
+struct cNetwork { static void Update() { ++updates; } };
+struct TextureLoader {
+    static void Update(void (*pump)()) {
+        ++textures;
+        if (pump) for (int i = 0; i < 7; ++i) pump();
+    }
+};
+static void Commando_Render_Original_Loading_Screen(void *, bool network) {
+    ++pictures;
+    TextureLoader::Update(network ? &cNetwork::Update : nullptr);
+}
+struct StringClass { operator const char *() const { return ""; } };
+struct SaveLoadStatus {
+    static void Get_Status_Text(StringClass &, int) {}
+    static int Get_Status_Count() { return 1; }
+};
+struct CombatManager {
+    static int Get_Load_Progress() { return 1; }
+    static void Set_Load_Progress(int) {}
+};
+static void sceDisplayWaitVblankStart() {}
+static RenegadeStorageTime Storage_Time_Total() { return {}; }
+constexpr unsigned kLoadingProgressCatchupFrames = 1U;
+constexpr unsigned kLoadingProgressReferenceCatchupFrames = 3U;
+struct Presenter {
+    RenegadeVitaLoadingPace Pace;
+    int LastMirroredLoadProgress = 1;
+    bool BackdropReady = true;
+    void *Screen = this;
+    %s
+} presenter;
+static Presenter *g_active_loading_presenter;
+static void *g_original_reload_loading_screen;
+%s
+int main()
+{
+    mode = 7;
+    g_active_loading_presenter = &presenter;
+    for (bool solo : {false, true}) {
+        mission = solo;
+        ticks = updates = pictures = services = textures = 0;
+        now += 1000000;
+        presenter.Render_Original_Progress("campaign_texture_prepare");
+        presenter.Render_Original_Progress("campaign_texture_prepare");
+        presenter.Render_Original_Progress("remote_player_replication", false);
+        printf("%%u %%u %%u %%u %%u\n", ticks, textures, pictures, services, updates);
+        ticks = updates = pictures = services = textures = 0;
+        g_original_reload_loading_screen = &presenter;
+        now += 1000000;
+        A31_Vita_Render_Original_Loading_Callback("reload", 1);
+        now += 60000;
+        A31_Vita_Render_Original_Loading_Callback("reload", -1);
+        g_original_reload_loading_screen = nullptr;
+        printf("%%u %%u %%u %%u %%u\n", ticks, textures, pictures, services, updates);
+    }
 }
 '''
 
@@ -182,6 +254,23 @@ class LoadingPaceTests(unittest.TestCase):
         dropped, longest = self.callback(apart)[4]
         self.assertGreater(dropped, 0)
         self.assertGreater(longest, 400)
+
+    def test_loading_pumps_peers_without_replaying_campaign_time(self):
+        text = RUNTIME.read_text()
+        presenter = part(text, 'bool Picture_Due(', '\nprivate:')
+        callback = part(text, 'static void Serve_Loading_Without_Picture(',
+                        '// One line per atomic write-only session')
+        result = run(LOADING_SERVICE % (presenter, callback),
+                     '-DRENEGADE_A4_ORIGINAL_FRONTEND', '-I', str(ROOT / 'port/filesystem'))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # Picture and skipped picture, then an explicitly suppressed service.
+        # The borrowed reload screen leaves the power tick to the skipped
+        # picture path. Check ticks, texture drains, pictures, client service
+        # and local session updates separately.
+        self.assertEqual(result.stdout.splitlines(), [
+            '3 3 1 2 14', '1 2 1 2 14',   # network
+            '3 3 1 0 0', '1 2 1 0 0',     # campaign
+        ])
 
     def test_presenter_keeps_its_other_duties(self):
         presenter = part(RUNTIME.read_text(), 'void Render_Original_Progress(', '\nprivate:')

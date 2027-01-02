@@ -1,5 +1,9 @@
 # Native multiplayer compatibility
 
+## January 2, 2027 UTC · Dev559
+
+[Dev559](DEV559_CAMPAIGN_LOADING.md) covered Vita hosting and PS TV joining through the LAN browser. Both consoles counted two people and eight bots on Field and Walls. The PS TV left on Walls and rejoined on Field. Both engines quit cleanly. Both console directions have now passed across dev558 and dev559. Neither run included a PC.
+
 ## January 2, 2027 UTC · Dev558
 
 In [dev558](DEV558_LAN_AND_ACTIVITY.md) the PS TV kept four configured human seats and eight extra bots across the map cycle. The Vita left Walls through Quit and successfully joined Field again. Host tests also exercised a reload with 24 extras. The reverse direction, unpatched PC joins and broader TT compatibility remain open.

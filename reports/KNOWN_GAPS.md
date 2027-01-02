@@ -1,5 +1,9 @@
 # Known gaps
 
+## January 2, 2027 UTC · Dev559
+
+[Dev559](DEV559_CAMPAIGN_LOADING.md) improved M09 on PS TV, but the three p95 samples still ranged from 34.54 to 35.59 ms. M11 on Vita measured 37.85–38.29 ms. Both exceed the 33.33 ms goal. Field had isolated 193–200 ms stalls during play. The GDI terminal appeared close on Walls. The earlier dark view at a different Nod terminal and unmodified PC rejoin remain open.
+
 ## January 2, 2027 UTC · Dev558
 
 [Dev558](DEV558_LAN_AND_ACTIVITY.md) resolved the false full-server response for a PS TV host and Vita client. Check the other direction. The host still observed three one-sided Hourglass rounds and a 9.60-second close stop on Volcano. The M09 lift falls well outside the frame budget. The profile implicates campaign texture processing that calls the session update repeatedly before player control. On the second Walls load a stationary Vita client showed a dark view for at least 38 seconds. The HUD and match timer continued. Reproduce that spawn before diagnosing a rendering failure.

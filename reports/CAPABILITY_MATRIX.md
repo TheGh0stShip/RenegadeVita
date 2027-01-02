@@ -1,5 +1,9 @@
 # Capability matrix
 
+## January 2, 2027 UTC · Dev559
+
+[Dev559](DEV559_CAMPAIGN_LOADING.md) separates campaign texture preparation from multiplayer updates. Three M09 starts on PS TV and three M11 starts on Vita exceeded 30 FPS. Both remain below the frame pacing target. A PS TV client rejoined a Vita host after rotation. This covers both console host directions across two builds.
+
 ## January 2, 2027 UTC · Dev558
 
 | [Dev558](DEV558_LAN_AND_ACTIVITY.md) evidence | Remaining check |

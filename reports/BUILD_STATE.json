@@ -1,4 +1,93 @@
 {
+  "dev559_campaign_loading_20270102": {
+    "build": "A3.5-dev559",
+    "report": "reports/DEV559_CAMPAIGN_LOADING.md",
+    "status": "Internal alpha. Fixed campaign checkpoints and Vita-hosted LAN rejoin verified. Beta gates remain open.",
+    "public_release": "A3.5-dev541",
+    "vpk_sha256": "e1f61b5a714b26861da7d813f9a579727fb89510f4df17378c5497f907415ae4",
+    "self_sha256": "b734cb85dbce168f41047557e60c07e687b2390f27a39face45763cd0e95bfae",
+    "elf_sha256": "f94e53b01b60c0315211f0ad0ab40d919c36fb10a2dd0f08a73e8f1ba07d296d",
+    "vpk_bytes": 7038917,
+    "ffp_gxp_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
+    "patch_registry_sha256": "b2869829e5d242dca31b18ee875a113e0748291124204f8bd87690074a089740",
+    "checks": {
+      "identity": 19,
+      "vita3k_installed_files": 7,
+      "host_tests": 2544,
+      "host_modules": 466,
+      "asan_ubsan": 84,
+      "tsan": 5,
+      "arm_script_registrations": 1718
+    },
+    "campaign": {
+      "profile_off_game_fps_frames_1_to_480": {
+        "pstv_m09": [
+          30.072,
+          30.117,
+          30.457
+        ],
+        "vita_m11": [
+          31.31,
+          31.779,
+          31.02
+        ]
+      },
+      "profile_off_p95_ms_frames_121_to_480": {
+        "pstv_m09": [
+          35.594,
+          34.904,
+          34.542
+        ],
+        "vita_m11": [
+          37.848,
+          38.289,
+          38.234
+        ]
+      },
+      "clean_pstv_exits": 4,
+      "handheld_bounded_stops": 6,
+      "shader_windows": 26,
+      "new_shader_compiles": 0
+    },
+    "lan": {
+      "host": "PS Vita",
+      "client": "PS TV",
+      "maps": [
+        "Field",
+        "Walls",
+        "Field"
+      ],
+      "bots": 8,
+      "client_left_on": "Walls",
+      "client_rejoined_on": "Field",
+      "shader_windows": 80,
+      "new_shader_compiles": 0,
+      "pstv": {
+        "sha256": "6ef51500f6d3787638cdb489e061c4e44cfc8024344325df88c9b36856437214",
+        "restored": 23,
+        "clean": true,
+        "released_taps": 25,
+        "joint_roster_samples": [
+          47,
+          19,
+          8
+        ],
+        "frames_with_backend_error": 0
+      },
+      "handheld": {
+        "sha256": "dcaf56de58d07a3b39580791aa6e1fa993bb71c3d7727a0b529982f2fc894a28",
+        "restored": 29,
+        "clean": true,
+        "released_taps": 33,
+        "joint_roster_samples": [
+          47,
+          23,
+          11
+        ],
+        "frames_with_backend_error": 0
+      }
+    }
+  },
   "dev558_lan_and_activity_20270102": {
     "build": "A3.5-dev558",
     "report": "reports/DEV558_LAN_AND_ACTIVITY.md",

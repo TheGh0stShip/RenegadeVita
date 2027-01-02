@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## January 2, 2027 UTC · Dev558
+
+[Dev558](DEV558_LAN_AND_ACTIVITY.md) is an internal alpha. The Vita left Walls and rejoined the PS TV on Field with eight bots still playing. The host comparison found fewer long stops near harvesters. A campaign trace identified repeated multiplayer service calls during single-player texture preparation. Test that fix against the same M09 and M11 saves. Dev541 is still the public download.
+
 ## January 2, 2027 UTC · Dev557
 
 [Dev557](DEV557_BOT_DRIVERS.md) recorded both teams firing from vehicles in Practice and in a PS TV hosted Field to Walls LAN match. The Vita could leave but the host refused its next join after rotation. Both consoles quit cleanly and the original files were verified. The paired run and the 2,541-test host pass leave rejoining, traffic, frame times and [beta qualification](campaign/BETA_READINESS.md) open. Dev541 remains the public alpha.

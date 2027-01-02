@@ -1,0 +1,86 @@
+--- a/commando/messages.cpp
++++ b/commando/messages.cpp
+@@ -56,6 +56,11 @@
+ #include "bitpackids.h"
+ #include "msgstatlistgroup.h"
+ #include "vistable.h"
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++#include "timemgr.h"
++#include "renegade_vita_frame_profile.h"
++int A30_Vita_Log(const char *format, ...) __attribute__((format(printf, 1, 2)));
++#endif
+ #include "pscene.h"
+ #include "staticanimphys.h"
+ #include "combat.h"
+@@ -1405,6 +1410,15 @@
+ 
+ 
+ 			VisTableClass * p_vis_table = Peek_Temp_Vis_Table();
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++			// Record existing wake decisions without asking for another visibility
++			// lookup. An extra lookup could update a moving object's cached sector.
++			static unsigned pass;
++			const bool sample = g_renegade_frame_profile_active && (++pass <= 4 || pass % 60 == 0);
++			unsigned players = 0, soldiers = 0, asleep = 0, disabled = 0;
++			unsigned full = 0, visible = 0, refreshed = 0;
++			float seconds = 0;
++#endif
+ 			WWASSERT(p_vis_table != NULL);
+ 
+ 			//
+@@ -1425,6 +1439,9 @@
+ 					player_pos.Z += 2; // Start near the player's head
+ 
+ 					VisTableClass * p_player_pvs = COMBAT_SCENE->Get_Vis_Table(player_pos);
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++					if (sample) ++players;
++#endif
+ 
+ 					if (p_player_pvs == NULL) {
+ 						p_vis_table = NULL;
+@@ -1452,20 +1469,45 @@
+ 				PhysicalGameObj * p_phys_go = p_objnode->Data()->As_PhysicalGameObj();
+ 				if (p_phys_go != NULL) {
+ 					PhysClass * p_phys_obj = p_phys_go->Peek_Physical_Object();
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++					const bool soldier = sample && p_phys_go->As_SoldierGameObj();
++					if (soldier) {
++						const float timer = p_phys_go->Profile_Hibernation_Timer();
++						++soldiers;
++						asleep += timer <= 0;
++						full += timer >= 29;
++						disabled += !p_phys_go->Profile_Hibernation_Enabled();
++						if (timer > 0) seconds += timer;
++					}
++#endif
+ 					if (p_phys_obj != NULL &&
+ 						(p_vis_table == NULL || p_vis_table->Get_Bit(p_phys_obj->Get_Vis_Object_ID()))) {
+ 
+ 						// Only if within 300m of the star;
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++						if (soldier) ++visible;
++#endif
+ 						#define		MIN_HIB_DISTANCE		300
+ 						Vector3 pos;
+ 						p_phys_go->Get_Position( &pos );
+ 						pos -= star_pos;
+ 						if ( pos.Length2() < MIN_HIB_DISTANCE * MIN_HIB_DISTANCE ) {
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++							if (soldier) ++refreshed;
++#endif
+ 							p_phys_go->Reset_Hibernating();
+ 						}
+ 					}
+ 				}
+ 			}
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++			if (sample) {
++				A30_Vita_Log("A4 activity v1: pass=%u time=%.3f step_ms=%.3f players_checked=%u table=%d soldiers=%u asleep=%u disabled=%u full=%u mean_s=%.3f visible=%u refreshed=%u\n",
++					pass, TimeManager::Get_Total_Seconds(), TimeManager::Get_Frame_Seconds() * 1000.0f,
++					players, p_vis_table != nullptr, soldiers, asleep, disabled, full,
++					soldiers ? seconds / soldiers : 0.0f, visible, refreshed);
++			}
++#endif
+ 		}
+ 	}
+ }

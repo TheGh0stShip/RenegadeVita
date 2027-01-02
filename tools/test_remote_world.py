@@ -62,11 +62,13 @@ def driver_updates(server, client):
 
 
 def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak=False, scene=False,
-        bots=0, teamplay=False, economy=False):
+        bots=0, teamplay=False, economy=False, round_end=False):
     if type(bots) is not int or not 0 <= bots <= 24 or (bots and (scene or purchases)):
         raise ValueError('Select 0..24 extra bots separately from scene and purchase fixtures')
     if (teamplay or economy) and (bots < 8 or (teamplay and economy)):
         raise ValueError('Use either --teamplay or --economy with at least 8 bots and two factories')
+    if round_end and not bots:
+        raise ValueError('Use --round-end with --bots to check the host player limit')
     if scene and purchases:
         raise ValueError('Select the scene fixture or purchases separately')
     if soak and not purchases:
@@ -92,6 +94,10 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak
             mode = f"REMOTE_{role.upper()}_" + ("PURCHASE_SMOKE" if purchases else "SMOKE")
             command = [str(binary.resolve()), str(retail.resolve()), *roots, map_name, mode, str(port)]
             env = os.environ.copy()
+            if round_end and role == "server":
+                env["A31_HOST_BOT_ROUND_END"] = "1"
+            else:
+                env.pop("A31_HOST_BOT_ROUND_END", None)
             if teamplay:
                 env["A31_HOST_BOT_TEAMPLAY"] = "1"
             else:
@@ -138,6 +144,14 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak
                             witnessed(server_log, "remote_server_created_player", "true"))
         if bots:
             result["bots"] = bots
+            if round_end:
+                preset = output / "server/user/svrcfg_cnc.ini"
+                result["round_end_slots"] = (
+                    witnessed(server_log, "round_end_slots", "true") and
+                    witnessed(server_log, "round_reload_slots", "true") and
+                    preset.is_file() and
+                    re.findall(rb"^MaxPlayers=([^\r\n]*)", preset.read_bytes(), re.MULTILINE) == [b"4"])
+                result["passed"] &= result["round_end_slots"]
             frames = 15000 if economy else 3600 if teamplay else 1500
             if teamplay or economy:
                 name = "economy" if economy else "teamplay"
@@ -193,10 +207,12 @@ if __name__ == "__main__":
     parser.add_argument("--soak", action="store_true", help="Verify 3,600 frames and continued updates with --purchases")
     parser.add_argument("--bots", type=int, choices=range(25), default=0, metavar="0..24",
                         help="Verify extra server AI slots, movement, replication and human disconnect")
+    parser.add_argument("--round-end", action="store_true",
+                        help="Reload four human slots and the bot roster after the client leaves")
     parser.add_argument("--teamplay", action="store_true",
                         help="Run 3,600 frames with bot upgrades, factory repairs, driving and team chat")
     parser.add_argument("--economy", action="store_true",
                         help="Run 15,000 frames from zero LAN credits and verify earned upgrades and driving")
     args = parser.parse_args()
     raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases,
-                         args.soak, args.scene, args.bots, args.teamplay, args.economy))
+                         args.soak, args.scene, args.bots, args.teamplay, args.economy, args.round_end))

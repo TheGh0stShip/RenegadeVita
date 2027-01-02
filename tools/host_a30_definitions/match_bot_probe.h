@@ -57,7 +57,7 @@ public:
 		return mode && !strcmp(mode, "multi");
 	}
 
-	void Tick(int expected, bool server, bool check_respawn = false)
+	void Tick(int expected, bool server, bool check_respawn = false, int human_slots = 1)
 	{
 		if (++Frames % 30) return;
 		if (!expected) {
@@ -66,8 +66,8 @@ public:
 			return;
 		}
 		Expected = expected;
-		if (server && (!cNetwork::PServerConnection || cNetwork::PServerConnection->Get_Max_RHost() != 1 ||
-			The_Game()->Get_Max_Players() != 1 + expected)) Valid = false;
+		if (server && (!cNetwork::PServerConnection || cNetwork::PServerConnection->Get_Max_RHost() != human_slots ||
+			The_Game()->Get_Max_Players() != human_slots + expected)) Valid = false;
 		if (RadioTest && server && !check_respawn) Check_Radio();
 		if (RouteTest && server && !Placed && Frames >= 120 && !PathMgrClass::Peek_Active_Path()) {
 			Placed = true;

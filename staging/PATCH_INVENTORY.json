@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "173d807971cd9277b3f9e858c1364002a74883db61c9a56ff8f61a8c6303c24a",
-  "patch_count": 997,
+  "stage_script_sha256": "41e2a7966efa648f3dd6dd231ca285fa989d0b4e546e4a537893aceaf3c05456",
+  "patch_count": 1000,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4988,7 +4988,22 @@
       "path": "port/patches/combat-bot-vehicle-seats.patch",
       "stage_directory": "",
       "sha256": "678b44240463a6d62aa22589db2317bff0fca77cc6d3467467b42a70b166be28"
+    },
+    {
+      "path": "port/patches/commando-bot-slot-reload.patch",
+      "stage_directory": "",
+      "sha256": "d4e3edac5229618bb15a7414dc5c2da00d5eb0981325026b7100deec284cb778"
+    },
+    {
+      "path": "port/patches/combat-activity-sampling.patch",
+      "stage_directory": "",
+      "sha256": "6c28341ba6f6259baddc22953e8518491f2acb3ed34e92fc26cd3fb197dfdb9a"
+    },
+    {
+      "path": "port/patches/commando-activity-sampling.patch",
+      "stage_directory": "",
+      "sha256": "6f81b8fef3c4b4cbce50d935c2c1bb67f238d3a69b3bcb66a7a45d4da88e4c8d"
     }
   ],
-  "registry_sha256": "afceaadfb61bda831b89407f24c625c99d4c2b8eb85a198c8d0117bd849d8f62"
+  "registry_sha256": "b2869829e5d242dca31b18ee875a113e0748291124204f8bd87690074a089740"
 }

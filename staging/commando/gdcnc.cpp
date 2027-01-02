@@ -42,6 +42,9 @@
 #include "string_ids.h"
 #include "assets.h"
 #include "renegade_server_config.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_match_bots.h"
+#endif
 #include "a31_multihud_stub.h"
 #include "playerdata.h"
 #include "player.h"
@@ -310,7 +313,13 @@ void cGameDataCnc::Load_From_Server_Config(void)
    //float				f;
 
 
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	const int humans = RenegadeMatchBots::Session::Config_Limit(*this);
+	i = p_ini->Get_Int(INI_SECTION_NAME, "MaxPlayers", humans);
+	i = RenegadeMatchBots::Session::Roster_Limit(*this, i);
+#else
    i = p_ini->Get_Int(	INI_SECTION_NAME, "MaxPlayers",					Get_Max_Players());
+#endif
 	Set_Max_Players(i);
 
 	b = p_ini->Get_Bool(	INI_SECTION_NAME, "IsFriendlyFirePermitted",	IsFriendlyFirePermitted.Get());
@@ -353,7 +362,11 @@ void cGameDataCnc::Save_To_Server_Config(void)
 	p_ini->Put_Bool(	INI_SECTION_NAME, "DoMapsLoop",					DoMapsLoop);
 	p_ini->Put_Bool(	INI_SECTION_NAME, "IsTeamChangingAllowed",	IsTeamChangingAllowed.Get());
 	p_ini->Put_Bool(	INI_SECTION_NAME, "IsClanGame",					IsClanGame.Get());
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	p_ini->Put_Int(INI_SECTION_NAME, "MaxPlayers", RenegadeMatchBots::Session::Config_Limit(*this));
+#else
    p_ini->Put_Int(	INI_SECTION_NAME, "MaxPlayers",					Get_Max_Players());
+#endif
 	p_ini->Put_Bool(	INI_SECTION_NAME, "BaseDestructionEndsGame",	BaseDestructionEndsGame.Get());
 	p_ini->Put_Bool(	INI_SECTION_NAME, "BeaconPlacementEndsGame",	BeaconPlacementEndsGame.Get());
 	p_ini->Put_Int(   INI_SECTION_NAME, "StartingCredits",			Get_Starting_Credits());

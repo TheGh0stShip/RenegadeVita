@@ -1,5 +1,13 @@
 # Capability matrix
 
+## January 2, 2027 UTC · Dev558
+
+| [Dev558](DEV558_LAN_AND_ACTIVITY.md) evidence | Remaining check |
+| --- | --- |
+| A Vita rejoined a PS TV after leaving Walls and waiting for Field. Both consoles counted two people and eight bots. | Reverse the host and client roles. Check with a stock PC. |
+| In 168 paired host rounds, stops within ten units of a harvester fell from 27 to 13. | Review Volcano close approaches and the three one-sided Hourglass rounds. |
+| PS TV M09 and Vita M11 averaged 16.66 and 29.74 FPS over the first 480 profiled frames. | Prevent extra campaign updates during loading and measure both checkpoints again. |
+
 ## January 2, 2027 UTC · Dev557
 
 | [Dev557](DEV557_BOT_DRIVERS.md) evidence | Remaining check |

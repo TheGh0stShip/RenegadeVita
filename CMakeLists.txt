@@ -76,6 +76,7 @@ set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   staging/wwaudio/WWAudio.cpp
   staging/commando/nicenum.cpp
   staging/commando/lanchat.cpp
+  staging/commando/messages.cpp
   staging/wwnet/netutil.cpp
   port/audio/vita/renegade_miles_provider.cpp
   port/platform/renegade_directinput.cpp

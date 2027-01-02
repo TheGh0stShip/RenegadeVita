@@ -1,4 +1,119 @@
 {
+  "dev558_lan_and_activity_20270102": {
+    "build": "A3.5-dev558",
+    "report": "reports/DEV558_LAN_AND_ACTIVITY.md",
+    "status": "Internal alpha. One LAN rejoin direction passed. Check the dark Walls view, remaining traffic stops and M09 performance.",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 466,
+      "tests_run": 2543,
+      "asan_ubsan": 84,
+      "tsan": 5,
+      "two_round_asan_ubsan_cases": 18,
+      "slots_udp_field_and_walls": true,
+      "matrix_cases": 280,
+      "matrix_rounds": 560,
+      "traffic_rounds_per_build": 168,
+      "sustained_stops_under_10": [
+        27,
+        13
+      ],
+      "seconds_under_10": [
+        281.28,
+        120
+      ],
+      "both_teams_fired": [
+        166,
+        165
+      ]
+    },
+    "campaign": {
+      "status": "profiled comparisons",
+      "frames_fps": 480,
+      "measured_frames": [
+        121,
+        480
+      ],
+      "pstv_M09": {
+        "fps": 16.664,
+        "ms_p50_p95_p99_worst": [
+          60.297,
+          74.711,
+          81.465,
+          84.917
+        ],
+        "mean_simulation_ms": 39.005,
+        "mean_draw_ms": 21.145,
+        "minimum_free_vitagl_mib": 119.07,
+        "exit": "clean",
+        "log": "a9708303c1e2c8162537768d61eff11a46d3787d868fd81d7beee3208835438e"
+      },
+      "vita_M11": {
+        "fps": 29.74,
+        "ms_p50_p95_p99_worst": [
+          33.769,
+          41.502,
+          44.309,
+          46.773
+        ],
+        "mean_simulation_ms": 10.512,
+        "mean_draw_ms": 23.975,
+        "minimum_free_vitagl_mib": 157.35,
+        "exit": "bounded stop after death dialog",
+        "log": "e8b7dc00bdf8c72280de16c3c000cb9304ef834a8390a49e511d3df6f475b2b2"
+      }
+    },
+    "lan": {
+      "host": "PS TV",
+      "client": "Vita",
+      "bot_count": 8,
+      "human_slots": 4,
+      "rotation": [
+        "Field",
+        "Walls",
+        "Field",
+        "Walls"
+      ],
+      "vita_left_walls_and_rejoined_field": true,
+      "second_walls_dark_view": true,
+      "client_first_field_fps_7200": 47.41,
+      "host_first_field_fps_7200": 59.307,
+      "profile": false,
+      "verified_clean_exits": 2,
+      "restored": [
+        {
+          "model": "Vita",
+          "files": 29,
+          "input_releases": 54,
+          "log": "2d9f1276203aa0cc4e68741c6b5fe7ec5da9e29031796e2d6a41fe9772ee9da9"
+        },
+        {
+          "model": "PS TV",
+          "files": 23,
+          "input_releases": 26,
+          "log": "f97c1f2f60475f21179447ccbdbae5c8b5a31cbd6c25d4bda0fd4281dd5b05d5"
+        }
+      ],
+      "shader_windows": 106,
+      "compiles": 0,
+      "failures": 0
+    },
+    "artifacts": {
+      "build": "A3.5-dev558",
+      "elf": "a88c6633d228a9b875017e72f27207ecf6e61a8dc13d1ac131347c4cf1c42ec9",
+      "vpk": "c21fe5d194435c97cfdba3c92e73158eaca1d1383c525a69c5a2209c09d182b7",
+      "eboot": "09ae588b2211e8f489063ae846f082e55c7e5b7e65a0235c31e380ed6e72c43b",
+      "size": 7038872,
+      "mib": "6.71",
+      "identity": 19,
+      "installed": 7,
+      "pack": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
+      "patch_inventory": "b2869829e5d242dca31b18ee875a113e0748291124204f8bd87690074a089740"
+    }
+  },
   "dev557_bot_drivers_20270102": {
     "build": "A3.5-dev557",
     "report": "reports/DEV557_BOT_DRIVERS.md",

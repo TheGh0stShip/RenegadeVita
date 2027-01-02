@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2027-01-02
 
+[Dev558](../DEV558_LAN_AND_ACTIVITY.md) passed one host direction for the LAN rejoin. The M09 lift on PS TV measured 74.71 ms at p95 and 81.47 ms at p99. The M11 control room on Vita measured 41.50 and 44.31 ms respectively. The campaign frame-time gate remains open. These are single checkpoint runs with the frame profiler on.
+
 [Dev557](../DEV557_BOT_DRIVERS.md) confirmed bot vehicle fire on both teams in Practice and LAN. Field rotated to Walls on PS TV and Vita, but rejoining after the next map change failed. At eight extras, the median of the 15 measured p95 windows was 36.28 ms on the Vita and 43.35 ms on PS TV. Both exceed the 33.33 ms target. Rejoining, traffic, pacing and the remaining campaign requirements are still open.
 
 [Dev556](../DEV556_MATCHES_AND_PATHS.md) passed the host two-round matrix on 14 maps from both sides. **Keep the multiplayer gate open.** A live Practice match exposed the Nod guard and vehicle traffic problems. Replays showed zero shots from 60 bot driver and vehicle pairs. Add positive checks for individual loadout changes and firing on both sides, safe passage around a working harvester and a guard reaching the perimeter. Both devices still missed the frame-time target at 24 extras. Of 2,090 unique TT script names, 1,996 lack a native factory. Campaign progression, rendering, audio, long play and the cross-platform LAN grid still need their own evidence.

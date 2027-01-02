@@ -504,6 +504,24 @@ void Pass(VehicleGameObj &car, Member &m, Order order, const Vector3 &end, bool 
 	car.Get_Action()->Attack(plan);
 }
 
+// When the driver behind a jam cannot pass an oncoming harvester, give
+// the driver in front room to reverse. At close range avoid crossing the
+// truck's nose. Every candidate still needs a clear path and support.
+bool Back_Out(VehicleGameObj &car, const Vector3 &pos, const Vector3 &forward,
+	const Vector3 &left, float across, bool queued, Vector3 &end)
+{
+	const Vector3 back = pos - forward * (queued ? 9.0f : 8.0f);
+	const Vector3 shoulder = left * (across >= 0 ? -5.0f : 5.0f);
+	end = back + shoulder;
+	if (Clear_Lane(car, pos, end)) return true;
+	if (queued) {
+		end = back - shoulder;
+		if (Clear_Lane(car, pos, end)) return true;
+	}
+	end = back;
+	return Clear_Lane(car, pos, end);
+}
+
 // A slow-moving friendly harvester also makes forward progress. Give
 // it space before the ordinary stationary check has a reason to replan.
 float Traffic(VehicleGameObj &car, const Vector3 &pos, Member &m, Order order, float now)
@@ -539,9 +557,19 @@ float Traffic(VehicleGameObj &car, const Vector3 &pos, Member &m, Order order, f
 				end = pos + forward * length - side;
 				available = Clear_Lane(car, pos, end);
 			}
+			if (!available && along < 21 &&
+				Vector3::Dot_Product(forward, truck->Get_Transform().Get_X_Vector()) < -0.6f) {
+				available = Back_Out(car, pos, forward, left, across, true, end);
+				reverse = available;
+			}
 		} else {
-			end = pos - forward * 8;
-			available = Clear_Lane(car, pos, end);
+			const float facing = Vector3::Dot_Product(forward, truck->Get_Transform().Get_X_Vector());
+			if (along > 3 && facing < -0.6f) {
+				available = Back_Out(car, pos, forward, left, across, false, end);
+			} else {
+				end = pos - forward * 8;
+				available = Clear_Lane(car, pos, end);
+			}
 			if (!available && along < 3 && WWMath::Fabs(across) > 4) {
 				// The truck has caught our side. The rear can be blocked
 				// by another car waiting for the same lane.
@@ -552,7 +580,7 @@ float Traffic(VehicleGameObj &car, const Vector3 &pos, Member &m, Order order, f
 					end = pos - forward * 5;
 					available = Clear_Lane(car, pos, end);
 				}
-			} else if (!available && Vector3::Dot_Product(forward, truck->Get_Transform().Get_X_Vector()) < -0.2f) {
+			} else if (!available && facing < -0.2f) {
 				const Vector3 side = left * (across >= 0 ? -4.5f : 4.5f);
 				end = pos - forward * 5 + side;
 				available = Clear_Lane(car, pos, end);
@@ -1969,8 +1997,27 @@ bool Session::Start(int extra)
 	if (extra > Capacity(humans) ||
 		!The_Game()->Set_Max_Players(humans + extra)) return false;
 	Count = extra;
+	HumanSlots = humans;
 	Host = this;
 	return true;
+}
+
+int Session::Config_Limit(const cGameData &game)
+{
+	// Game_Over_Processing also reads the file into a temporary validation
+	// object. Only the live host has already reserved the extra players.
+	const int total = game.Get_Max_Players();
+	return Host && &game == PTheGameData ? total - Host->Count : total;
+}
+
+int Session::Roster_Limit(const cGameData &game, int humans)
+{
+	if (!Host || &game != PTheGameData) return humans;
+	if (humans < 1) return game.Get_Max_Players();
+	// WWNet allocated its peer array at startup. A smaller setting takes
+	// effect now. Additional human seats require a fresh host session.
+	if (humans > Host->HumanSlots) humans = Host->HumanSlots;
+	return humans + Host->Count;
 }
 
 SoldierGameObj *Session::Body(cPlayer &player)

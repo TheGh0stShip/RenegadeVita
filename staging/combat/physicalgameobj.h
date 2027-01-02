@@ -206,6 +206,8 @@ public:
 	bool Is_Team_Visible();
 
 	// Hibernation
+	float Profile_Hibernation_Timer() const { return HibernationTimer; }
+	bool Profile_Hibernation_Enabled() const { return HibernationEnable; }
 	virtual	bool	Is_Hibernating( void )					{ return HibernationTimer <= 0; }
 	void				Set_Hidden_By_Script( bool onoff )	{ HiddenByScript = onoff; }
 	void				Enable_Hibernation( bool enable )	{ HibernationEnable = enable; if ( Is_Hibernating() ) HibernationTimer = 1;}

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev557",
+  "milestone": "A3.5-dev558",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -813,8 +813,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 997,
-  "mechanically_patched_upstream_files": 1366,
+  "patch_count": 1000,
+  "mechanically_patched_upstream_files": 1369,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1524,6 +1524,7 @@
     "patch-target/combat-a61-script-stop-reference.patch/combat/scriptcommands.cpp",
     "patch-target/combat-a62-localized-announcement.patch/combat/scriptcommands.cpp",
     "patch-target/combat-a63-bonus-count.patch/combat/objectives.cpp",
+    "patch-target/combat-activity-sampling.patch/combat/physicalgameobj.h",
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.cpp",
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.h",
     "patch-target/combat-beta-decal-pictures.patch/wwlib/rndstrng.h",
@@ -1665,6 +1666,7 @@
     "patch-target/commando-a55-manual-save-order.patch/commando/combatgmode.cpp",
     "patch-target/commando-a55-manual-save-order.patch/commando/combatgmode.h",
     "patch-target/commando-a55-manual-save-order.patch/commando/dlgsavegame.cpp",
+    "patch-target/commando-activity-sampling.patch/commando/messages.cpp",
     "patch-target/commando-beta-dlgconfigaudiotab-preferences.patch/commando/dlgconfigaudiotab.cpp",
     "patch-target/commando-beta-dlgtechoptions-preferences.patch/commando/dlgtechoptions.cpp",
     "patch-target/commando-beta-eva-visible-preview-cpp.patch/commando/dlgevaviewertab.cpp",
@@ -1673,6 +1675,7 @@
     "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrols.cpp",
     "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrols.h",
     "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrolslisttab.cpp",
+    "patch-target/commando-bot-slot-reload.patch/commando/gdcnc.cpp",
     "patch-target/commando-build-format.patch/commando/buildnum.cpp",
     "patch-target/commando-lan-connect.patch/commando/dlgmplangamelist.cpp",
     "patch-target/commando-lan-connect.patch/commando/lanchat.cpp",
@@ -12240,6 +12243,33 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "combat/vehicle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-bot-slot-reload.patch",
+      "stage_directory": "",
+      "sha256": "d4e3edac5229618bb15a7414dc5c2da00d5eb0981325026b7100deec284cb778",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/gdcnc.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-activity-sampling.patch",
+      "stage_directory": "",
+      "sha256": "6c28341ba6f6259baddc22953e8518491f2acb3ed34e92fc26cd3fb197dfdb9a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/physicalgameobj.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-activity-sampling.patch",
+      "stage_directory": "",
+      "sha256": "6f81b8fef3c4b4cbce50d935c2c1bb67f238d3a69b3bcb66a7a45d4da88e4c8d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/messages.cpp"
       ]
     }
   ],

@@ -7,6 +7,107 @@ from tools.run_match_bot_matrix import result
 
 
 class MatchBotRegressions(unittest.TestCase):
+    def test_harvester_backout_only_uses_supported_clear_lanes(self):
+        src = (ROOT / "port/platform/renegade_match_bots.cpp").read_text()
+        back = src[src.index("bool Back_Out("):src.index("// A slow-moving friendly harvester")]
+        run_cpp(r"""
+#include <cassert>
+#include <cmath>
+#include <initializer_list>
+struct Vector3 {
+    float x, y, z;
+    Vector3 operator+(Vector3 a) const { return {x+a.x, y+a.y, z+a.z}; }
+    Vector3 operator-(Vector3 a) const { return {x-a.x, y-a.y, z-a.z}; }
+    Vector3 operator*(float a) const { return {x*a, y*a, z*a}; }
+};
+struct VehicleGameObj { unsigned clear, calls; Vector3 tested[3]; };
+bool Clear_Lane(VehicleGameObj &car, const Vector3 &pos, const Vector3 &end) {
+    assert(car.calls < 3 && pos.x == 12 && pos.y == 8 && pos.z == 6);
+    car.tested[car.calls] = end;
+    return car.clear & (1u << car.calls++);
+}
+""" + back + r"""
+int main() {
+    for (int queued : {0,1}) for(int side : {-1,0,1}) for(unsigned mask=0;mask<8;++mask) {
+        VehicleGameObj car{mask,0,{}};
+        const Vector3 here{12,8,6}, forward{0,.8f,.6f}, left{-1,0,0};
+        Vector3 end{};
+        bool ok = Back_Out(car,here,forward,left,float(side),queued,end);
+        const unsigned n = queued ? 3 : 2;
+        const float dx = side < 0 ? -5.0f : 5.0f;
+        const float step = queued ? 9 : 8;
+        const float expected[3] = {dx,queued ? -dx : 0,0};
+        unsigned first=0;
+        while(first<n && !(mask & (1u<<first))) ++first;
+        assert(ok == (first<n) && car.calls == first+ok);
+        for(unsigned i=0;i<car.calls;++i) {
+            const auto &a = car.tested[i];
+            assert(a.x == here.x+expected[i]);
+            assert(std::fabs((here.y-a.y)-step*.8f)<.0001f);
+            assert(std::fabs((here.z-a.z)-step*.6f)<.0001f);
+        }
+        if(ok) assert(end.x == car.tested[first].x && end.y == car.tested[first].y &&
+                      end.z == car.tested[first].z);
+    }
+}
+""")
+
+    def test_live_host_reloads_human_slots_without_losing_or_doubling_bots(self):
+        source = (ROOT / "port/platform/renegade_match_bots.cpp").read_text()
+        begin = source.index("Session *Session::Host =")
+        end = source.index("SoldierGameObj *Session::Body", begin)
+        run_cpp(r"""
+#include <cassert>
+#include <climits>
+#include "renegade_match_bots.h"
+struct NetworkObjectClass { enum { MAX_CLIENT_COUNT = 128 }; };
+struct cNetwork { static bool I_Am_Server() { return true; } };
+struct cGameData {
+    int slots;
+    bool Is_Cnc() const { return true; }
+    bool Is_Skirmish() const { return false; }
+    int Get_Max_Players() const { return slots; }
+    bool Set_Max_Players(int n) { slots = n; return n >= 0 && n < 128; }
+};
+cGameData *PTheGameData;
+cGameData *The_Game() { return PTheGameData; }
+namespace RenegadeMatchBots {
+class Director {};
+""" + source[begin:end] + r"""
+}
+int main() {
+    using namespace RenegadeMatchBots;
+    cGameData preview{16};
+    for (int peers = 1; peers < 128; ++peers) {
+        for (int bots = 0; bots <= MaxExtra; ++bots) {
+            cGameData live{peers};
+            PTheGameData = &live;
+            Session session;
+            const bool fits = peers + bots < 128;
+            assert(session.Start(bots) == fits);
+            assert(live.slots == (fits ? peers + bots : peers));
+            assert(Session::Config_Limit(live) == peers);
+            assert(Session::Config_Limit(preview) == 16);
+            assert(Session::Roster_Limit(preview, 6) == 6);
+            if (!fits || bots == 0) {
+                assert(!Session::Active() && Session::Roster_Limit(live, 33) == 33);
+                continue;
+            }
+            for (int round = 0; round < 4; ++round) {
+                live.slots = Session::Roster_Limit(live, Session::Config_Limit(live));
+                assert(live.slots == peers + bots);
+            }
+            live.slots = Session::Roster_Limit(live, 1);
+            assert(live.slots == 1 + bots && Session::Config_Limit(live) == 1);
+            assert(Session::Roster_Limit(live, -1) == 1 + bots);
+            assert(Session::Roster_Limit(live, 0) == 1 + bots);
+            assert(Session::Roster_Limit(live, INT_MAX) == peers + bots);
+        }
+    }
+    assert(!Session::Active());
+}
+""")
+
     def test_only_new_rounds_from_the_same_bot_vehicle_and_seat_count(self):
         run_cpp(r"""
 #include <cassert>

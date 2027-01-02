@@ -12,7 +12,7 @@ remain in use. See [current evidence](../reports/MULTIPLAYER_COMPATIBILITY.md).
 
 ## Setting up a match
 
-These instructions describe **internal dev557**. The [public dev541 package](releases/A3.5-dev541.md) predates these controls. The [dev555 hardware report](../reports/DEV555_SHARED_BOTS.md) covers the first matches with the shared AI.
+These instructions describe **internal dev558**. The [public dev541 package](releases/A3.5-dev541.md) predates these controls. The [dev555 hardware report](../reports/DEV555_SHARED_BOTS.md) covers the first matches with the shared AI.
 
 1. For local play, open **Multiplayer Practice**. Set **Practice bots** with Left or Right and press Cross. After loading, use Left or Right to choose your team and Cross to confirm.
 2. To host, open **Multiplay LAN → Host Game**. From **Start Game**, press Down to reach **Bot Count**. Tap Left or Right to change it. Left from zero wraps to the maximum. Press Cross to return to **Start Game**.
@@ -23,7 +23,7 @@ The count is the number of extra players. **Zero** keeps the AI supplied by the 
 
 In [dev557](../reports/DEV557_BOT_DRIVERS.md), bots can change class, order vehicles and use them while moving. To order a vehicle they need credits, a working factory and access to a purchase terminal. The first harvester can keep the factory busy. Vehicles give friendly harvesters space to return to the refinery. Busy exits can still back up.
 
-**Known LAN issue in dev557.** After a map change the host can refuse a returning player with “game is full” even when human slots are free. Starting a fresh match restores the initial player limit.
+**Rejoining after a map change** works in the [dev558 PS TV host test](../reports/DEV558_LAN_AND_ACTIVITY.md). A Vita left Walls, waited for Field and joined again with eight bots still in the game. The host keeps the human limit in the server file. Increasing it beyond the slots allocated when you started the server requires a fresh match. On dev557, starting a fresh match also clears a false “game is full” after rotation.
 
 See [team radio commands](CONTROLS.md#team-commands-for-added-bots-in-dev556) and [TT script support](../reports/TT_PATCH_INTEGRATION.md). A TT-patched PC joined a [dev550 LAN test](../reports/DEV550_LAN_JOIN.md). Stock PC compatibility in both hosting directions still needs testing.
 

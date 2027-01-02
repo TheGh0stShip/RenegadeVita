@@ -1,5 +1,9 @@
 # Capability roadmap
 
+## January 2, 2027 UTC · Dev558
+
+The [PS TV rejoin test](DEV558_LAN_AND_ACTIVITY.md) passed after a complete two-map cycle with eight extra bots. Repeat it with the handheld hosting. For campaign performance, keep local loading pictures from running multiplayer updates and compare the M09 lift and M11 control room against dev558. Preserve texture processing, LAN discovery, replication and the original 30-second timer.
+
 ## January 2, 2027 UTC · Dev557
 
 The next multiplayer gate is a successful rejoin after the server reloads its options on a map change. Match the saved human limit to the network slots, preserve the added bot count and verify both hosting directions. Use the [Practice samples](DEV557_BOT_DRIVERS.md) for CPU comparisons. Keep the [campaign requirements](campaign/BETA_READINESS.md) in scope.

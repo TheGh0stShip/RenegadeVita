@@ -3969,6 +3969,24 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-bot-vehicle-seats.patch"
 test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "885e6628c38010f8d48b21f278a011a862f68a53d0df08fab78acee5a696952f"
 
+# Keep human slots in the C&C preset and extra players in the live roster.
+test "$(sha256sum "$rv_stage/commando/gdcnc.cpp" | cut -d' ' -f1)" = "49ecd340f878b375c858056ecc4166cbe5ee41356abcf897b8d05e0abd9b5915"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-bot-slot-reload.patch"
+test "$(sha256sum "$rv_stage/commando/gdcnc.cpp" | cut -d' ' -f1)" = "6d1fe5850b6b5c46856eb4674f172894dfe1e6844343628a1490258fa0d36a19"
+
+# Expose read-only timer state to the Vita development profiler.
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.h" | cut -d' ' -f1)" = "ee18c849c1a679c04d239321717d98ac4c8354f66f2b5e59a62b17852bff6456"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-activity-sampling.patch"
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.h" | cut -d' ' -f1)" = "5c1885f1503c1be453c419d5c1dbec821a58c8aebd7d61a529e0370fde6ca639"
+
+# Sample the original campaign visibility and wake decisions.
+test "$(sha256sum "$rv_stage/commando/messages.cpp" | cut -d' ' -f1)" = "cf0ffb7c70d53e08baf2d66c29b3c1d54e0e76a2a86624f1aa942b05a50c5498"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-activity-sampling.patch"
+test "$(sha256sum "$rv_stage/commando/messages.cpp" | cut -d' ' -f1)" = "a74f3f1a3a39c4ce72f4da2c07f67a2a37207a7b3797e4b46322b750b9ff26a8"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/commando/DlgMPTeamSelect.h" "$rv_stage/commando/dlgmpteamselect.h"

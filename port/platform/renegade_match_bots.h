@@ -1,6 +1,7 @@
 #ifndef RENEGADE_MATCH_BOTS_H
 #define RENEGADE_MATCH_BOTS_H
 
+class cGameData;
 class cPlayer;
 class DialogBaseClass;
 class Matrix3D;
@@ -22,6 +23,9 @@ public:
 
 	// Call once on the local host after WWNet reserves its human connections.
 	bool Start(int extra);
+	// The host preset counts human seats. The live scoreboard counts both.
+	static int Config_Limit(const cGameData &game);
+	static int Roster_Limit(const cGameData &game, int humans);
 	void Reset_Round();
 	static Session *Active() { return Host; }
 	bool Small_Roster() const { return Count < 8; }
@@ -39,6 +43,7 @@ private:
 	static Session *Host;
 	Director *Orders = nullptr;
 	int Count = 0;
+	int HumanSlots = 0;
 	float NextJoin = 0;
 	float NextOrder = 0;
 	float LastTick = 0;

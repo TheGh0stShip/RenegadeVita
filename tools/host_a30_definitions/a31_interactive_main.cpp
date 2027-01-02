@@ -2113,6 +2113,8 @@ static int Run_Session(int argc, char **argv)
 		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
 	const int local_bots = MatchBotProbe::Requested();
+	const bool bot_round_end = remote_server && getenv("A31_HOST_BOT_ROUND_END");
+	if (bot_round_end && (!remote_smoke || !local_bots)) return 2;
 	const bool bot_economy = local_bots && getenv("A31_HOST_BOT_ECONOMY");
 	const bool bot_multiple = local_bots && MatchBotProbe::Multiple_Targets();
 	if (bot_multiple && (!practice_soak || local_bots < 8)) return 2;
@@ -2593,7 +2595,7 @@ static int Run_Session(int argc, char **argv)
 				The_Game()->Set_Ip_Address(htonl(remote_endpoint.Address));
 				The_Game()->Set_Port(remote_port);
 				// Original one-slot C&C games permit play without an opposing human.
-				The_Game()->Set_Max_Players(1);
+				The_Game()->Set_Max_Players(bot_round_end ? 4 : 1);
 				The_Game()->Set_Map_Cycle(0, map_name);
 				// The optional economy fixture matches Practice. Normal
 				// loopback runs retain the LAN default of zero credits.
@@ -2601,6 +2603,11 @@ static int Run_Session(int argc, char **argv)
 					auto *cnc = The_Game()->As_Cnc();
 					if (!cnc) { passed = false; break; }
 					cnc->Set_Starting_Credits(400);
+				}
+				if (bot_round_end) {
+					// The LAN host dialog saves the human limit before starting WWNet.
+					The_Game()->Set_Time_Limit_Minutes(4);
+					The_Game()->Save_To_Server_Config();
 				}
 			}
 			_Force_Link_Soldier();
@@ -2949,7 +2956,7 @@ static int Run_Session(int argc, char **argv)
 				while (std::chrono::steady_clock::now() < deadline) {
 					A31_Interactive_Run_Simulation_Frame();
 					if (remote_purchase) purchase_probe.Tick(remote_server);
-					bot_probe.Tick(local_bots, remote_server, true);
+					bot_probe.Tick(local_bots, remote_server, true, bot_round_end ? 4 : 1);
 					PacketManager.Flush(true);
 					if (remote_client) {
 						received_player = remote_join.Poll() == A31ClientConnect::InGame;
@@ -3015,6 +3022,28 @@ static int Run_Session(int argc, char **argv)
 					Print("remote_public_chat_broadcast", received_broadcast);
 					Print("remote_team_chat_echo", received_team);
 					passed = passed && received_chat && received_broadcast && received_team;
+				}
+				if (bot_round_end && disconnected && passed) {
+					// Detect an actual reload. A skipped read would leave six minutes.
+					The_Game()->Set_Time_Limit_Minutes(6);
+					The_Game()->Game_Over_Processing();
+					auto limits_ok = [&]() {
+						return The_Game()->Get_Max_Players() == 4 + local_bots &&
+							cNetwork::PServerConnection->Get_Max_RHost() == 4 &&
+							cPlayerManager::Count() == local_bots;
+					};
+					passed = The_Game()->IsIntermission.Is_True() &&
+						The_Game()->Get_Time_Limit_Minutes() == 4 && limits_ok();
+					Print("round_end_slots", passed);
+					// Saving and loading again must never persist or double the bot count.
+					if (passed) {
+						The_Game()->Save_To_Server_Config();
+						cGameDataCnc validation;
+						validation.Load_From_Server_Config();
+						The_Game()->Load_From_Server_Config();
+						passed = validation.Get_Max_Players() == 4 && limits_ok();
+					}
+					Print("round_reload_slots", passed);
 				}
 				if (remote_server) Print("remote_server_observed_disconnect", disconnected);
 				Print(remote_server ? "remote_server_created_player" : "remote_client_replicated_star", received_player);

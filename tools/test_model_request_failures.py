@@ -21,7 +21,7 @@ def run(source):
         path = Path(folder) / "test.cpp"
         path.write_text(source, encoding="latin-1")
         subprocess.run(["g++", "-std=c++17", "-g", "-w", "-fsanitize=address,undefined",
-                        str(path), "-o", folder + "/test"], check=True)
+                        "-I", str(ROOT / "port/compatibility/include"), str(path), "-o", folder + "/test"], check=True)
         subprocess.run([folder + "/test"], check=True)
 
 
@@ -32,6 +32,9 @@ REQUEST = r"""
 #include <cstring>
 #include <string>
 #include <strings.h>
+#include "renegade_parsed_lod_files.h"
+static const int factory = 1;
+static auto _TheFileFactory = &factory;
 #include <vector>
 #define WWPROFILE(x)
 #define WWMEMLOG(x)
@@ -55,7 +58,14 @@ struct AssetStatusClass { static AssetStatusClass *Peek_Instance() { static Asse
 struct WW3DAssetManager {
 	bool WW3D_Load_On_Demand = true; PrototypeClass proto; std::string known; int loads = 0, good_from = 1000;
 	PrototypeClass *Find_Prototype(const char *n) { return known == n ? &proto : nullptr; }
-	bool Load_3D_Assets(const char *n) { if (n[0] == '.') return false; ++loads;
+	int parents = 0;
+	bool Load_3D_Assets(const char *n) {
+		if (n[0] == '.') {
+			++parents;
+			if (!strcmp(n,"..\\RIG_L1.w3d") && parents == 2) { known = "RIG_L1.B"; return true; }
+			return false;
+		}
+		++loads;
 		if (!strcmp(n, "late.w3d") && loads >= good_from) { known = "late"; return true; } return false; }
 	RenderObjClass *Create_Render_Obj_For_LOD(const char *name, StringClass *parsed_file);
 };
@@ -73,6 +83,39 @@ int main()
 	// Somebody else brought the object: it is found, whatever failed before.
 	assets.known = "e_19_Aflame1";
 	assert(assets.Create_Render_Obj_For_LOD("e_19_Aflame1", nullptr));
+	// Earlier successful dependency read, missing child and a parent-directory hit.
+	auto &files = RenegadeParsedLodFiles::Get();
+	files.Remember(&assets, _TheFileFactory, "RIG_L1.w3d");
+	assets.loads = assets.parents = 0;
+	StringClass parsed;
+	assert(!assets.Create_Render_Obj_For_LOD("RIG_L1.A", &parsed));
+	assert(assets.Create_Render_Obj_For_LOD("RIG_L1.B", &parsed));
+	assert(assets.loads == 0 && assets.parents == 2);
+	// Detached and non-hierarchical requests are not suppressed.
+	assert(!assets.Create_Render_Obj_For_LOD("RIG_L1.C", nullptr));
+	assert(!assets.Create_Render_Obj_For_LOD("RIG_L1", &parsed));
+	assert(assets.loads == 2);
+	files.Clear();
+	parsed.text.clear();
+	assert(!assets.Create_Render_Obj_For_LOD("RIG_L1.D", &parsed) && assets.loads == 3);
+	// Only exact bare model names from the same reader can hit.
+	for (const char *f : {"A_L1.w3d", "C_NOD_SNIPER_L1.w3d"}) {
+		files.Remember(&assets, &factory, f);
+		assert(files.Has(&assets, &factory, f));
+		assert(!files.Has(&assets, &files, f) && !files.Has(&files, &factory, f));
+	}
+	for (const char *f : {"", "C_NOD_SNIPER_L1.W3D", "..\\A_L1.w3d", "x/A_L1.w3d", "ANIM.w3d",
+			"TOO_LONG_FOOO_L2.w3d", "L1", "A_L0", "a_La.w3d", "a_L0.w3d.xyz"}) {
+		files.Remember(&assets, &factory, f);
+		assert(!files.Has(&assets, &factory, f));
+	}
+	for (int i = 0; i < 420; ++i) {
+		char name[20];
+		snprintf(name, sizeof(name), "RING%d_L1.w3d", i);
+		files.Remember(&assets, &factory, name);
+	}
+	assert(files.Has(&assets, &factory, "A_L1.w3d"));
+	assert(!files.Has(&assets, &factory, "RING419_L1.w3d"));
 }
 """
 

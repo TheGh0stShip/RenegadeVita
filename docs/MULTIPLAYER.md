@@ -12,7 +12,7 @@ remain in use. See [current evidence](../reports/MULTIPLAYER_COMPATIBILITY.md).
 
 ## Setting up a match
 
-These instructions describe **internal dev559**. The [public dev541 package](releases/A3.5-dev541.md) predates these controls. The [dev555 hardware report](../reports/DEV555_SHARED_BOTS.md) covers the first matches with the shared AI.
+These instructions describe [internal dev560](../reports/DEV560_MATCH_LOADING.md). The [public dev541 package](releases/A3.5-dev541.md) predates these controls. The [dev555 hardware report](../reports/DEV555_SHARED_BOTS.md) covers the first matches with the shared AI.
 
 1. For local play, open **Multiplayer Practice**. Set **Practice bots** with Left or Right and press Cross. After loading, use Left or Right to choose your team and Cross to confirm.
 2. To host, open **Multiplay LAN → Host Game**. From **Start Game**, press Down to reach **Bot Count**. Tap Left or Right to change it. Left from zero wraps to the maximum. Press Cross to return to **Start Game**.

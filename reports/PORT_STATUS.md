@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## January 2, 2027 UTC · Dev560
+
+[Dev560](DEV560_MATCH_LOADING.md) adds 23 TT event handlers and per-map model preparation. The Vita and PS TV completed two LAN sessions with eight bots. The second run isolated a 2.64-second stall in the client network update. Dev541 remains the public download.
+
 ## January 2, 2027 UTC · Dev559
 
 The internal [dev559 build](DEV559_CAMPAIGN_LOADING.md) raised the PS TV M09 lift from 18.21 FPS to a median 30.12 over the first 480 frames with the frame profiler off. M11 on Vita reached 31.31 FPS. Both still miss the beta p95 target. The PS TV left a Vita-hosted LAN match on Walls and rejoined on Field with eight bots.

@@ -232,6 +232,8 @@ EVENT_GROUPS = {
     "Weather": (6, "Custom Timer_Expired"),
     "Scene": (9, "Register_Auto_Save_Variables Created Timer_Expired Entered Killed Custom"),
     "Animation": (3, "Register_Auto_Save_Variables Custom"),
+    "Briefing": (12, "Created Custom"),
+    "Objective": (11, "Register_Auto_Save_Variables Created Entered Killed Poked Custom Timer_Expired"),
 }
 
 

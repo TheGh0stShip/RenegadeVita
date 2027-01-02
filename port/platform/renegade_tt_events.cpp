@@ -25,6 +25,17 @@ public:
 	}
 };
 
+// Timer parameters belong to the current, synchronous command on the game
+// thread. Keep the event's integer parameter at zero. No object address
+// crosses a save file or the network. Nested relays install their own scope.
+struct Countdown {
+	GameObject *from, *to;
+	int message, number;
+	float seconds;
+	bool repeat;
+};
+const Countdown *activeCountdown = nullptr;
+
 class EventScript : public ScriptImpClass {
 protected:
 	bool Accept(GameObject *actor, const char *field = "Player_Type")
@@ -35,15 +46,19 @@ protected:
 		return side == 2 || side == Commands->Get_Player_Type(actor);
 	}
 
-	void Send(GameObject *from, GameObject *to, int message, int data = 0, float delay = 0)
+	void Send(GameObject *from, GameObject *to, int message, int data = 0, float delay = 0,
+		const Countdown *request = nullptr)
 	{
 		// Immediate custom events are synchronous. Contain accidental cycles
 		// between map relays on the game thread without adding frame work.
 		static unsigned depth = 0;
 		if (!to || !std::isfinite(delay) || depth >= 32) return;
+		const auto *outer = activeCountdown;
+		activeCountdown = request;
 		++depth;
 		Commands->Send_Custom_Event(from, to, message, data, delay);
 		--depth;
+		activeCountdown = outer;
 	}
 
 	GameObject *Target(const char *field = "ID")
@@ -751,5 +766,242 @@ Binding<Animation> animationBindings[] = {
 		"Animation:string,Loop:int,Subobject:string,FirstFrame:float,LastFrame:float,Blended:int,Model:string,Message:int"},
 	{Animation::Kind::Toggle, "JFW_Enable_Disable_Animation_On_Custom",
 		"Animation:string,Subobject:string,FirstFrame:float,LastFrame:float,Blended:int,Enable:int,Disable:int"},
+};
+
+// The startup and message variants expose different field names from the
+// selectable triggers below. Preserve the map editor's field order and type
+// labels, including Position:int in the legacy location message.
+struct Briefing final : EventScript {
+	enum class Kind {
+		Startup, Status, Location, Unit, Details, Position, Complete, Help,
+		Mark, Clear, Icon, Reveal
+	};
+	const Kind kind;
+	explicit Briefing(Kind k) : kind(k) {}
+
+	void Created(GameObject *) override
+	{
+		if (kind == Kind::Startup)
+			Commands->Add_Objective(Get_Int_Parameter("ObjectiveID"), Get_Int_Parameter("ObjectiveType"),
+				OBJECTIVE_STATUS_HIDDEN, Get_Int_Parameter("ShortDescription"),
+				const_cast<char *>(Get_Parameter("Sound")), Get_Int_Parameter("LongDescription"));
+		else if (kind == Kind::Reveal)
+			Commands->Reveal_Map();
+	}
+
+	void Custom(GameObject *obj, int type, int, GameObject *) override
+	{
+		if (kind == Kind::Startup || kind == Kind::Reveal || type != Get_Int_Parameter("Message")) return;
+		switch (kind) {
+		case Kind::Complete:
+			Commands->Mission_Complete(Get_Int_Parameter("Success") != 0);
+			break;
+		case Kind::Help:
+			Commands->Set_HUD_Help_Text(Get_Int_Parameter("StringID"),
+				Vector3(Get_Int_Parameter("Red") / 255.0f, Get_Int_Parameter("Green") / 255.0f,
+					Get_Int_Parameter("Blue") / 255.0f));
+			break;
+		case Kind::Status:
+			Commands->Set_Objective_Status(Get_Int_Parameter("ObjectiveID"), Get_Int_Parameter("Status"));
+			break;
+		case Kind::Location:
+			Commands->Set_Objective_Radar_Blip(Get_Int_Parameter("ObjectiveID"), Get_Vector3_Parameter("Position"));
+			break;
+		case Kind::Unit:
+			if (auto *unit = Target())
+				Commands->Set_Objective_Radar_Blip_Object(Get_Int_Parameter("ObjectiveID"), unit);
+			break;
+		case Kind::Details:
+			Commands->Set_Objective_HUD_Info(Get_Int_Parameter("ObjectiveID"), Get_Float_Parameter("Priority"),
+				Get_Parameter("Texture"), Get_Int_Parameter("StringID"));
+			break;
+		case Kind::Position:
+			Commands->Set_Objective_HUD_Info_Position(Get_Int_Parameter("ObjectiveID"), Get_Float_Parameter("Priority"),
+				Get_Parameter("Texture"), Get_Int_Parameter("StringID"), Get_Vector3_Parameter("Position"));
+			break;
+		case Kind::Mark:
+			Commands->Add_Radar_Marker(Get_Int_Parameter("MarkerID"), Get_Vector3_Parameter("Position"),
+				Get_Int_Parameter("BlipShape"), Get_Int_Parameter("BlipColor"));
+			break;
+		case Kind::Clear:
+			Commands->Clear_Radar_Marker(Get_Int_Parameter("MarkerID"));
+			break;
+		case Kind::Icon:
+			Commands->Set_Obj_Radar_Blip_Color(obj, Get_Int_Parameter("BlipColor"));
+			Commands->Set_Obj_Radar_Blip_Shape(obj, Get_Int_Parameter("BlipShape"));
+			break;
+		case Kind::Startup: case Kind::Reveal:
+			break;
+		}
+	}
+};
+
+Binding<Briefing> briefingBindings[] = {
+	{Briefing::Kind::Startup, "JFW_Add_Objective_Startup",
+		"ObjectiveID:int,ObjectiveType:int,ShortDescription:int,Sound:string,LongDescription:int"},
+	{Briefing::Kind::Status, "JFW_Set_Objective_Status_Custom",
+		"Message:int,ObjectiveID:int,Status:int"},
+	{Briefing::Kind::Location, "JFW_Set_Objective_Radar_Blip_Custom",
+		"Message:int,ObjectiveID:int,Position:int"},
+	{Briefing::Kind::Unit, "JFW_Set_Objective_Radar_Blip_Object_Custom",
+		"Message:int,ObjectiveID:int,ID:int"},
+	{Briefing::Kind::Details, "JFW_Set_Objective_HUD_Info_Custom",
+		"Message:int,ObjectiveID:int,Priority:float,Texture:string,StringID:int"},
+	{Briefing::Kind::Position, "JFW_Set_Objective_HUD_Info_Position_Custom",
+		"Message:int,ObjectiveID:int,Priority:float,Texture:string,StringID:int,Position:vector3"},
+	{Briefing::Kind::Complete, "JFW_Mission_Complete_Custom",
+		"Message:int,Success:int"},
+	{Briefing::Kind::Help, "JFW_HUD_Help_Text",
+		"Message:int,StringID:int,Red:int,Green:int,Blue:int"},
+	{Briefing::Kind::Mark, "JFW_Add_Radar_Marker",
+		"Message:int,MarkerID:int,Position:vector3,BlipShape:int,BlipColor:int"},
+	{Briefing::Kind::Clear, "JFW_Clear_Radar_Marker",
+		"Message:int,MarkerID:int"},
+	{Briefing::Kind::Icon, "JFW_Set_Radar_Blip_State",
+		"Message:int,BlipColor:int,BlipShape:int"},
+	{Briefing::Kind::Reveal, "JFW_Reveal_Map",
+		""},
+};
+
+// JFW's selectable triggers use 0 creation, 1 zone entry, 2 death,
+// 3 custom message, 4 poke, and 5 timer expiration.
+struct Objective final : EventScript {
+	enum class Kind {
+		Add, Remove, Status, Change, Location, Unit, Details, Position, Count, Complete, Arm
+	};
+	const Kind kind;
+	explicit Objective(Kind k) : kind(k) {}
+
+	bool repeat = false;
+	float seconds = 0;
+	int number = 0;
+
+	void Register_Auto_Save_Variables() override
+	{
+		if (kind == Kind::Arm) return;
+		Auto_Save_Field(&repeat, 1);
+		Auto_Save_Field(&seconds, 2);
+		Auto_Save_Field(&number, 3);
+	}
+
+	void Created(GameObject *obj) override
+	{
+		if (Get_Int_Parameter("Type") == 0) Apply(obj);
+	}
+	void Entered(GameObject *obj, GameObject *actor) override
+	{
+		if (Get_Int_Parameter("Type") == 1 && Accept(actor, "TypeVal")) Apply(obj);
+	}
+	void Killed(GameObject *obj, GameObject *) override
+	{
+		if (Get_Int_Parameter("Type") == 2) Apply(obj);
+	}
+	void Poked(GameObject *obj, GameObject *) override
+	{
+		if (Get_Int_Parameter("Type") == 4) Apply(obj);
+	}
+
+	void Custom(GameObject *obj, int type, int data, GameObject *sender) override
+	{
+		const auto *request = activeCountdown;
+		if (kind != Kind::Arm && request && request->to == obj && request->from == sender &&
+			request->message == type && data == 0 && type == Get_Int_Parameter("Timer_Custom")) {
+			seconds = request->seconds;
+			number = request->number;
+			repeat = request->repeat;
+			Schedule(obj, seconds, number);
+		}
+		if (Get_Int_Parameter("Type") == 3 && type == Get_Int_Parameter("TypeVal")) Apply(obj);
+	}
+
+	void Timer_Expired(GameObject *obj, int id) override
+	{
+		if (kind == Kind::Arm || Get_Int_Parameter("Type") != 5 || id != Get_Int_Parameter("TypeVal")) return;
+		if (repeat) Schedule(obj, seconds, number);
+		Apply(obj);
+	}
+
+	void Apply(GameObject *obj)
+	{
+		switch (kind) {
+		case Kind::Arm: {
+			const auto delay = Get_Float_Parameter("Timer_Time");
+			auto *dest = Target("Timer_Object");
+			if (!dest || !std::isfinite(delay)) return;
+			const Countdown request{obj, dest, Get_Int_Parameter("Timer_Custom"),
+				Get_Int_Parameter("Timer_Number"), delay, Get_Int_Parameter("Repeat") != 0};
+			Send(obj, dest, request.message, 0, 0, &request);
+			return;
+		}
+		case Kind::Count:
+			Commands->Set_Num_Tertiary_Objectives(Get_Int_Parameter("Count"));
+			return;
+		case Kind::Complete:
+			Commands->Mission_Complete(Get_Int_Parameter("Won") != 0);
+			return;
+		default:
+			break;
+		}
+		const int objective = Get_Int_Parameter("Objective_Num");
+		switch (kind) {
+		case Kind::Add:
+			// The editor calls the initial status Unknown.
+			Commands->Add_Objective(objective, Get_Int_Parameter("Objective_Type"), Get_Int_Parameter("Unknown"),
+				Get_Int_Parameter("Title_ID"), const_cast<char *>(Get_Parameter("Sound_Name")),
+				Get_Int_Parameter("Description_ID"));
+			if (int trigger = Get_Int_Parameter("Trigger")) Send(obj, obj, trigger);
+			break;
+		case Kind::Remove:
+			Commands->Remove_Objective(objective);
+			break;
+		case Kind::Status:
+			Commands->Set_Objective_Status(objective, Get_Int_Parameter("Status"));
+			break;
+		case Kind::Change:
+			Commands->Change_Objective_Type(objective, Get_Int_Parameter("Objective_Type"));
+			break;
+		case Kind::Location:
+			Commands->Set_Objective_Radar_Blip(objective, Get_Vector3_Parameter("Pos"));
+			break;
+		case Kind::Unit:
+			if (auto *unit = Target("Object")) Commands->Set_Objective_Radar_Blip_Object(objective, unit);
+			break;
+		case Kind::Details:
+			Commands->Set_Objective_HUD_Info(objective, Get_Float_Parameter("Priority"),
+				Get_Parameter("Pog_File"), Get_Int_Parameter("Pog_Title_ID"));
+			break;
+		case Kind::Position:
+			Commands->Set_Objective_HUD_Info_Position(objective, Get_Float_Parameter("Priority"),
+				Get_Parameter("Pog_File"), Get_Int_Parameter("Pog_Title_ID"), Get_Vector3_Parameter("Position"));
+			break;
+		default:
+			break;
+		}
+	}
+};
+
+Binding<Objective> objectiveBindings[] = {
+	{Objective::Kind::Add, "JFW_Add_Objective",
+		"Type:int,TypeVal:int,Objective_Num:int,Objective_Type:int,Title_ID:int,Unknown:int,Sound_Name:string,Description_ID:int,Timer_Custom:int,Trigger:int"},
+	{Objective::Kind::Remove, "JFW_Remove_Objective",
+		"Type:int,TypeVal:int,Objective_Num:int,Timer_Custom:int"},
+	{Objective::Kind::Status, "JFW_Set_Objective_Status",
+		"Type:int,TypeVal:int,Objective_Num:int,Status:int,Timer_Custom:int"},
+	{Objective::Kind::Change, "JFW_Change_Objective_Type",
+		"Type:int,TypeVal:int,Objective_Num:int,Objective_Type:int,Timer_Custom:int"},
+	{Objective::Kind::Location, "JFW_Set_Objective_Radar_Blip",
+		"Type:int,TypeVal:int,Objective_Num:int,Pos:vector3,Timer_Custom:int"},
+	{Objective::Kind::Unit, "JFW_Set_Objective_Radar_Blip_Object",
+		"Type:int,TypeVal:int,Objective_Num:int,Object:int,Timer_Custom:int"},
+	{Objective::Kind::Details, "JFW_Set_Objective_HUD_Info",
+		"Type:int,TypeVal:int,Objective_Num:int,Priority:float,Pog_File:string,Pog_Title_ID:int,Timer_Custom:int"},
+	{Objective::Kind::Position, "JFW_Set_Objective_HUD_Info_Position",
+		"Type:int,TypeVal:int,Objective_Num:int,Priority:float,Pog_File:string,Pog_Title_ID:int,Position:vector3,Timer_Custom:int"},
+	{Objective::Kind::Count, "JFW_Set_Num_Tertary_Objectives",
+		"Type:int,TypeVal:int,Count:int,Timer_Custom:int"},
+	{Objective::Kind::Complete, "JFW_Mission_Complete",
+		"Type:int,TypeVal:int,Won:int,Timer_Custom:int"},
+	{Objective::Kind::Arm, "JFW_Start_Timer",
+		"Type:int,TypeVal:int,Timer_Object:int,Timer_Number:int,Timer_Time:float,Repeat:int,Timer_Custom:int"},
 };
 } // namespace

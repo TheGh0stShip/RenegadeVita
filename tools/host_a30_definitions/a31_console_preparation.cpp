@@ -85,6 +85,10 @@ void Host_Prepare_Level_As_Console(const char *archive, FileFactoryClass &root_f
 	const bool m13 = !strcasecmp(archive, "M13.mix");
 	AssetDependencyManager::Load_Level_Assets(archive);
 	Warm_Level_Cinematic_Preset_Models(presenter, archive, root_factory, nullptr);
+	if (!strncasecmp(archive, "C&C_", 4) || !strcasecmp(archive, "Skirmish00.mix")) {
+		Warm_Level_Soldier_Animations(presenter, archive, 0U, false);
+		return;
+	}
 	if (m13) {
 		Models(M13Models);
 		for (const char *name : M13Animations) {

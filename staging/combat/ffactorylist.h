@@ -63,7 +63,7 @@ public:
 	FileFactoryClass *Remove_FileFactory(void);
 
 	void	Set_Search_Start( const char *name );
-	void	Reset_Search_Start( void )					{ SearchStartIndex = 0; }
+	void	Reset_Search_Start( void );
 
 	void	Add_Temp_FileFactory( FileFactoryClass * factory );
 	FileFactoryClass * Remove_Temp_FileFactory( void );

@@ -86,7 +86,15 @@ class OriginalRegistryTests(unittest.TestCase):
     def test_group_contract_covers_unique_storage(self):
         groups = list(shared_factories())
         self.assertEqual(len({g.storage for g in groups}), len(groups))
-        self.assertEqual(sum(g.count for g in groups), 80)
+        self.assertEqual(sum(g.count for g in groups), 103)
+        by_name = {g.storage.split("::")[-1]: g for g in groups}
+        self.assertEqual(by_name["briefingBindings"].count, 12)
+        self.assertEqual(by_name["briefingBindings"].callbacks, {"Created", "Custom"})
+        objectives = by_name["objectiveBindings"]
+        self.assertEqual(objectives.count, 11)
+        self.assertEqual(objectives.callbacks,
+                         {"Register_Auto_Save_Variables", "Created", "Entered", "Killed",
+                          "Poked", "Custom", "Timer_Expired"})
         self.assertEqual({g.storage.split("::")[-1] for g in groups if g.stride == 16}, {"patrol", "rally"})
         self.assertTrue(all(g.callbacks and g.callbacks <= {s.partition("(")[0] for s in SLOTS} for g in groups))
 

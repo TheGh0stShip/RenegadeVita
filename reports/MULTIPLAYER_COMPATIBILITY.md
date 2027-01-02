@@ -1,5 +1,9 @@
 # Native multiplayer compatibility
 
+## January 2, 2027 UTC · Dev560
+
+[Dev560](DEV560_MATCH_LOADING.md) ran two PS TV hosted sessions with eight bots. The Vita left Walls and rejoined Field in one, and stayed through both rotations in the other. The browser returned after the host ended the match. Both devices exited cleanly and restored their original files. The profiled run still showed a 2.94-second stall. No new PC compatibility claim follows from these device tests.
+
 ## January 2, 2027 UTC · Dev559
 
 [Dev559](DEV559_CAMPAIGN_LOADING.md) covered Vita hosting and PS TV joining through the LAN browser. Both consoles counted two people and eight bots on Field and Walls. The PS TV left on Walls and rejoined on Field. Both engines quit cleanly. Both console directions have now passed across dev558 and dev559. Neither run included a PC.

@@ -222,6 +222,7 @@ int HandleID(GameObject *obj)
 }
 
 #include "tt_map_events_probe.h"
+#include "tt_objective_events_probe.h"
 
 // Drive actual callbacks and chunk IO, including a pending timer on a
 // restored instance where the engine intentionally skips Created().
@@ -430,7 +431,7 @@ int Run_Script_Autosave_Probe()
 	const int count = Get_Script_Count();
 	const int retail_factories = 1636;
 	const int map_points = 2;
-	const int tt_events = 79;
+	const int tt_events = 102;
 	Require(count == retail_factories + 1 + map_points + tt_events, "provider", "retail, tutorial and TT registrations");
 	std::set<std::string> names;
 	size_t fields = 0;
@@ -455,6 +456,7 @@ int Run_Script_Autosave_Probe()
 	CheckSoundResume(api);
 	CheckSpeechLines();
 	CheckMapEvents(api);
+	CheckObjectiveEvents(api);
 	std::puts("script_autosave.pc_and_legacy_enum_fields=23 PASS");
 	return 0;
 }

@@ -3987,6 +3987,22 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-activity-sampling.patch"
 test "$(sha256sum "$rv_stage/commando/messages.cpp" | cut -d' ' -f1)" = "a74f3f1a3a39c4ce72f4da2c07f67a2a37207a7b3797e4b46322b750b9ff26a8"
 
+# Preserve the provider field limit without copying each description.
+test "$(sha256sum "$rv_stage/scripts/scripts.cpp" | cut -d' ' -f1)" = "ce93256405ee6a6b44c536d889d54674c3f3d8634478617fa7583bac766133a6"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-named-fields.patch"
+test "$(sha256sum "$rv_stage/scripts/scripts.cpp" | cut -d' ' -f1)" = "c3a7086843f9c9ba03ada7529f87266a88744e713507232eecb016b91d63b5b7"
+
+# Reuse fully parsed detail files within one mounted archive search order.
+test "$(sha256sum "$rv_stage/combat/ffactorylist.h" | cut -d' ' -f1)" = "a045bf24b6c9f48e4c6ec6592a97caa428c3cb875f6ddd7bf1d21f0c5e28518b"
+test "$(sha256sum "$rv_stage/combat/ffactorylist.cpp" | cut -d' ' -f1)" = "4ac93966bab676cb850945cc4e25095cfc5b23b7bf19ce5178d78148857eb847"
+test "$(sha256sum "$rv_stage/ww3d2/assetmgr.cpp" | cut -d' ' -f1)" = "6bcd4f9c273b055161da4a9fd731a1f1b2f419d2dfda9622e69dd906b6cfc345"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a35-parsed-lod-files.patch"
+test "$(sha256sum "$rv_stage/combat/ffactorylist.h" | cut -d' ' -f1)" = "cda16cc994566404ca54c8c93e4f34d37905b098448f4b15ec33fe16f0f1d36b"
+test "$(sha256sum "$rv_stage/combat/ffactorylist.cpp" | cut -d' ' -f1)" = "27af0832c0981f775efbab4d952b17f82dc9f352c6ccde34916d5a3879ccdb9f"
+test "$(sha256sum "$rv_stage/ww3d2/assetmgr.cpp" | cut -d' ' -f1)" = "49e893d263053e9779f9955fc1d642f38903e9e3ef8510154f45ed67c86cbad1"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/commando/DlgMPTeamSelect.h" "$rv_stage/commando/dlgmpteamselect.h"

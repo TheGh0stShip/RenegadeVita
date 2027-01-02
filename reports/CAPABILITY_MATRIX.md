@@ -1,5 +1,9 @@
 # Capability matrix
 
+## January 2, 2027 UTC · Dev560
+
+[Dev560](DEV560_MATCH_LOADING.md) passed 84 host match rounds and two physical LAN sessions on Field and Walls. The native script provider links 1,741 factories. Of 2,090 TT core names, 117 match and 113 also match the parameter declaration. Console profiling still shows long frames during play.
+
 ## January 2, 2027 UTC · Dev559
 
 [Dev559](DEV559_CAMPAIGN_LOADING.md) separates campaign texture preparation from multiplayer updates. Three M09 starts on PS TV and three M11 starts on Vita exceeded 30 FPS. Both remain below the frame pacing target. A PS TV client rejoined a Vita host after rotation. This covers both console host directions across two builds.

@@ -61,6 +61,7 @@
 #include "a35_hidden_tour.h"
 #include "a35_first_frames.h"
 #include "a35_first_use_recorder.h"
+#include "a35_match_preparation.h"
 #include "a35_shared_files.h"
 #include "a35_script_presets.h"
 #include "a35_effect_pictures.h"
@@ -5931,6 +5932,26 @@ static void Warm_Recorded_First_Use(A31VitaLoadingPresenter &presenter, const ch
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
 }
 
+// Use the original HLOD loader only for maps that opened these files
+// during play. A stopped pass falls back to normal on-demand resolution.
+static void Warm_Match_Models(A31VitaLoadingPresenter &presenter, const char *archive)
+{
+	const unsigned map = A35MatchPreparation::Select(archive);
+	WW3DAssetManager *assets = WW3DAssetManager::Get_Instance();
+	if (!map || !assets) return;
+	const uint64_t start = sceKernelGetProcessTimeWide();
+	unsigned attempted = 0;
+	const auto result = A35MatchPreparation::Prepare(map, *assets,
+		[](const char *file) { return A35FirstUseRecorder::Get().Has(file); },
+		[&]() {
+			if (++attempted % 4U == 0U) presenter.Render_Original_Progress("match_models");
+			return sceKernelGetProcessTimeWide() - start < 2000000ULL && !Level_Preload_Memory_Floor_Reached();
+		});
+	A30_Vita_Log("A4 %s match models: named=%u present=%u loaded=%u missing=%u stopped=%u elapsed_us=%llu\n",
+		archive, result.named, result.present, result.loaded, result.missing, result.stopped ? 1U : 0U,
+		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+}
+
 // What earlier games on this console still had to read during this mission.
 static void Warm_Noted_First_Use(A31VitaLoadingPresenter &presenter, const char *label)
 {
@@ -6017,9 +6038,12 @@ static void Warm_Hud_Pictures(const char *label, const char *archive)
 		if (texture->Is_Initialized()) ++ready;
 		texture->Release_Ref();
 	};
-	const unsigned icons = For_Each_Hud_Picture([&](const char *name) { load(name, TextureClass::MIP_LEVELS_1); });
+	const auto flat = [&](const char *name) { load(name, TextureClass::MIP_LEVELS_1); };
+	const unsigned icons = For_Each_Hud_Picture(flat);
+	const unsigned match = A35MatchPreparation::Pictures(A35MatchPreparation::Select(archive), flat,
+		[&](const char *name) { load(name, TextureClass::MIP_LEVELS_ALL); });
 	const unsigned weather = For_Each_Weather_Picture(archive, load);
-	A30_Vita_Log("A4 %s HUD pictures: named=%u weather=%u ready=%u elapsed_us=%llu\n", label, icons,
+	A30_Vita_Log("A4 %s HUD pictures: named=%u weather=%u ready=%u elapsed_us=%llu\n", label, icons + match,
 		weather, ready, static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
 }
 
@@ -6486,6 +6510,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			campaign && !tutorial);
 		if (campaign || tutorial_mode != 0U) Warm_Campaign_First_Use(presenter, label);
 		if (campaign || tutorial_mode != 0U) Warm_Recorded_First_Use(presenter, label, archive);
+		else Warm_Match_Models(presenter, archive);
 		Warm_Noted_First_Use(presenter, label);
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		if (campaign && !tutorial && fresh_campaign && !Level_Preload_Memory_Floor_Reached()) {

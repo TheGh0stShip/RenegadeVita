@@ -3,6 +3,9 @@
 // frame of play runs. tools/test_play_storage.py turns positions into names.
 #pragma once
 #include "a35_shared_files.h"
+#include "a35_match_preparation.h"
+#include "gameobjmanager.h"
+#include "crandom.h"
 #include "a35_game_random.h"
 #include "a31_console_preparation.h"
 #include "a35_effect_pictures.h"
@@ -17,6 +20,7 @@
 
 class HostSharedFiles {
 	inline static std::set<std::pair<std::string, int> > opened;
+	inline static unsigned long opens = 0U;
 	inline static pthread_t game;
 	inline static std::atomic<bool> playing{false};
 	inline static unsigned long frame = 0U;
@@ -43,6 +47,8 @@ class HostSharedFiles {
 		const auto flat = [&](const char *name) { load(name, TextureClass::MIP_LEVELS_1); };
 		For_Each_Objective_Marker(level, flat);
 		For_Each_Hud_Picture(flat);
+		A35MatchPreparation::Pictures(A35MatchPreparation::Select(level), flat,
+			[&](const char *name) { load(name, TextureClass::MIP_LEVELS_ALL); });
 		For_Each_Weather_Picture(level, load);
 		unsigned effects = 0U;
 		For_Each_Effect_Picture([&](TextureClass &texture) { effects += !texture.Is_Initialized(); texture.Init(); });
@@ -73,6 +79,7 @@ class HostSharedFiles {
 	static void Opened(const char *archive, int start, int length)
 	{
 		if (!playing || !pthread_equal(pthread_self(), game)) return;
+		++opens;
 		if (opened.insert({ archive, start }).second)
 			printf("a31.play_storage frame=%lu archive=%s start=%d length=%d\n", frame, archive, start, length);
 	}
@@ -99,6 +106,20 @@ public:
 		const A35KeepGameRandom keep_random;	// as on the console
 		const unsigned texts = A35LevelTexts::Get().Prepare(*_TheFileFactory, root_factory, level);
 		Host_Prepare_Level_As_Console(level, root_factory);
+		if (const unsigned map = A35MatchPreparation::Select(level)) {
+			auto *assets = WW3DAssetManager::Get_Instance();
+			if (!assets) return false;
+			const auto random = [] { return std::string(reinterpret_cast<const char *>(&FreeRandom), sizeof(FreeRandom)); };
+			const std::string before = random();
+			const int objects = GameObjManager::Get_Game_Obj_List()->Get_Count();
+			const auto result = A35MatchPreparation::Prepare(map, *assets,
+				[](const char *file) { return A35FirstUseRecorder::Get().Has(file); },
+				[] { return true; });
+			const bool same = random() == before && objects == GameObjManager::Get_Game_Obj_List()->Get_Count();
+			printf("a31.match_preparation map=%s named=%u present=%u loaded=%u missing=%u random_and_objects_unchanged=%d\n",
+				level, result.named, result.present, result.loaded, result.missing, int(same));
+			if (!same) return false;
+		}
 		const A35SharedFiles::Prepared listed = A35SharedFiles::Get().Load_Listed([] { return true; });
 		for (const char *file : listed.rejected)
 			if (file) printf("a31.shared_rejected map=%s file=%.96s\n", level, file);
@@ -113,12 +134,21 @@ public:
 
 	static void Playing(bool on, unsigned long now = 0U)
 	{
+		if (!on && playing) {
+			Report_Pictures(); // include the last partial sampling interval
+			printf("a31.play_trace members=%zu opens=%lu\n", opened.size(), opens);
+		}
 		frame = now;
 		const bool begins = on && !playing;
 		if (on && !begins && now % 16U != 0U) return;	// often enough for the pictures
 		playing = false;
 		if (!Wanted()) return;
-		if (begins) drawn.clear();
+		if (begins) {
+			// An offset seen last round can stall this round again.
+			opened.clear();
+			opens = 0U;
+			drawn.clear();
+		}
 		playing = on && !begins;
 		Report_Pictures();
 		playing = on;

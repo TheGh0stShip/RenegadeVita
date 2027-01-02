@@ -1,13 +1,14 @@
 # Tiberian Technologies patch integration
 
-## January 2, 2027 · Scripts 4.8 Update 4 on dev556
+## January 2, 2027 · Scripts 4.8 Update 4 on dev560
 
 The port can join some TT sessions. A server can run scripts that never execute on a connecting Vita. Hosting that map locally is a separate test.
 
 ### What the native build supports
 
 * **Multiplayer Practice** and **Multiplay LAN** use the same match AI. The host assigns roles, buys upgrades through the original purchase system, coordinates repairs and responds to team radio. Map authors can use `MS_AI_Rally_Point` and `MS_AI_Patrol_Point` to guide groups. Host tests supply those points because the 27 maps we checked have none. The remaining MS_AI controller and objective scripts still need work.
-* The original provider recognizes 78 additional JFW event scripts and `JFW_Cinematic`. Host tests call the event handlers through a recording command table. The original cinematic player resumes a paused scene and accepts one start signal after reload. Rendered scenes, audio delivery to other clients and complete behavior on custom maps require more testing.
+* The original provider recognizes 101 additional JFW event scripts and `JFW_Cinematic`. Host tests call the event handlers through a recording command table. The original cinematic player resumes a paused scene and accepts one start signal after reload. Rendered scenes, audio delivery to other clients and complete behavior on custom maps require more testing.
+* Dev560 adds 12 startup and message handlers and 11 selectable triggers for objectives, map reveal, HUD text, radar and mission results. The [host fixture](../tools/host_a30_definitions/tt_objective_events_probe.h) checks their commands and saved timer fields. A local `JFW_Start_Timer` event carries its settings only through the original synchronous callback. A delayed or remote event cannot recreate those settings. Custom-map behavior on consoles remains unverified.
 * The client accepts TT team visibility values 0, 1 and 2. We inferred the team rule from TT's public enum. Team hiding stays independent of animation and script visibility. Unknown visibility values still fail preflight. Radar shapes 5 through 12 use the stationary marker until matching artwork is available.
 * TTFS mounts the winning copy of a repeated archive once. A nested MIX member can use a relative folder. The loose cache remains flat. Retail mount order stays intact. Bad member ranges are rejected. Tests cover seek, priority, remount, malformed records and the aggregate index limit.
 
@@ -15,14 +16,14 @@ Tiberian Technologies publishes [Scripts 4.8 Update 4, revision 9000](https://ww
 
 ### What the counts measure
 
-| Check | Before dev556 | Dev556 |
-| --- | ---: | ---: |
-| Names in the linked host script provider | 1,637 | 1,718 |
-| Unique names also registered by the TT core project | 13 | 94 |
-| Identical parameter descriptions | 9 | 90 |
-| Differences limited to separator spacing | 2 | 2 |
-| Other parameter differences | 2 | 2 |
-| Unique TT core names without a local match | 2,077 | 1,996 |
+| Check | Before dev556 | Dev556 | Dev560 |
+| --- | ---: | ---: | ---: |
+| Names in the linked host script provider | 1,637 | 1,718 | 1,741 |
+| Unique names also registered by the TT core project | 13 | 94 | 117 |
+| Identical parameter descriptions | 9 | 90 | 113 |
+| Differences limited to separator spacing | 2 | 2 | 2 |
+| Other parameter differences | 2 | 2 | 2 |
+| Unique TT core names without a local match | 2,077 | 1,996 | 1,973 |
 
 The two unresolved parameter differences are `M00_Advanced_Guard_Tower` and `M00_Nod_Obelisk_CnC`. A shared name may still hide a difference in gameplay. Names absent from the registry include scripts for other game modes and custom maps.
 

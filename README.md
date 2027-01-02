@@ -69,7 +69,8 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 
 | Build | What we verified |
 | --- | --- |
-| [Dev559 · Internal testing](reports/DEV559_CAMPAIGN_LOADING.md) | The M09 lift on PS TV improved from 18.21 to 30.12 FPS over the first 480 frames. A PS TV rejoined a Vita host after two map changes with eight bots. |
+| [Dev560 · Internal testing](reports/DEV560_MATCH_LOADING.md) | Two consoles completed Field → Walls → Field with eight bots. The native provider adds 23 TT script handlers. Long pauses during LAN play are still under investigation. |
+| [Dev559 · Campaign loading](reports/DEV559_CAMPAIGN_LOADING.md) | The M09 lift on PS TV improved from 18.21 to 30.12 FPS over the first 480 frames. A PS TV rejoined a Vita host after two map changes with eight bots. |
 | [Dev558 · PS TV host](reports/DEV558_LAN_AND_ACTIVITY.md) | A Vita rejoined a PS TV host with eight bots after Field → Walls → Field. Campaign testing traced a slowdown on the M09 lift to repeated loading updates. |
 | [Dev557 · Bot drivers](reports/DEV557_BOT_DRIVERS.md) | Bots on both teams fired from vehicles in Practice on Vita and PSTV. With eight extra players, the profiled averages were 31.5 and 27.3 FPS respectively. Traffic and slow frames still need work. |
 | [Dev556 · Paths and team play](reports/DEV556_MATCHES_AND_PATHS.md) | Both consoles entered Practice with 0, 8 and 24 added players. The [TT inventory](reports/TT_PATCH_INTEGRATION.md) covers 2,090 names. |

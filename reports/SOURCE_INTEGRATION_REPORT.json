@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev559",
+  "milestone": "A3.5-dev560",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -714,7 +714,7 @@
     "port/platform/renegade_movie_subtitles.cpp"
   ],
   "sdk_framebuffer_helper_files": 1,
-  "compatibility_headers": 96,
+  "compatibility_headers": 98,
   "compatibility_header_paths": [
     "port/compatibility/include/DialogControl.h",
     "port/compatibility/include/GameMode.h",
@@ -777,12 +777,14 @@
     "port/compatibility/include/renegade_mesh_ray_group.h",
     "port/compatibility/include/renegade_name_index.h",
     "port/compatibility/include/renegade_optional_network_modes.h",
+    "port/compatibility/include/renegade_parsed_lod_files.h",
     "port/compatibility/include/renegade_path_clock.h",
     "port/compatibility/include/renegade_path_width_cache.h",
     "port/compatibility/include/renegade_pickup_candidates.h",
     "port/compatibility/include/renegade_pose_samples.h",
     "port/compatibility/include/renegade_practice_sight.h",
     "port/compatibility/include/renegade_script_call_defaults.h",
+    "port/compatibility/include/renegade_script_parameter_index.h",
     "port/compatibility/include/renegade_script_pointer_exchange.h",
     "port/compatibility/include/renegade_server_config.h",
     "port/compatibility/include/renegade_sight_candidates.h",
@@ -813,8 +815,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 1000,
-  "mechanically_patched_upstream_files": 1369,
+  "patch_count": 1002,
+  "mechanically_patched_upstream_files": 1373,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1929,6 +1931,7 @@
     "patch-target/scripts-m09-evacuation-zone.patch/combat/scriptzone.h",
     "patch-target/scripts-m09-evacuation-zone.patch/scripts/Mission09.cpp",
     "patch-target/scripts-m10-airstrip-briefing.patch/Mission10.cpp",
+    "patch-target/scripts-named-fields.patch/scripts/scripts.cpp",
     "patch-target/scripts-wwmath-float-layout.patch/scripts/wwmath.h",
     "patch-target/translatedb-voice-selection.patch/combat/objectivesviewer.cpp",
     "patch-target/translatedb-voice-selection.patch/wwtranslatedb/stringtwiddler.cpp",
@@ -1951,6 +1954,9 @@
     "patch-target/ww3d-decal-material-runs.patch/ww3d2/decalmsh.cpp",
     "patch-target/ww3d-gdi-transport-base.patch/ww3d2/hrawanim.cpp",
     "patch-target/ww3d-hlod-bounds.patch/ww3d2/hlod.cpp",
+    "patch-target/ww3d2-a35-parsed-lod-files.patch/combat/ffactorylist.cpp",
+    "patch-target/ww3d2-a35-parsed-lod-files.patch/combat/ffactorylist.h",
+    "patch-target/ww3d2-a35-parsed-lod-files.patch/ww3d2/assetmgr.cpp",
     "patch-target/ww3d2-a35-unused-instance-templates.patch/ww3d2/agg_def.cpp",
     "patch-target/ww3d2-a35-unused-instance-templates.patch/ww3d2/hlod.cpp",
     "patch-target/ww3d2-a39-marked-light-map-missing.patch/ww3d2/meshmdlio.cpp",
@@ -12270,6 +12276,26 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "commando/messages.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-named-fields.patch",
+      "stage_directory": "",
+      "sha256": "7454c9cf80e6304a4881aae198b794255951417317db7ac15629b1cf10b13ffb",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/scripts.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-parsed-lod-files.patch",
+      "stage_directory": "",
+      "sha256": "5dd3947830731bc1ea82405e26fe227cccaf530af61ebec426407e36f6f8c116",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/ffactorylist.h",
+        "combat/ffactorylist.cpp",
+        "ww3d2/assetmgr.cpp"
       ]
     }
   ],

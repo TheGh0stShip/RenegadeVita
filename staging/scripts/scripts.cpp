@@ -36,7 +36,7 @@
 #include "scripts.h"
 #include "scriptfactory.h"
 #include "dprint.h"
-#include "strtrim.h"
+#include "renegade_script_parameter_index.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -525,43 +525,8 @@ Vector3 ScriptImpClass::Get_Vector3_Parameter(const char* parameterName)
 
 int ScriptImpClass::Get_Parameter_Index(const char* parameterName)
 {
-	const char* paramDesc = mFactory->GetParamDescription();
-
-	// Make copy of parameter description string to work with.
-	char string[512];
-	strncpy(string, paramDesc, (sizeof(string) - 1));
-	string[sizeof(string)-1] = '\0';
-
-	// Search for the specified parameter
-	int index = 0;
-	char * param_ptr = string;
-	while ( *param_ptr ) {
-		// Find where this parameter ends
-		char * next = param_ptr;
-		while ( *next && *next != ',' ) next++;
-		if ( *next ) *next++ = 0;
-
-		// Strip the name portion from the parameter definition
-		char* tokenEnd = strpbrk(param_ptr, "=:\n");
-
-		if (tokenEnd != NULL) {
-			*tokenEnd = '\0';
-		}
-
-		// Check for specified parameter
-		strtrim(param_ptr);
-
-		if (stricmp(param_ptr, parameterName) == 0) {
-			return index;
-		}
-
-		// Advance to next parameter definition
-		index++;
-
-		param_ptr = next;
-	}
-
-	return -1;
+	// Keep the provider's 511-byte view, including a partial final name.
+	return Renegade_Parameter_Index(mFactory->GetParamDescription(), parameterName);
 }
 
 

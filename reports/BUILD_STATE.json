@@ -1,4 +1,121 @@
 {
+  "dev560_match_loading_20270102": {
+    "build": "A3.5-dev560",
+    "report": "reports/DEV560_MATCH_LOADING.md",
+    "status": "Internal alpha. Host model preparation passed. Two LAN sessions confirmed rotation, exit and restore. Network and model stalls remain open.",
+    "public_release": "A3.5-dev541",
+    "vpk_sha256": "3d6be5330c8d7fe381e6fea7a4388c6bfe406ff84feabe2af98ee417186fd8ce",
+    "self_sha256": "c4ec25f323ae4bba1b89901e35c2dd095f403fd332c48e28cd50afc50a716e0b",
+    "elf_sha256": "70d0f63d5de39fdab7e5539d9e304c8b61def9a3fb710c44d55c6ad98454b3bb",
+    "vpk_bytes": 7044584,
+    "ffp_gxp_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
+    "patch_registry_sha256": "736b42dbefe4a318807b127771eb7e996676089df4897d51bb64c54a474b1359",
+    "checks": {
+      "identity": 19,
+      "vita3k_installed_files": 7,
+      "host_tests": 2547,
+      "host_modules": 468,
+      "asan_ubsan": 84,
+      "tsan": 5,
+      "script_factories": 1741,
+      "autosave_fields": 2423
+    },
+    "tt_core": {
+      "distinct": 2090,
+      "native_names": 117,
+      "same_parameters": 113,
+      "missing": 1973
+    },
+    "host_match": {
+      "maps": 14,
+      "bots": [
+        8,
+        12,
+        24
+      ],
+      "rounds": 84,
+      "matching_observations": 9044,
+      "first_model_reads": [
+        687,
+        0
+      ],
+      "first_dds_reads": [
+        203,
+        0
+      ]
+    },
+    "lan": {
+      "host": "PS TV",
+      "client": "Vita",
+      "bots": 8,
+      "maps": [
+        "Field",
+        "Walls",
+        "Field"
+      ],
+      "L01": {
+        "pstv": {
+          "sha256": "3b74323e27ac303261e437ac184fff04219e388b259d55a1158adda3477a9c94",
+          "restored": 23,
+          "clean": true,
+          "released_taps": 26,
+          "joint_roster_samples": [
+            46,
+            41,
+            13
+          ],
+          "frames_with_backend_error": 0
+        },
+        "handheld": {
+          "sha256": "db001623293db982d8a13e7e403f1a7c06077882cfef33f0cb75aaea7a763bdb",
+          "restored": 29,
+          "clean": true,
+          "released_taps": 47,
+          "joint_roster_samples": [
+            47,
+            36,
+            4
+          ],
+          "frames_with_backend_error": 0
+        }
+      },
+      "L02": {
+        "pstv": {
+          "sha256": "1e66d3b98d8986df89b4beefc7b1e0825c36c15be8fad97e153cce2dad9e279c",
+          "restored": 23,
+          "clean": true,
+          "released_taps": 26,
+          "joint_roster_samples": [
+            45,
+            51,
+            34
+          ],
+          "frames_with_backend_error": 0
+        },
+        "handheld": {
+          "sha256": "bf5a4394ddc67de95884d60ba791d30bb3510a1243e7ff1a6dc487b47fab44f5",
+          "restored": 29,
+          "clean": true,
+          "released_taps": 24,
+          "joint_roster_samples": [
+            47,
+            51,
+            23
+          ],
+          "frames_with_backend_error": 0
+        }
+      },
+      "L02_profiled_vita": {
+        "frame": 31903,
+        "total_us": 2940339,
+        "network_us": 2642375,
+        "direct_streams_added": 67,
+        "reads": 832,
+        "seeks": 899,
+        "detailed_lines_suppressed": 2969
+      }
+    }
+  },
   "dev559_campaign_loading_20270102": {
     "build": "A3.5-dev559",
     "report": "reports/DEV559_CAMPAIGN_LOADING.md",

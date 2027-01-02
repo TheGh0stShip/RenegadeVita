@@ -36,6 +36,9 @@
 
 #include "ffactorylist.h"
 #include "wwfile.h"
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_parsed_lod_files.h"
+#endif
 
 
 FileFactoryListClass * FileFactoryListClass::Instance = NULL;
@@ -53,6 +56,9 @@ FileFactoryListClass::FileFactoryListClass( void ) :
 
 FileFactoryListClass::~FileFactoryListClass( void )
 {
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+	RenegadeParsedLodFiles::Get().Clear();
+#endif
 	WWASSERT( Instance == this );
 	Instance = NULL;
 }
@@ -121,12 +127,18 @@ FileFactoryClass *FileFactoryListClass::Remove_FileFactory(void)
 
 void	FileFactoryListClass::Add_Temp_FileFactory( FileFactoryClass * factory )
 {
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+	RenegadeParsedLodFiles::Get().Clear();
+#endif
 	WWASSERT( TempFactory == NULL );
 	TempFactory = factory;
 }
 
 FileFactoryClass * FileFactoryListClass::Remove_Temp_FileFactory( void )
 {
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+	RenegadeParsedLodFiles::Get().Clear();
+#endif
 	FileFactoryClass * factory = TempFactory;
 	TempFactory = NULL;
 	return factory;
@@ -200,9 +212,17 @@ void FileFactoryListClass::Return_File( FileClass *file )
 }
 
 
+void FileFactoryListClass::Reset_Search_Start( void )
+{
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+	RenegadeParsedLodFiles::Get().Clear();
+#endif
+	SearchStartIndex = 0;
+}
+
 void FileFactoryListClass::Set_Search_Start( const char *name )
 {
-	SearchStartIndex = 0;
+	Reset_Search_Start();
 
 	//
 	//	Try to find which mix file we should start searching from...

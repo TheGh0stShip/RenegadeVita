@@ -1,0 +1,55 @@
+--- a/combat/ffactorylist.h
++++ b/combat/ffactorylist.h
+@@ -66 +66 @@
+-	void	Reset_Search_Start( void )					{ SearchStartIndex = 0; }
++	void	Reset_Search_Start( void );
+--- a/combat/ffactorylist.cpp
++++ b/combat/ffactorylist.cpp
+@@ -38,0 +39,3 @@
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++#include "renegade_parsed_lod_files.h"
++#endif
+@@ -55,0 +59,3 @@
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++	RenegadeParsedLodFiles::Get().Clear();
++#endif
+@@ -123,0 +130,3 @@
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++	RenegadeParsedLodFiles::Get().Clear();
++#endif
+@@ -129,0 +139,3 @@
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++	RenegadeParsedLodFiles::Get().Clear();
++#endif
+@@ -202,0 +215,8 @@
++void FileFactoryListClass::Reset_Search_Start( void )
++{
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++	RenegadeParsedLodFiles::Get().Clear();
++#endif
++	SearchStartIndex = 0;
++}
++
+@@ -205 +225 @@
+-	SearchStartIndex = 0;
++	Reset_Search_Start();
+--- a/ww3d2/assetmgr.cpp
++++ b/ww3d2/assetmgr.cpp
+@@ -132,0 +133 @@
++#include "renegade_parsed_lod_files.h"
+@@ -461,0 +463 @@
++	RenegadeParsedLodFiles::Get().Clear();
+@@ -542,0 +545,3 @@
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++			if (result) RenegadeParsedLodFiles::Get().Remember(this, _TheFileFactory, filename);
++#endif
+@@ -758,0 +764,5 @@
++#endif
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++		// As for a sibling loaded in this loop, still try the parent directory.
++		if (mesh_name && parsed_file && RenegadeParsedLodFiles::Get().Has(this, _TheFileFactory, filename))
++			*parsed_file = filename;
+@@ -1546,0 +1557,3 @@
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++	RenegadeParsedLodFiles::Get().Clear();
++#endif

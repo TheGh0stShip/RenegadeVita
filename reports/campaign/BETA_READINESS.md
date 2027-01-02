@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2027-01-02
 
+[Dev560](../DEV560_MATCH_LOADING.md) adds 23 native TT event handlers and isolates two LAN stalls. Neither the 84 host match rounds nor two LAN hardware sessions extend campaign coverage. Keep the dev559 campaign figures and their remaining performance and content checks.
+
 [Dev559](../DEV559_CAMPAIGN_LOADING.md) reached 30.12 FPS on the PS TV lift and 31.31 FPS on Vita M11, taking the median of three starts with the frame profiler off. Frame pacing still fails on both. The PS TV rejoined a Vita host with eight bots after a map rotation. The two console host directions passed on separate builds.
 
 [Dev558](../DEV558_LAN_AND_ACTIVITY.md) passed one host direction for the LAN rejoin. The M09 lift on PS TV measured 74.71 ms at p95 and 81.47 ms at p99. The M11 control room on Vita measured 41.50 and 44.31 ms respectively. The campaign frame-time gate remains open. These are single checkpoint runs with the frame profiler on.

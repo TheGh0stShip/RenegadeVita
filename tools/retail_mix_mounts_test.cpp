@@ -1,6 +1,7 @@
 // Non-play fixture: real original MIX/list owners with rooted synthetic data.
 #include "renegade_retail_mix_mounts.h"
 #include "renegade_file_factory.h"
+#include "renegade_parsed_lod_files.h"
 #include "wwfile.h"
 #include <stdlib.h>
 #include <initializer_list>
@@ -106,20 +107,38 @@ int main(int argc, char **argv)
 			Expect(list, "tutorial.txt", "tutorial");
 			Expect(list, "cross_mission.txt", "other mission");
 			Expect(list, "shared.txt", "global");
+			auto &files = RenegadeParsedLodFiles::Get();
+			const auto remember = [&] {
+				files.Remember(&root, &list, "RIG_L1.w3d");
+				CHECK(files.Has(&root, &list, "RIG_L1.w3d"));
+			};
+			const auto invalidated = [&] { CHECK(!files.Has(&root, &list, "RIG_L1.w3d")); };
+			remember();
 			list.Set_Search_Start("m09.MIX");
+			invalidated();
 			Expect(list, "shared.txt", "m09");
+			remember();
 			list.Add_Temp_FileFactory(&temp);
+			invalidated();
 			Expect(list, "shared.txt", "network");
+			remember();
 			CHECK(list.Remove_Temp_FileFactory() == &temp);
+			invalidated();
 			Expect(list, "shared.txt", "m09");
+			remember();
 			list.Reset_Search_Start();
+			invalidated();
 			Expect(list, "shared.txt", "global");
 			// Existing selected-map/round ownership is a separate original index.
 			MixFileFactoryClass selected("Data\\M09.mix", &root);
+			remember();
 			list.Add_FileFactory(&selected, "M09.mix");
+			invalidated();
 			list.Set_Search_Start("M09.mix");
 			Expect(list, "shared.txt", "m09");
+			remember();
 			list.Remove_FileFactory(&selected);
+			invalidated();
 			list.Set_Search_Start("M09.mix");
 			Expect(list, "shared.txt", "m09");
 		}

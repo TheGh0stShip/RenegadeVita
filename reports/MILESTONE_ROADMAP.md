@@ -1,5 +1,9 @@
 # Capability roadmap
 
+## January 2, 2027 UTC · Dev560
+
+[Dev560](DEV560_MATCH_LOADING.md) isolated a network update that paused play for seconds. Time the original file check under the loading screen, test the detail loader on ARM, then compare decoded sound preparation and map transitions. Keep the M11 rendering and full campaign checks open.
+
 ## January 2, 2027 UTC · Dev559
 
 [Campaign loading and LAN rejoin](DEV559_CAMPAIGN_LOADING.md) passed the fixed hardware checks. Next, isolate M11 drawing costs and the roughly 200 ms in-play stalls on Field. Verify the improvements on moving routes and repeat the LAN matrix with retail PC clients.

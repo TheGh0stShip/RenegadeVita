@@ -1,5 +1,9 @@
 # Known gaps
 
+## January 2, 2027 UTC · Dev560
+
+[Dev560](DEV560_MATCH_LOADING.md) still shows two distinct LAN stalls. Repeated reads totaling 827,152 bytes coincide with a 191–192 ms frame. Another 67-file burst coincides with a 2.94-second frame including 2.64 seconds of client networking. The host model trace alone overstates coverage on hardware. Of the TT core names, 1,973 remain missing.
+
 ## January 2, 2027 UTC · Dev559
 
 [Dev559](DEV559_CAMPAIGN_LOADING.md) improved M09 on PS TV, but the three p95 samples still ranged from 34.54 to 35.59 ms. M11 on Vita measured 37.85–38.29 ms. Both exceed the 33.33 ms goal. Field had isolated 193–200 ms stalls during play. The GDI terminal appeared close on Walls. The earlier dark view at a different Nod terminal and unmodified PC rejoin remain open.

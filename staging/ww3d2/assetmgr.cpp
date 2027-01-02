@@ -130,6 +130,7 @@ WW3DAssetManager *		WW3DAssetManager::TheInstance = NULL;
 static NullPrototypeClass _NullPrototype;
 
 #if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_parsed_lod_files.h"
 // A successfully parsed W3D can lack the requested child prototype. Keep
 // those names until Free_Assets; Find_Prototype still runs on every request.
 static DynamicVectorClass<StringClass> s_unresolved_loaded_prototypes;
@@ -459,6 +460,7 @@ void WW3DAssetManager::Free_Assets(void)
 #if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
 	s_unresolved_loaded_prototypes.Delete_All();
 	s_failed_prototype_loads.Delete_All();
+	RenegadeParsedLodFiles::Get().Clear();
 #endif
 	// delete all of the prototypes
 	int count = Prototypes.Count();
@@ -540,6 +542,9 @@ bool WW3DAssetManager::Load_3D_Assets( const char * filename )
 			load_profile.Found();
 #endif
 			result = WW3DAssetManager::Load_3D_Assets( *file );
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+			if (result) RenegadeParsedLodFiles::Get().Remember(this, _TheFileFactory, filename);
+#endif
 		}
 		_TheFileFactory->Return_File( file );
 	}
@@ -756,6 +761,11 @@ RenderObjClass * WW3DAssetManager::Create_Render_Obj_For_LOD(const char *name, S
 		// If we can't find it, try the parent directory
 #if defined(__vita__)
 		A35_Vita_Static_Load_Trace_Name("asset-load-on-demand-entry", filename);
+#endif
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+		// As for a sibling loaded in this loop, still try the parent directory.
+		if (mesh_name && parsed_file && RenegadeParsedLodFiles::Get().Has(this, _TheFileFactory, filename))
+			*parsed_file = filename;
 #endif
 		bool loaded = false;
 #if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
@@ -1544,6 +1554,9 @@ void WW3DAssetManager::Add_Prototype(PrototypeClass * newproto)
  *=============================================================================================*/
 void WW3DAssetManager::Remove_Prototype(PrototypeClass *proto)
 {
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+	RenegadeParsedLodFiles::Get().Clear();
+#endif
 	WWASSERT(proto != NULL);
 	if (proto != NULL) {
 

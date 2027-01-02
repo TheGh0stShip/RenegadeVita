@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "41e2a7966efa648f3dd6dd231ca285fa989d0b4e546e4a537893aceaf3c05456",
-  "patch_count": 1000,
+  "stage_script_sha256": "f4e5083caf4fc5bebedd617e063ba1bc61e1edce617612bd969571d1682e440a",
+  "patch_count": 1002,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -5003,7 +5003,17 @@
       "path": "port/patches/commando-activity-sampling.patch",
       "stage_directory": "",
       "sha256": "6f81b8fef3c4b4cbce50d935c2c1bb67f238d3a69b3bcb66a7a45d4da88e4c8d"
+    },
+    {
+      "path": "port/patches/scripts-named-fields.patch",
+      "stage_directory": "",
+      "sha256": "7454c9cf80e6304a4881aae198b794255951417317db7ac15629b1cf10b13ffb"
+    },
+    {
+      "path": "port/patches/ww3d2-a35-parsed-lod-files.patch",
+      "stage_directory": "",
+      "sha256": "5dd3947830731bc1ea82405e26fe227cccaf530af61ebec426407e36f6f8c116"
     }
   ],
-  "registry_sha256": "b2869829e5d242dca31b18ee875a113e0748291124204f8bd87690074a089740"
+  "registry_sha256": "736b42dbefe4a318807b127771eb7e996676089df4897d51bb64c54a474b1359"
 }

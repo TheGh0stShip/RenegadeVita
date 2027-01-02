@@ -108,6 +108,7 @@ public:
 	const TRANSITION_DATA_LIST &			Get_Transition_List( void ) const { return Transitions; }
 
 	void											Free_Transition_List( void );
+	VehicleType Get_Vehicle_Type() const { return Type; }
 
 	int Get_Damage_Report(int team) const;
 	int Get_Destroy_Report(int team) const;
@@ -205,6 +206,7 @@ public:
    SoldierGameObj * Get_Gunner(void);
    SoldierGameObj * Get_Actual_Gunner(void);
 	virtual bool Is_Entry_Permitted(SoldierGameObj * p_soldier);
+	bool Approach_Entry(SoldierGameObj &soldier, Vector3 &point, bool &entered);
 
 	void	Passenger_Entering( void );	// used to begin animation
 	void	Passenger_Exiting( void );	// used to begin animation

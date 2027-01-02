@@ -324,6 +324,9 @@ MainMenuDialogClass::Get_Transition_In (DialogBaseClass *prev_dlg)
 	//
 	if (prev_dlg == NULL ||
 			(prev_dlg != QuitVerificationDialogClass::Get_Instance ()
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+			 && !RenegadeMatchBots::Confirming_Practice(this, prev_dlg)
+#endif
 #if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
 			 && prev_dlg != DlgWOLWait::Get_Instance ()
 #endif
@@ -488,7 +491,7 @@ MainMenuDialogClass::On_Command (int ctrl_id, int message_id, DWORD param)
 		{
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 			if (message_id != RenegadeMatchBots::Confirmed) {
-				RenegadeMatchBots::Choose(*this, ctrl_id, RenegadeMatchBots::Mode::Practice);
+				RenegadeMatchBots::Choose_Practice(*this, ctrl_id);
 				return;
 			}
 #endif

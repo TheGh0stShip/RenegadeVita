@@ -116,6 +116,15 @@ struct DoorPhysClass {
 		return first == DOOR_OPEN_LOCKED || second == DOOR_OPEN_LOCKED ? DOOR_OPEN_LOCKED : DOOR_OPEN_NOONE;
 	}
 };
+// Model the roster independently of the original human-control flag.
+#define RENEGADE_A4_ORIGINAL_FRONTEND 1
+#define RENEGADE_VITA_M00_DEMO 0
+namespace RenegadeMatchBots {
+static SoldierGameObj *member = nullptr;
+struct Session {
+	static bool Owns(SoldierGameObj *soldier) { return soldier && soldier == member; }
+};
+}
 #include "door_checks.inc"
 
 static unsigned seed = 21;
@@ -207,6 +216,28 @@ int main()
 	searches = 0;
 	for (DoorPhysClass &door : doors) CHECK(door.Can_Open_Door() == DOOR_OPEN_NOONE);
 	CHECK(searches == 0U);
+
+	DoorPhysClass door = doors.front();
+	OBBoxClass zone;
+	OBBoxClass::Transform(door.transform, door.def.TriggerZone1, &zone);
+	SoldierGameObj bot;
+	PhysClass body;
+	body.box.Center = zone.Center;
+	body.box.Extent = Vector3(0.4f, 0.4f, 0.9f);
+	bot.phys = &body;
+	body.observer = &bot;
+	things.push_back(&body);
+	GameObjManager::smart.Add(&bot);
+	door.def.LockCode = 0;
+	CHECK(door.Can_Open_Door() == DOOR_OPEN_NOONE);
+	RenegadeMatchBots::member = &bot;
+	CHECK(door.Can_Open_Door() == DOOR_OPEN_OK);
+	door.def.LockCode = 2;
+	CHECK(door.Can_Open_Door() == DOOR_OPEN_LOCKED);
+	bot.keys = 1 << 2;
+	CHECK(door.Can_Open_Door() == DOOR_OPEN_OK);
+	RenegadeMatchBots::member = nullptr;
+	CHECK(door.Can_Open_Door() == DOOR_OPEN_NOONE);
 	std::printf("doors PASS open=%u locked=%u nobody=%u searches=%u original=%u\n", answers[0], answers[1], answers[2],
 		asked, original);
 	std::fflush(stdout);

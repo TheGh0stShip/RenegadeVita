@@ -1,0 +1,317 @@
+--- a/combat/building.h
++++ b/combat/building.h
+@@ -273,4 +273,5 @@
+ 																			
+ 	static void	Set_Can_Repair_Buildings(bool flag)		{CanRepairBuildings = flag;}
++	bool Get_Control_Terminal_Position(Vector3 &point);
+ 	static bool	Get_Can_Repair_Buildings(void)			{return CanRepairBuildings;}
+ 
+--- a/combat/building.cpp
++++ b/combat/building.cpp
+@@ -608,4 +608,18 @@
+ }
+ 
++// Use the map's actual control terminal when assigning a maintenance order.
++bool BuildingGameObj::Get_Control_Terminal_Position(Vector3 &point)
++{
++	RefMultiListIterator<BuildingAggregateClass> it(&Aggregates);
++	for (it.First(); !it.Is_Done(); it.Next()) {
++		auto *part = it.Peek_Obj();
++		if (part->Is_MCT() && part->Peek_Model()) {
++			point = part->Peek_Model()->Get_Bounding_Box().Center;
++			return true;
++		}
++	}
++	return false;
++}
++
+ void  BuildingGameObj::Apply_Damage_Building(	const OffenseObjectClass & offense,	bool mct_damage )
+ {
+--- a/combat/vehicle.h
++++ b/combat/vehicle.h
+@@ -109,4 +109,5 @@
+ 
+ 	void											Free_Transition_List( void );
++	VehicleType Get_Vehicle_Type() const { return Type; }
+ 
+ 	int Get_Damage_Report(int team) const;
+@@ -206,4 +207,5 @@
+    SoldierGameObj * Get_Actual_Gunner(void);
+ 	virtual bool Is_Entry_Permitted(SoldierGameObj * p_soldier);
++	bool Approach_Entry(SoldierGameObj &soldier, Vector3 &point, bool &entered);
+ 
+ 	void	Passenger_Entering( void );	// used to begin animation
+--- a/combat/vehicle.cpp
++++ b/combat/vehicle.cpp
+@@ -2299,4 +2299,30 @@
+ }
+ 
++// Follow the same entry zones, eligibility checks and animation as Action.
++bool VehicleGameObj::Approach_Entry(SoldierGameObj &soldier, Vector3 &point, bool &entered)
++{
++	entered = false;
++	if (Get_Driver() || !Is_Entry_Permitted(&soldier)) return false;
++	Vector3 here;
++	soldier.Get_Position(&here);
++	float best = -1;
++	for (int i = 0; i < TransitionInstances.Count(); ++i) {
++		auto *entry = TransitionInstances[i];
++		if (entry->Get_Type() != TransitionDataClass::VEHICLE_ENTER) continue;
++		if (entry->Check(&soldier, true)) {
++			entered = true;
++			TransitionManager::Destroy_Pending();
++			return true;
++		}
++		const Vector3 center = entry->Get_Zone().Center;
++		const float distance = (here - center).Length2();
++		if (best < 0 || distance < best) {
++			point = center;
++			best = distance;
++		}
++	}
++	return best >= 0;
++}
++
+ bool	VehicleGameObj::Is_Entry_Permitted( SoldierGameObj * p_soldier )
+ {
+--- a/commando/sctextobj.cpp
++++ b/commando/sctextobj.cpp
+@@ -86,5 +86,13 @@
+ )
+ {
+-	WWASSERT(sender_id == HOST_TEXT_SENDER || sender_id >= 0);
++	// Server-created AI players have roster IDs but no WWNet connection.
++	if (sender_id < HOST_TEXT_SENDER) {
++		cPlayer *bot = cPlayerManager::Find_Player(sender_id);
++		if (!cNetwork::I_Am_Server() || type != TEXT_MESSAGE_TEAM || is_host_admin_message ||
++			!bot || bot->Is_Human() || !bot->Is_Team_Player() || !bot->Get_Is_Active().Is_True()) {
++			Set_Delete_Pending();
++			return;
++		}
++	}
+ 
+ 	WWASSERT(cNetwork::I_Am_Server());
+@@ -107,5 +115,5 @@
+ 		{
+ 			//WWASSERT(The_Game()->Is_Team_Game());
+-			WWASSERT(SenderId >= 0);
++			WWASSERT(SenderId != HOST_TEXT_SENDER);
+ 
+ 			cPlayer * p_sender = cPlayerManager::Find_Player(SenderId);
+@@ -134,5 +142,5 @@
+ 	// The sender always gets to see his own sent messages
+ 	//
+-	if (SenderId != HOST_TEXT_SENDER)
++	if (SenderId >= 0)
+ 	{
+ 		Set_Object_Dirty_Bit(SenderId, BIT_CREATION, true);
+@@ -205,5 +213,5 @@
+ 		WWASSERT(p_player != NULL);
+ 
+-		if (p_player->Get_Is_Active().Is_True() &&
++		if (p_player->Is_Human() && p_player->Get_Is_Active().Is_True() &&
+ 			 p_player->Get_Player_Type() == team)
+ 		{
+--- a/commando/player.cpp
++++ b/commando/player.cpp
+@@ -294,5 +294,6 @@
+    //
+ 
+-   if (!IS_MISSION && cPlayerManager::Is_Player_Present(cNetwork::Get_My_Id())) {
++   // Keep human notices readable during the staggered AI roster fill.
++   if (Is_Human() && !IS_MISSION && cPlayerManager::Is_Player_Present(cNetwork::Get_My_Id())) {
+ 
+ 		WWASSERT(CombatManager::Get_Message_Window() != NULL);
+@@ -399,5 +400,5 @@
+ void cPlayer::On_Destroy(void)
+ {
+-   if (cNetwork::I_Am_Client() &&
++   if (Is_Human() && cNetwork::I_Am_Client() &&
+ 		 GameModeManager::Find("Combat")->Is_Active() &&
+ 		 The_Game() != NULL &&
+--- a/combat/basecontroller.cpp
++++ b/combat/basecontroller.cpp
+@@ -36,4 +36,7 @@
+ 
+ #include "basecontroller.h"
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++#include "renegade_match_bots.h"
++#endif
+ #include "gameobjmanager.h"
+ #include "scriptzone.h"
+@@ -761,4 +764,9 @@
+ 	}
+ 
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	// StarGameObjList only contains human-controlled soldiers.
++	if (auto *bots = RenegadeMatchBots::Session::Active())
++		bots->Share_Refinery(PlayerType, funds);
++#endif
+ 	return ;
+ }
+--- a/commando/messages.cpp
++++ b/commando/messages.cpp
+@@ -85,4 +85,7 @@
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+ #include "gameinitmgr.h"
++#include "renegade_match_bots.h"
++#include "vehicle.h"
++#include "soldier.h"
+ #else
+ #include "a31_gameinit_stub.h"
+@@ -94,4 +97,15 @@
+ static int LastSortedSecond;
+ 
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++static constexpr unsigned short HiddenBotVehicleMS = 500;
++
++static bool Is_Match_Vehicle(NetworkObjectClass *object)
++{
++	return object->Get_App_Packet_Type() == APPPACKETTYPE_VEHICLE &&
++		RenegadeMatchBots::Session::Active() &&
++		RenegadeMatchBots::Session::Owns(static_cast<VehicleGameObj *>(object)->Get_Driver());
++}
++#endif
++
+ static const float max_update_rate = 140.0f;						// Priority 1 update rate
+ static const float min_update_rate = 5000.0f;					// Priority 0.001 update rate
+@@ -658,4 +672,9 @@
+ 						}
+ 
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++						// Keep distant occupied bot vehicles on the periodic
++						// list. Otherwise a peer can retain only the pickup pose.
++						if (priority < 0.01f && Is_Match_Vehicle(p_object)) priority = 0.01f;
++#endif
+ 						p_object->Set_Cached_Priority_2(client_id, priority);
+ 
+@@ -776,4 +795,9 @@
+ 					if (pri > 0.009f) {
+ 						update_rate = min_update_rate;
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++						// Account for this refresh in the normal byte budget.
++						if (bits_per_second > 100000 && !r_host->Get_Flood() && Is_Match_Vehicle(temp_obj))
++							update_rate = HiddenBotVehicleMS;
++#endif
+ 					}
+ 				}
+@@ -808,4 +832,10 @@
+ 				if (obj_upd_rate != infinity_update_rate && obj_upd_rate < (min_update_rate + WWMATH_EPSILON)) {
+ 					float_rate = obj_upd_rate / factor;
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++					// Unused bandwidth must not turn a hidden refresh into
++					// a full-rate stream. A tight budget can still slow it.
++					if (obj_upd_rate == HiddenBotVehicleMS && temp_obj->Get_Cached_Priority_2(client_id) <= 0.025f)
++						float_rate = WWMath::Clamp(float_rate, float(HiddenBotVehicleMS), min_update_rate);
++#endif
+ 					rate = (unsigned short) float_rate;
+ 					temp_obj->Set_Update_Rate(client_id, rate);
+--- a/combat/doors.cpp
++++ b/combat/doors.cpp
+@@ -51,4 +51,7 @@
+ #include "diaglog.h"
+ #include "vehicle.h"
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++#include "renegade_match_bots.h"
++#endif
+ 
+ 
+@@ -616,4 +619,15 @@
+ }
+ 
++static bool Is_Door_Player( SmartGameObj *obj )
++{
++	if (obj->Is_Human_Controlled()) return true;
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	// Only the host's extra player slots. Authored AI retain their original rules.
++	return RenegadeMatchBots::Session::Owns(obj->As_SoldierGameObj());
++#else
++	return false;
++#endif
++}
++
+ static bool Is_Anyone_Near( const OBBoxClass &zone1, const OBBoxClass &zone2 )
+ {
+@@ -632,5 +646,5 @@
+ 		if ( !Is_Near( box, zone1, reach1 ) && !Is_Near( box, zone2, reach2 ) ) continue;
+ 
+-		if ( obj->As_VehicleGameObj() != NULL || obj->Is_Human_Controlled() ) {
++		if ( obj->As_VehicleGameObj() != NULL || Is_Door_Player(obj) ) {
+ 			return true;
+ 		}
+@@ -749,5 +763,5 @@
+ 			// Check if this is a soldier who can open the door
+ 			//
+-			if ((soldier != NULL) && soldier->Is_Human_Controlled()) {
++			if ((soldier != NULL) && Is_Door_Player(soldier)) {
+ 
+ 				WWASSERT(Get_DoorPhysDef() != NULL);
+--- a/commando/gamedata.cpp
++++ b/commando/gamedata.cpp
+@@ -36,4 +36,7 @@
+ 
+ #include "gamedata.h"
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++#include "renegade_match_bots.h"
++#endif
+ 
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+@@ -285,4 +288,8 @@
+ void cGameData::Reset_Game(bool is_reloaded)
+ {
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	// A map rotation may keep both the host and simulation clock alive.
++	if (auto *bots = RenegadeMatchBots::Session::Active()) bots->Reset_Round();
++#endif
+    WWDEBUG_SAY(("cGameData::Reset_Game\n"));
+ 
+@@ -1385,5 +1392,25 @@
+ 	} else {
+ 		if (PLAYERTYPE_RENEGADE == team_choice || IsTeamChangingAllowed.Is_False()) {
+-			return Choose_Smallest_Team();
++			const int side = Choose_Smallest_Team();
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++			// Preserve player balance and the losing team's preference.
++			// In a tied small game, split the bot jobs evenly so a lone
++			// human can have both a driver and a repair volunteer.
++			auto *roster = RenegadeMatchBots::Session::Active();
++			if (roster && roster->Small_Roster() && player && player->Get_Id() < -1) {
++				auto *nod = cTeamManager::Find_Team(0);
++				auto *gdi = cTeamManager::Find_Team(1);
++				if (nod && gdi && nod->Get_Score() == gdi->Get_Score() && nod->Tally_Size() == gdi->Tally_Size()) {
++					int count[2] = {};
++					for (auto *n = cPlayerManager::Get_Player_Object_List()->Head(); n; n = n->Next()) {
++						auto *p = n->Data();
++						const int team = p->Get_Player_Type();
++						if (!p->Is_Human() && p->Get_Is_Active().Is_True() && (team == 0 || team == 1)) ++count[team];
++					}
++					if (count[0] != count[1]) return count[0] < count[1] ? 0 : 1;
++				}
++			}
++#endif
++			return side;
+ 		}
+ 	}
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -36,4 +36,7 @@
+ 
+ #include "soldier.h"
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++#include "renegade_match_bots.h"
++#endif
+ #include "renegade_client_effects.h"
+ #include "debug.h"
+@@ -5407,4 +5410,12 @@
+ 					//
+ 					ActionClass *curr_action = game_obj->As_SmartGameObj ()->Get_Action ();
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++					// Practice keeps the last destination after an order ends.
++					// An idle teammate has no right of way to that old point.
++					// The normal body and door collision checks still apply.
++					if (RenegadeMatchBots::Session::Active() && !curr_action->Is_Acting() &&
++						RenegadeMatchBots::Session::Owns(this) &&
++						RenegadeMatchBots::Session::Owns(game_obj->As_SoldierGameObj())) continue;
++#endif
+ 					Vector3 dest_pos	= curr_action->Get_Parameters ().MoveLocation;
+ 					float distance		= (block_pos - dest_pos).Length ();

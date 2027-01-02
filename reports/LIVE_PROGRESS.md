@@ -1,8 +1,10 @@
 # Live engineering progress
 
+[Dev555](DEV555_SHARED_BOTS.md) · [█████░] 5/6 checks complete. Host suite, sanitizer probes, package and install hashes, separate 24-bot Practice games and two-device LAN rotation passed. All four sessions exited cleanly. Both consoles matched their backups each time. Performance remains open at 22–23 FPS in Practice. The longer behavior matrix passed 165 of 168 rounds.
+
 Dev553 L02 and L03 · [██████] 6/6 hardware checks complete. Both 26-player Field runs ended cleanly. Both devices passed restoration. PS TV missed the p95 target in 56/69 and 57/75 windows. The handheld opened the selector after Start Game and showed the full range. Both GitHub workflows passed on 32c7c001. Test TT and stock retail separately.
 
-Dev554 · [░░░░░░] 0/6 planned checks complete. Verify pad control of bot count and rotation, team decisions and reactions, purchases and building repair, vehicle use and team calls, host and ARM validation, then paired performance and restoration. Only claim behavior seen in play. Keep bots clearly identified.
+Dev554 · [█████░] 5/6 checks complete. The Vita hosted Field and Walls with 24 added players. Both screens showed 26 ranks and a Nod 160–150 result. Both devices displayed team calls. The PS TV exited cleanly. The Vita needed a title stop. Both sets of original files matched after restoration. Practice confirmation returned to the main menu. Dev555 will repeat the test with the animation fix. The host suite passed all 465 modules. Three of 168 gameplay rounds still missed a repair deadline.
 
 
 [Dev553](DEV553_LAN_BOTS.md) · [██████] 6/6 bounded match checks complete. ARM packaging, 2,510 host tests and 89 sanitizer probes passed. Both consoles played Field with two humans and four AI, showed the GDI 37–12 result and loaded Walls. Both titles were stopped and 29 handheld plus 23 PSTV original files passed restoration. A clean in-game exit and 24-bot hardware performance remain open. Campaign co-op has a source review.

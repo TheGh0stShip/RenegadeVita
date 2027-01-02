@@ -2298,6 +2298,32 @@ int VehicleGameObj::Get_Occupant_Count(void)
 	return count;
 }
 
+// Follow the same entry zones, eligibility checks and animation as Action.
+bool VehicleGameObj::Approach_Entry(SoldierGameObj &soldier, Vector3 &point, bool &entered)
+{
+	entered = false;
+	if (Get_Driver() || !Is_Entry_Permitted(&soldier)) return false;
+	Vector3 here;
+	soldier.Get_Position(&here);
+	float best = -1;
+	for (int i = 0; i < TransitionInstances.Count(); ++i) {
+		auto *entry = TransitionInstances[i];
+		if (entry->Get_Type() != TransitionDataClass::VEHICLE_ENTER) continue;
+		if (entry->Check(&soldier, true)) {
+			entered = true;
+			TransitionManager::Destroy_Pending();
+			return true;
+		}
+		const Vector3 center = entry->Get_Zone().Center;
+		const float distance = (here - center).Length2();
+		if (best < 0 || distance < best) {
+			point = center;
+			best = distance;
+		}
+	}
+	return best >= 0;
+}
+
 bool	VehicleGameObj::Is_Entry_Permitted( SoldierGameObj * p_soldier )
 {
 	if (!CombatManager::Is_Gameplay_Permitted()) {

@@ -50,6 +50,9 @@
 #include "bitpackids.h"
 #include "diaglog.h"
 #include "vehicle.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_match_bots.h"
+#endif
 
 
 DECLARE_FORCE_LINK( doorphys );
@@ -615,6 +618,17 @@ static bool Is_Near( const AABoxClass &box, const OBBoxClass &zone, const Vector
 	return true;
 }
 
+static bool Is_Door_Player( SmartGameObj *obj )
+{
+	if (obj->Is_Human_Controlled()) return true;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	// Only the host's extra player slots. Authored AI retain their original rules.
+	return RenegadeMatchBots::Session::Owns(obj->As_SoldierGameObj());
+#else
+	return false;
+#endif
+}
+
 static bool Is_Anyone_Near( const OBBoxClass &zone1, const OBBoxClass &zone2 )
 {
 	Vector3 reach1;
@@ -631,7 +645,7 @@ static bool Is_Anyone_Near( const OBBoxClass &zone1, const OBBoxClass &zone2 )
 		const AABoxClass &box = phys_obj->Get_Cull_Box();
 		if ( !Is_Near( box, zone1, reach1 ) && !Is_Near( box, zone2, reach2 ) ) continue;
 
-		if ( obj->As_VehicleGameObj() != NULL || obj->Is_Human_Controlled() ) {
+		if ( obj->As_VehicleGameObj() != NULL || Is_Door_Player(obj) ) {
 			return true;
 		}
 	}
@@ -748,7 +762,7 @@ int DoorPhysClass::Check_Door_Trigger( const OBBoxClass &trigger_zone )
 			//
 			// Check if this is a soldier who can open the door
 			//
-			if ((soldier != NULL) && soldier->Is_Human_Controlled()) {
+			if ((soldier != NULL) && Is_Door_Player(soldier)) {
 
 				WWASSERT(Get_DoorPhysDef() != NULL);
 				if ( Get_DoorPhysDef()->LockCode == 0 ) {

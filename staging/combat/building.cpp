@@ -607,6 +607,20 @@ void BuildingGameObj::Apply_Damage_Building(const OffenseObjectClass & offense, 
 	Apply_Damage( offense, 1.0, skin );
 }
 
+// Use the map's actual control terminal when assigning a maintenance order.
+bool BuildingGameObj::Get_Control_Terminal_Position(Vector3 &point)
+{
+	RefMultiListIterator<BuildingAggregateClass> it(&Aggregates);
+	for (it.First(); !it.Is_Done(); it.Next()) {
+		auto *part = it.Peek_Obj();
+		if (part->Is_MCT() && part->Peek_Model()) {
+			point = part->Peek_Model()->Get_Bounding_Box().Center;
+			return true;
+		}
+	}
+	return false;
+}
+
 void  BuildingGameObj::Apply_Damage_Building(	const OffenseObjectClass & offense,	bool mct_damage )
 {
 	/*

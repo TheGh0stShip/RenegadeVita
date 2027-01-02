@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev553",
+  "milestone": "A3.5-dev555",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -807,8 +807,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 976,
-  "mechanically_patched_upstream_files": 1263,
+  "patch_count": 979,
+  "mechanically_patched_upstream_files": 1278,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1642,12 +1642,26 @@
     "patch-target/commando-build-format.patch/commando/buildnum.cpp",
     "patch-target/commando-lan-connect.patch/commando/dlgmplangamelist.cpp",
     "patch-target/commando-lan-connect.patch/commando/lanchat.cpp",
+    "patch-target/commando-lan-inline-host-options.patch/commando/dlgmainmenu.cpp",
+    "patch-target/commando-lan-inline-host-options.patch/commando/dlgmplanhostoptions.cpp",
+    "patch-target/commando-lan-inline-host-options.patch/commando/dlgmplanhostoptions.h",
     "patch-target/commando-lan-presence.patch/commando/dlgmplangamelist.cpp",
     "patch-target/commando-lan-presence.patch/commando/lanchat.cpp",
     "patch-target/commando-lan-presence.patch/commando/netinterface.cpp",
     "patch-target/commando-lan-presence.patch/wwnet/netutil.cpp",
     "patch-target/commando-lan-results.patch/commando/dlgcncwinscreen.cpp",
     "patch-target/commando-lan-results.patch/commando/lanchat.cpp",
+    "patch-target/commando-lan-team-helpers.patch/combat/basecontroller.cpp",
+    "patch-target/commando-lan-team-helpers.patch/combat/building.cpp",
+    "patch-target/commando-lan-team-helpers.patch/combat/building.h",
+    "patch-target/commando-lan-team-helpers.patch/combat/doors.cpp",
+    "patch-target/commando-lan-team-helpers.patch/combat/soldier.cpp",
+    "patch-target/commando-lan-team-helpers.patch/combat/vehicle.cpp",
+    "patch-target/commando-lan-team-helpers.patch/combat/vehicle.h",
+    "patch-target/commando-lan-team-helpers.patch/commando/gamedata.cpp",
+    "patch-target/commando-lan-team-helpers.patch/commando/messages.cpp",
+    "patch-target/commando-lan-team-helpers.patch/commando/player.cpp",
+    "patch-target/commando-lan-team-helpers.patch/commando/sctextobj.cpp",
     "patch-target/commando-match-bots.patch/commando/dlgmainmenu.cpp",
     "patch-target/commando-match-bots.patch/commando/dlgmplanhostoptions.cpp",
     "patch-target/commando-match-bots.patch/commando/god.cpp",
@@ -2053,6 +2067,7 @@
     "patch-target/wwphys-static-ray-boxes.patch/wwmath/colmath.h",
     "patch-target/wwphys-static-ray-boxes.patch/wwmath/colmathaabox.cpp",
     "patch-target/wwphys-static-ray-boxes.patch/wwphys/physaabtreecull.cpp",
+    "patch-target/wwphys-waypath-portal-pairs.patch/wwphys/Path.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/combat/WeatherMgr.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/phys.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/phys.h",
@@ -11860,6 +11875,45 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "wwphys/pscene.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-lan-inline-host-options.patch",
+      "stage_directory": "",
+      "sha256": "71c1382ef079792af320ced107a1b20cfe047b6fd98f4abf34dc9a71d347b273",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgmplanhostoptions.h",
+        "commando/dlgmplanhostoptions.cpp",
+        "commando/dlgmainmenu.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-lan-team-helpers.patch",
+      "stage_directory": "",
+      "sha256": "21cf5022f15046418af7e31f22de06598b961f13a64c5789c9343baa80fe18c9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/building.h",
+        "combat/building.cpp",
+        "combat/vehicle.h",
+        "combat/vehicle.cpp",
+        "commando/sctextobj.cpp",
+        "commando/player.cpp",
+        "combat/basecontroller.cpp",
+        "commando/messages.cpp",
+        "combat/doors.cpp",
+        "commando/gamedata.cpp",
+        "combat/soldier.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-waypath-portal-pairs.patch",
+      "stage_directory": "",
+      "sha256": "2ffc0befb040268421e01a42bbca91839541be65cfd081f56985a574d9ecf7af",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/Path.cpp"
       ]
     }
   ],

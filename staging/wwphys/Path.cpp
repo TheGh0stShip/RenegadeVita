@@ -304,32 +304,23 @@ PathClass::Initialize (PathSolveClass &path_solve)
 				node.pos	= box.Center;
 
 			} else if (waypath_portal != NULL) {
-				is_valid = false;
-
-				//
-				//	Lookup the next portal in the list (it should be the waypath exit portal)
-				//
-				if (index + 1 < raw_path.Count ()) {
-					PathfindWaypathPortalClass *next_portal = raw_path[index + 1].m_Portal->As_PathfindWaypathPortalClass ();
-					if (next_portal != NULL) {
-
-						//
-						//	Create a temporary waypath segment from the portal information
-						//
-						const WaypathPositionClass &start_pos	= waypath_portal->Get_Waypath_Pos ();
-						const WaypathPositionClass &end_pos		= next_portal->Get_Waypath_Pos ();
-						WaypathClass *path_segment = new WaypathClass (start_pos, end_pos);
-
-						//
-						//	Insert all the data from this waypath segment into our path
-						//
-						Add_Waypath_Data (node_list, path_segment, 0, path_segment->Get_Point_Count () - 1);
-						REF_PTR_RELEASE (path_segment);
-
-						//
-						//	Skip past the next portal
-						//
-						index ++;
+				// Adjacent solver points can belong to different waypaths
+				// (e.g. Mesa), or the next point may be the destination.
+				// Keep the raw solver point unless we expand a real pair.
+				PathfindPortalClass *next = index + 1 < raw_path.Count () ? raw_path[index + 1].m_Portal : NULL;
+				PathfindWaypathPortalClass *exit = next ? next->As_PathfindWaypathPortalClass () : NULL;
+				if (exit != NULL) {
+					const WaypathPositionClass &start = waypath_portal->Get_Waypath_Pos ();
+					const WaypathPositionClass &end = exit->Get_Waypath_Pos ();
+					if (start.Get_Waypath_ID () == end.Get_Waypath_ID ()) {
+						WaypathClass *segment = new WaypathClass (start, end);
+						const int count = segment->Get_Point_Count ();
+						if (count > 0) {
+							Add_Waypath_Data (node_list, segment, 0, count - 1);
+							is_valid = false;
+							++index;
+						}
+						REF_PTR_RELEASE (segment);
 					}
 				}
 
@@ -412,6 +403,7 @@ PathClass::Add_Waypoint_Info_To_Node_List
 	//
 	//	Fill in a path node structure for this waypoint
 	//
+	if (waypoint == NULL) return; // A one-point loop has no second waypoint.
 	PathClass::PATH_NODE node;
 	node.time			= 0;
 	node.next_time		= 1.0F;
@@ -507,7 +499,7 @@ PathClass::Add_Waypath_Data
 		//
 		//	Add data from each waypoint into our path node list
 		//
-		if ((waypoint == NULL || next_point == NULL) || waypoint->Get_Position () != next_point->Get_Position ()) {
+		if (waypoint != NULL && (next_point == NULL || waypoint->Get_Position () != next_point->Get_Position ())) {
 			Add_Waypoint_Info_To_Node_List (node_list, waypoint, next_point);
 		}
 	}

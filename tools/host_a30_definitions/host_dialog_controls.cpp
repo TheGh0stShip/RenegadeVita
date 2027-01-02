@@ -14,6 +14,7 @@
 #include "dialogbase.h"
 #include "dialogcontrol.h"
 #include "dialogmgr.h"
+#include "dialogtransition.h"
 #include "dialogtests.h"
 #include "dialogtext.h"
 #include "dinput.h"
@@ -55,6 +56,8 @@
 #include "resource.h"
 #include "popupdialog.h"
 #include "renegade_match_bots.h"
+#include "dlgmplanhostoptions.h"
+#include "gamedata.h"
 #include "scorescreen.h"
 #include "rawfile.h"
 #include "sliderctrl.h"
@@ -75,6 +78,8 @@
 #include <vector>
 #include <sys/stat.h>
 #include <unistd.h>
+
+extern void A31_Host_Set_Menu_Pad(bool, unsigned char, unsigned char, bool, int, float);
 
 namespace {
 
@@ -1444,15 +1449,141 @@ struct PauseScreenProbe : MenuDialogClass {
 	PauseScreenProbe() : MenuDialogClass(IDD_MENU_EVA_ENCYCLOPEDIA) {}
 };
 
+bool Check_Host_Setup()
+{
+	using namespace RenegadeMatchBots;
+	cGameData *previous = PTheGameData;
+	PTheGameData = cGameData::Create_Game_Of_Type(cGameData::GAME_TYPE_CNC);
+	The_Game()->Set_Max_Players(4);
+	The_Game()->Set_Map_Name("C&C_Field.mix");
+	The_Game()->Set_Map_Cycle(0, "C&C_Field.mix");
+	The_Game()->Set_Map_Cycle(1, "C&C_Walls.mix");
+	auto *host = new MPLanHostOptionsMenuClass;
+	host->Start_Dialog();
+	bool valid = Opened(IDD_MP_LAN_HOST_OPTIONS) == host;
+	auto *start = host->Get_Dlg_Item(IDC_MENU_MP_LAN_START_BUTTON);
+	auto *bots = host->Get_Dlg_Item(HostCountID);
+	auto *back = host->Get_Dlg_Item(IDC_MENU_BACK_BUTTON);
+	auto *save = host->Get_Dlg_Item(IDC_SAVELOAD_BUTTON);
+	auto *tab = host->Get_Dlg_Item(IDC_TABCTRL);
+	if (valid && start && bots && back && save && tab && tab->As_TabCtrlClass()) {
+		auto *tabs = tab->As_TabCtrlClass();
+		const auto &box = bots->Get_Window_Rect();
+		valid = Check("inline_button", bots->Is_Visible() && bots->Is_Enabled() &&
+			bots->As_ButtonCtrlClass() && box.Left > back->Get_Window_Rect().Right &&
+			box.Right < save->Get_Window_Rect().Left && box.Top == start->Get_Window_Rect().Top &&
+			Wide(bots->Get_Text()) == u"Bot Count   < 0 >") && valid;
+		// Feed the actual DirectInput-to-WWUI dispatch. Each release inside
+		// adjusts once, even if WWUI classifies a rapid tap as a double-click.
+		auto pointer = [&](float fraction, bool down, bool steer = false) {
+			DirectInput::Reset_Cursor_Pos(Vector2(box.Left + box.Width() * fraction, box.Top + box.Height() * 0.5f));
+			A31_Host_Set_Menu_Pad(true, steer ? 195 : 128, 128, down, 0, 0.016f);
+			WW3D::Sync(WW3D::Get_Sync_Time() + 16U);
+			Input::Update();
+			A4_Frontend_Pump_WWUI_Key_Transitions();
+			DialogMgrClass::On_Frame_Update();
+			DialogMgrClass::Render();
+		};
+		Input::Menu_Enable(true);
+		pointer(0.75f, false, true);
+		for (float at : {0.75f, 0.75f, 0.25f}) {
+			pointer(at, true);
+			pointer(at, false);
+		}
+		pointer(0.75f, true);
+		pointer(-0.1f, false);
+		valid = Check("inline_pointer", Wide(bots->Get_Text()) == u"Bot Count   < 1 >" &&
+			!DialogMgrClass::Get_Capture() && DialogMgrClass::Get_Active_Dialog() == host) && valid;
+		pointer(0.25f, true);
+		pointer(0.25f, false);
+		A31_Host_Set_Menu_Pad(false, 128, 128, false, 0, 0.0f);
+		valid = Check("inline_pointer_zero", Wide(bots->Get_Text()) == u"Bot Count   < 0 >") && valid;
+		start->Set_Focus();
+		Press(VK_DOWN);
+		Press(VK_LEFT);
+		Frames(4);
+		valid = Check("inline_wrap", DialogMgrClass::Get_Focus() == bots &&
+			Wide(bots->Get_Text()) == u"Bot Count   < 24 >   High load" &&
+			Selected(Mode::LAN) == 0 && Selected(Mode::Practice) == 0) && valid;
+		// A held key cannot wrap an end stop or change the active match.
+		Handle_Host_Key(*host, NULL, VK_RIGHT, 0x40000000U);
+		Apply_Host_Count(*host, 4);
+		valid = Check("inline_limit", Selected(Mode::LAN) == 24 &&
+			The_Game()->Get_Max_Players() == 4) && valid;
+		Limit_Host_Count(*host, 126);
+		Apply_Host_Count(*host, 126);
+		valid = Check("inline_capacity", Selected(Mode::LAN) == 1 &&
+			Wide(bots->Get_Text()) == u"Bot Count   < 1 >   Max 1") && valid;
+		Limit_Host_Count(*host, 0);
+		Limit_Host_Count(*host, 4);
+		valid = Check("inline_restore", Wide(bots->Get_Text()) == u"Bot Count   < 24 >   High load") && valid;
+		Press(VK_RIGHT);
+		Press(VK_RETURN);
+		Apply_Host_Count(*host, 4);
+		valid = Check("inline_accept", DialogMgrClass::Get_Focus() == start &&
+			DialogMgrClass::Get_Active_Dialog() == host && Selected(Mode::LAN) == 0) && valid;
+		Press(VK_PRIOR);
+		Press(VK_DOWN);
+		auto *available = Find(host, IDC_AVAILABLE_MAP_LIST_CTRL);
+		auto *cycle = Find(host, IDC_MAP_CYCLE_LIST_CTRL);
+		valid = Check("inline_map_tab", tabs->Get_Curr_Tab() == tabs->Get_Tab_Count() - 1 &&
+			available && cycle && DialogMgrClass::Get_Focus() == available) && valid;
+		if (available && cycle && available->As_ListCtrlClass() && cycle->As_ListCtrlClass()) {
+			auto *left = available->As_ListCtrlClass();
+			auto *right = cycle->As_ListCtrlClass();
+			int before = left->Get_Entry_Count();
+			printf("a31.lan_lists available=%d cycle=%d\n", before, right->Get_Entry_Count());
+			if (before > 0 && right->Get_Entry_Count() == 2) {
+				const auto added = Wide(left->Get_Entry_Text(0, 0));
+				Press(VK_RETURN);
+				Press(VK_RIGHT);
+				valid = Check("inline_map_add", DialogMgrClass::Get_Focus() == cycle &&
+					right->Get_Entry_Count() == 3 && left->Get_Entry_Count() == before - 1 &&
+					Wide(right->Get_Entry_Text(2, 0)) == added) && valid;
+				Press(VK_NEXT);
+				valid = Check("inline_move_map", right->Get_Curr_Sel() == 1 &&
+					Wide(right->Get_Entry_Text(0, 0)) == u"C&C_Walls.mix" &&
+					Wide(right->Get_Entry_Text(1, 0)) == u"C&C_Field.mix") && valid;
+				Press(VK_DOWN);
+				Press(VK_RETURN);
+				valid = Check("inline_map_remove", left->Get_Entry_Count() == before &&
+					right->Get_Entry_Count() == 2) && valid;
+				valid = Check("inline_map_apply", tabs->Apply_Changes_On_Tabs() &&
+					!stricmp(The_Game()->Get_Map_Name(), "C&C_Walls.mix") &&
+					!stricmp(The_Game()->Get_Map_Cycle(0), "C&C_Walls.mix") &&
+					!stricmp(The_Game()->Get_Map_Cycle(1), "C&C_Field.mix") &&
+					The_Game()->Get_Map_Cycle(2).Is_Empty()) && valid;
+			} else valid = false;
+		} else valid = false;
+	} else valid = false;
+	Close(host);
+	host->Release_Ref();
+	delete PTheGameData;
+	PTheGameData = previous;
+	return valid;
+}
+
 bool Check_Bot_Dialog()
 {
 	using namespace RenegadeMatchBots;
 	struct StartProbe : PopupDialogClass {
 		StartProbe() : PopupDialogClass(IDD_QUIT_TO_DESKTOP) {}
 		int Confirmations = 0;
+		int Transitions = 0;
+		// The retail menu normally animates when the selector closes.
+		// Even a single transition frame defers WWUI activation.
+		DialogTransitionClass *Get_Transition_In(DialogBaseClass *previous) override
+		{
+			if (previous && previous->Get_Dlg_ID() == IDD_MP_CHANGE_LAN_NICKNAME &&
+				!Confirming_Practice(this, previous)) {
+				++Transitions;
+				return new DialogTransitionClass(DialogTransitionClass::SCREEN_IN);
+			}
+			return nullptr;
+		}
 		void On_Command(int button, int message, DWORD) override
 		{
-			if (button == IDC_MENU_MP_LAN_START_BUTTON && message == Confirmed) ++Confirmations;
+			if (button == IDC_MENU_START_PRACTICE_GAME_BUTTON && message == Confirmed) ++Confirmations;
 		}
 	};
 	// Cancel from Practice must go back to the actual menu without starting.
@@ -1472,7 +1603,7 @@ bool Check_Bot_Dialog()
 	owner->Start_Dialog();
 	valid = Opened(IDD_QUIT_TO_DESKTOP) == owner && valid;
 	auto choose = [&](int key, int exit, int expected, int commands) {
-		Choose(*owner, IDC_MENU_MP_LAN_START_BUTTON, Mode::LAN);
+		Choose_Practice(*owner, IDC_MENU_START_PRACTICE_GAME_BUTTON);
 		auto *popup = Opened(IDD_MP_CHANGE_LAN_NICKNAME);
 		if (!popup) return false;
 		auto *edit = popup->Get_Dlg_Item(IDC_NICKNAME_EDIT);
@@ -1484,12 +1615,13 @@ bool Check_Bot_Dialog()
 			ok = Check_Written("match_bots", popup, id, { popup->Get_Dlg_Item_Text(id) }) && ok;
 		}
 		Press(exit);
-		return Opened(IDD_QUIT_TO_DESKTOP) == owner && ok && Selected(Mode::LAN) == expected &&
-			Selected(Mode::Practice) == 0 && owner->Confirmations == commands;
+		return Opened(IDD_QUIT_TO_DESKTOP) == owner && ok && Selected(Mode::Practice) == expected &&
+			Selected(Mode::LAN) == 0 && owner->Confirmations == commands;
 	};
 	valid = choose(VK_LEFT, VK_RETURN, MaxExtra, 1) && valid;
 	valid = choose(VK_LEFT, VK_ESCAPE, MaxExtra, 1) && valid;
 	valid = choose(VK_RIGHT, VK_RETURN, 0, 2) && valid;
+	valid = owner->Transitions == 1 && valid;
 	Close(owner);
 	owner->Release_Ref();
 	return valid;
@@ -1534,6 +1666,7 @@ bool Host_Validate_Dialog_Controls()
 	bool valid = true;
 	if (::getenv("RENEGADE_HOST_DEVICE_TEXT") != NULL) return Check("valid", Check_Device_Texts());
 	valid = Check("match_bots", Check_Bot_Dialog()) && valid;
+	valid = Check("lan_host_setup", Check_Host_Setup()) && valid;
 	START_DIALOG(ControlsMenuClass);
 	DialogBaseClass *controls = Opened(IDD_MENU_CONTROLS);
 	valid = Check("controls_opened", controls != NULL) && valid;

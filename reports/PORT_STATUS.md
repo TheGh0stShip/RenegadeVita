@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## January 2, 2027 UTC
+
+[Dev555](DEV555_SHARED_BOTS.md) brings the same team decisions, repairs, shopping, driving and team calls to Multiplayer Practice and LAN. **Host Game** now has **Bot Count** on the page. Both consoles launched Practice with 24 extras and showed a playable camera. A Vita host and PS TV client also played Field and loaded Walls. The 24-bot Practice stress case averaged 22–23 FPS in play. The public download is still dev541.
+
 ## January 1, 2027
 
 Dev553 adds a 0–24 extra bot selector to LAN hosting and Practice. A PS TV host and Vita client played Field with four bots and rotated to Walls. In a second game both displayed a 26-player GDI victory, 195–122, and exited cleanly. The host missed the frame budget at the 24-bot limit. See [LAN bots](DEV553_LAN_BOTS.md) and the [campaign co-op review](DEV553_COOP_REVIEW.md).

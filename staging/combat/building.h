@@ -272,6 +272,7 @@ public:
 	bool	Is_Nod( void )						{ return Get_Player_Type() == PLAYERTYPE_NOD; }
 																			
 	static void	Set_Can_Repair_Buildings(bool flag)		{CanRepairBuildings = flag;}
+	bool Get_Control_Terminal_Position(Vector3 &point);
 	static bool	Get_Can_Repair_Buildings(void)			{return CanRepairBuildings;}
 
 	//

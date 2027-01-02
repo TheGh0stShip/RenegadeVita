@@ -35,6 +35,9 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "basecontroller.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_match_bots.h"
+#endif
 #include "gameobjmanager.h"
 #include "scriptzone.h"
 #include "radar.h"
@@ -760,6 +763,11 @@ BaseControllerClass::Distribute_Funds_To_Each_Teammate (int funds)
 		}
 	}
 
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	// StarGameObjList only contains human-controlled soldiers.
+	if (auto *bots = RenegadeMatchBots::Session::Active())
+		bots->Share_Refinery(PlayerType, funds);
+#endif
 	return ;
 }
 

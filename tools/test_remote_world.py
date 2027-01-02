@@ -10,9 +10,63 @@ import subprocess
 import time
 
 
-def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak=False, scene=False, bots=0):
+def witnessed(log, name, value):
+    return re.findall(rf"^a31\.{re.escape(name)}=(\S+)", log, re.MULTILINE) == [str(value)]
+
+
+def driver_updates(server, client):
+    """Cross-check the same occupied vehicles on both peers over time."""
+    pattern = re.compile(r"^a31\.bot_driver frame=(\d+) team=([01]) vehicle=(\d+) owner=(-\d+) "
+                         r"seat=1 active=1 .*? imports=(\d+) .*?ms=(\d+)\b", re.MULTILINE)
+
+    def samples(log):
+        histories = {}
+        for frame, team, vehicle, owner, imports, ms in pattern.findall(log):
+            histories.setdefault((team, vehicle, owner), []).append((int(frame), int(imports), int(ms)))
+        return histories
+
+    host, peer = samples(server), samples(client)
+    sides, longest = set(), 0
+    for key, source in host.items():
+        history = peer.get(key, [])
+        if not history:
+            if source[-1][0] - source[0][0] >= 180:
+                return False, longest
+            continue
+        # The two processes start at different frames. Use their common
+        # steady clock to catch missing seats, including a truncated tail.
+        index = 0
+        for _, _, stamp in source:
+            while index < len(history) and history[index][2] < stamp - 1500:
+                index += 1
+            if index == len(history) or history[index][2] > stamp + 1500:
+                return False, longest
+        start, previous, last_change = history[0]
+        changed = False
+        last_frame = start
+        for frame, imports, stamp in history[1:]:
+            if imports < previous or frame <= last_frame or stamp < last_change:
+                return False, longest
+            last_frame = frame
+            longest = max(longest, frame - start)
+            if stamp - last_change > 3000:
+                return False, longest
+            if imports > previous:
+                changed = True
+                previous, start, last_change = imports, frame, stamp
+        if changed:
+            sides.add(key[0])
+    # High bandwidth loopback, sampled every 30 frames. Allow three
+    # seconds for a half-second update, including sampling jitter.
+    return sides == {"0", "1"} and longest <= 180, longest
+
+
+def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak=False, scene=False,
+        bots=0, teamplay=False, economy=False):
     if type(bots) is not int or not 0 <= bots <= 24 or (bots and (scene or purchases)):
         raise ValueError('Select 0..24 extra bots separately from scene and purchase fixtures')
+    if (teamplay or economy) and (bots < 8 or (teamplay and economy)):
+        raise ValueError('Use either --teamplay or --economy with at least 8 bots and two factories')
     if scene and purchases:
         raise ValueError('Select the scene fixture or purchases separately')
     if soak and not purchases:
@@ -38,6 +92,14 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak
             mode = f"REMOTE_{role.upper()}_" + ("PURCHASE_SMOKE" if purchases else "SMOKE")
             command = [str(binary.resolve()), str(retail.resolve()), *roots, map_name, mode, str(port)]
             env = os.environ.copy()
+            if teamplay:
+                env["A31_HOST_BOT_TEAMPLAY"] = "1"
+            else:
+                env.pop("A31_HOST_BOT_TEAMPLAY", None)
+            if economy:
+                env["A31_HOST_BOT_ECONOMY"] = "1"
+            else:
+                env.pop("A31_HOST_BOT_ECONOMY", None)
             if bots:
                 env["A31_HOST_LOCAL_BOTS"] = str(bots)
             else:
@@ -66,18 +128,27 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak
         else:
             raise TimeoutError("server world initialization timed out")
         client = start("client")
-        result["client_exit"] = client.wait(timeout=240 if soak else 180)
+        result["client_exit"] = client.wait(timeout=600 if economy else 240 if (soak or teamplay) else 180)
         result["server_exit"] = server.wait(timeout=75)
         client_log = (output / "client.log").read_text(errors="replace")
         server_log = (output / "server.log").read_text(errors="replace")
         result["passed"] = (result["client_exit"] == result["server_exit"] == 0 and
-                            "a31.remote_client_replicated_star=true" in client_log and
-                            "a31.remote_server_observed_disconnect=true" in server_log and
-                            "a31.remote_server_created_player=true" in server_log)
+                            witnessed(client_log, "remote_client_replicated_star", "true") and
+                            witnessed(server_log, "remote_server_observed_disconnect", "true") and
+                            witnessed(server_log, "remote_server_created_player", "true"))
         if bots:
             result["bots"] = bots
-            result["passed"] &= ("a31.remote_verified_simulation_frames=1500" in client_log and
-                                 "a31.bots_client=PASS" in client_log and "a31.bots_server=PASS" in server_log)
+            frames = 15000 if economy else 3600 if teamplay else 1500
+            if teamplay or economy:
+                name = "economy" if economy else "teamplay"
+                result[name] = all(witnessed(log, "bot_" + name, "PASS") for log in (client_log, server_log))
+                fresh, result["longest_driver_update_frames"] = driver_updates(server_log, client_log)
+                result["passed"] &= result[name] and fresh
+            result["passed"] &= (witnessed(client_log, "remote_verified_simulation_frames", frames) and
+                                 witnessed(client_log, "bots_client", "PASS") and
+                                 witnessed(server_log, "bots_server", "PASS"))
+        elif not scene and not purchases:
+            result["passed"] &= all(witnessed(log, "bots_disabled", "PASS") for log in (client_log, server_log))
         if scene:
             doors = [re.findall(r"^scene\.door=(\d+) ", log, re.MULTILINE)
                      for log in (server_log, client_log)]
@@ -122,5 +193,10 @@ if __name__ == "__main__":
     parser.add_argument("--soak", action="store_true", help="Verify 3,600 frames and continued updates with --purchases")
     parser.add_argument("--bots", type=int, choices=range(25), default=0, metavar="0..24",
                         help="Verify extra server AI slots, movement, replication and human disconnect")
+    parser.add_argument("--teamplay", action="store_true",
+                        help="Run 3,600 frames with bot upgrades, factory repairs, driving and team chat")
+    parser.add_argument("--economy", action="store_true",
+                        help="Run 15,000 frames from zero LAN credits and verify earned upgrades and driving")
     args = parser.parse_args()
-    raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases, args.soak, args.scene, args.bots))
+    raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases,
+                         args.soak, args.scene, args.bots, args.teamplay, args.economy))

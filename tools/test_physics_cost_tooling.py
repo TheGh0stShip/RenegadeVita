@@ -77,7 +77,26 @@ class PortQueryAuditTests(unittest.TestCase):
                          [('port/patches/wwphys-beta-weather-branches.patch',
                            'Cast_Ray')] +
                          [('port/platform/a31_gameplay_boundary.cpp',
-                           'Get_Vis_Table_For_Rendering')])
+                           'Get_Vis_Table_For_Rendering')] +
+                         [('port/platform/renegade_match_bots.cpp', 'Cast_Ray'),
+                          ('port/platform/renegade_match_bots.cpp', 'Collect_Objects')])
+
+    def test_extra_bot_queries_stay_behind_scheduling_and_distance_checks(self):
+        source = (ROOT / 'port/platform/renegade_match_bots.cpp').read_text(encoding='utf-8')
+
+        def body(signature):
+            start = source.index(signature)
+            return source[start:source.index('\n}', start)]
+
+        tick = body('void Session::Think()')
+        self.assertEqual(tick.count('Orders->Review('), 1)
+        self.assertLess(tick.index('if (now >= NextOrder)'), tick.index('NextOrder = now +'))
+        self.assertLess(tick.index('NextOrder = now + 0.65f / Count'), tick.index('Orders->Review('))
+        move = body('void Move(SmartGameObj &')
+        self.assertLess(move.index('now < m.nextMove'), move.index('DoorStep('))
+        self.assertRegex(move, r'failed && !active && \(order == Collect \|\| [^\n]+&&\s+DoorStep\(')
+        work = body('bool Work(SmartGameObj &')
+        self.assertLess(work.index('range > 0 && (pos - destination).Length2()'), work.index('Visible('))
 
     def test_campaign_pilot_queries_are_compiled_out_of_release_builds(self):
         lines = [line.strip() for line in (ROOT / 'port/developer/campaign_pilot.cpp')

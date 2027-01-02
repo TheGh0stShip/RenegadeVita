@@ -101,6 +101,7 @@
 #include "gamemode.h"
 #include "gdsingleplayer.h"
 #include "gdskirmish.h"
+#include "gdcnc.h"
 #include "hanim.h"
 #include "gametype.h"
 #include "god.h"
@@ -2083,6 +2084,11 @@ static int Run_Session(int argc, char **argv)
 		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
 	const int local_bots = MatchBotProbe::Requested();
+	const bool bot_economy = local_bots && getenv("A31_HOST_BOT_ECONOMY");
+	const bool bot_multiple = local_bots && MatchBotProbe::Multiple_Targets();
+	if (bot_multiple && (!practice_soak || local_bots < 8)) return 2;
+	if (bot_economy && ((!practice_soak && !remote_smoke) || local_bots < 8 ||
+		getenv("A31_HOST_BOT_TEAMPLAY"))) return 2;
 	if (local_bots < 0 || (local_bots && !practice_soak && !practice_round &&
 		(!remote_smoke || tt_world || remote_admission || tt_client_request || remote_purchase ||
 		 local_scene || remote_endpoint.Address != INADDR_LOOPBACK))) return 2;
@@ -2542,6 +2548,13 @@ static int Run_Session(int argc, char **argv)
 			StringClass map_name(load_source, true);
 			The_Game()->Set_Map_Name(map_name);
 			if (skirmish_smoke) The_Game()->Set_Map_Cycle(0, map_name);
+			if (bot_economy && !remote_client) {
+				if (auto *practice = The_Game()->As_Skirmish()) practice->Set_Starting_Credits(0);
+				else if (!The_Game()->As_Cnc() || The_Game()->As_Cnc()->Get_Starting_Credits()) {
+					passed = false;
+					break;
+				}
+			}
 			if (rotate) The_Game()->Set_Map_Cycle(1, StringClass(round_map));
 			if (remote_smoke) {
 				The_Game()->Set_Ip_Address(htonl(remote_endpoint.Address));
@@ -2549,6 +2562,13 @@ static int Run_Session(int argc, char **argv)
 				// Original one-slot C&C games permit play without an opposing human.
 				The_Game()->Set_Max_Players(1);
 				The_Game()->Set_Map_Cycle(0, map_name);
+				// The optional economy fixture matches Practice. Normal
+				// loopback runs retain the LAN default of zero credits.
+				if (remote_server && local_bots && getenv("A31_HOST_BOT_TEAMPLAY")) {
+					auto *cnc = The_Game()->As_Cnc();
+					if (!cnc) { passed = false; break; }
+					cnc->Set_Starting_Credits(400);
+				}
 			}
 			_Force_Link_Soldier();
 			// Own the local authoritative session through the original cNetwork
@@ -2883,8 +2903,9 @@ static int Run_Session(int argc, char **argv)
 					!remote_join.Complete_World_Load(1, 0))) { passed = false; break; }
 				Print(remote_server ? "remote_server_ready" : "remote_client_world_loaded", true);
 				const bool local_soak = remote_purchase && getenv("A31_HOST_LOCAL_PURCHASE_SOAK");
-				const unsigned required_frames = (tt_soak || local_soak) ? 3600U : local_bots ? 1500U : local_scene ? 1260U : 60U;
-				const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds((tt_soak || local_soak) ? 180 : 60);
+				const bool longer_run = tt_soak || local_soak || (local_bots && getenv("A31_HOST_BOT_TEAMPLAY"));
+				const unsigned required_frames = bot_economy ? 15000U : longer_run ? 3600U : local_bots ? 1500U : local_scene ? 1260U : 60U;
+				const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(bot_economy ? 540 : longer_run ? 180 : 60);
 				int previous_rx = -1;
 				bool received_player = false;
 				unsigned verified_frames = 0;
@@ -2948,11 +2969,13 @@ static int Run_Session(int argc, char **argv)
 					}
 					usleep(16000);
 				}
-				passed = received_player && (remote_server ? cPlayerManager::Count() == local_bots &&
-					!cPlayerManager::Find_Player(L"PS Vita") :
-					verified_frames >= required_frames) && (!remote_purchase || purchase_probe.Passed());
+				const bool disconnected = remote_server && received_player &&
+					cPlayerManager::Count() == local_bots && !cPlayerManager::Find_Player(L"PS Vita");
+				passed = (remote_server ? disconnected : received_player && verified_frames >= required_frames) &&
+					(!remote_purchase || purchase_probe.Passed());
 				if (local_scene) passed = scene_probe.Passed(remote_server) && passed;
-				if (local_bots) passed = bot_probe.Passed(remote_server, true) && passed;
+				if (local_bots || (remote_smoke && !remote_purchase && !local_scene && !tt_world))
+					passed = bot_probe.Passed(remote_server, true) && passed;
 				if (remote_client) Print_Number("remote_verified_simulation_frames", verified_frames);
 				if (remote_purchase && remote_client) {
 					Print("remote_public_chat_echo", received_chat);
@@ -2960,8 +2983,8 @@ static int Run_Session(int argc, char **argv)
 					Print("remote_team_chat_echo", received_team);
 					passed = passed && received_chat && received_broadcast && received_team;
 				}
-				if (remote_server) Print("remote_server_observed_disconnect", passed);
-				Print(remote_server ? "remote_server_created_player" : "remote_client_replicated_star", passed);
+				if (remote_server) Print("remote_server_observed_disconnect", disconnected);
+				Print(remote_server ? "remote_server_created_player" : "remote_client_replicated_star", received_player);
 				break;
 			}
 			WideStringClass local_player_name;
@@ -3819,7 +3842,7 @@ static int Run_Session(int argc, char **argv)
 				routes_m03 ? route_frame(9600U) :
 				trace_m03 && cycle == 2U ?
 				(32000U + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds :
-				practice_soak ? 3600U : practice_round ? (local_bots ? 1800U : 600U) :
+				practice_soak ? (bot_economy ? 15000U : bot_multiple ? 7200U : 3600U) : practice_round ? (local_bots ? 1800U : 600U) :
 				(campaign_resume || campaign_handoff || campaign_finale) ? 600U : m13_intro_smoke ? 5000U :
 				m13_save_replay ? 600U :
 				m01_save_replay ? 1800U :

@@ -85,7 +85,15 @@ cScTextObj::Init
 	int								recipient_id
 )
 {
-	WWASSERT(sender_id == HOST_TEXT_SENDER || sender_id >= 0);
+	// Server-created AI players have roster IDs but no WWNet connection.
+	if (sender_id < HOST_TEXT_SENDER) {
+		cPlayer *bot = cPlayerManager::Find_Player(sender_id);
+		if (!cNetwork::I_Am_Server() || type != TEXT_MESSAGE_TEAM || is_host_admin_message ||
+			!bot || bot->Is_Human() || !bot->Is_Team_Player() || !bot->Get_Is_Active().Is_True()) {
+			Set_Delete_Pending();
+			return;
+		}
+	}
 
 	WWASSERT(cNetwork::I_Am_Server());
 
@@ -106,7 +114,7 @@ cScTextObj::Init
 		case TEXT_MESSAGE_TEAM:
 		{
 			//WWASSERT(The_Game()->Is_Team_Game());
-			WWASSERT(SenderId >= 0);
+			WWASSERT(SenderId != HOST_TEXT_SENDER);
 
 			cPlayer * p_sender = cPlayerManager::Find_Player(SenderId);
 			WWASSERT(p_sender != NULL);
@@ -133,7 +141,7 @@ cScTextObj::Init
 	//
 	// The sender always gets to see his own sent messages
 	//
-	if (SenderId != HOST_TEXT_SENDER)
+	if (SenderId >= 0)
 	{
 		Set_Object_Dirty_Bit(SenderId, BIT_CREATION, true);
 	}
@@ -204,7 +212,7 @@ cScTextObj::Set_Dirty_Bit_For_Team(DIRTY_BIT bit, int team)
 		cPlayer * p_player = player_node->Data();
 		WWASSERT(p_player != NULL);
 
-		if (p_player->Get_Is_Active().Is_True() &&
+		if (p_player->Is_Human() && p_player->Get_Is_Active().Is_True() &&
 			 p_player->Get_Player_Type() == team)
 		{
 			Set_Object_Dirty_Bit(p_player->Get_Id(), bit, true);

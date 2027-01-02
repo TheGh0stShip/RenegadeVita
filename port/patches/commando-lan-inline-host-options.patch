@@ -1,0 +1,70 @@
+--- a/commando/dlgmplanhostoptions.h
++++ b/commando/dlgmplanhostoptions.h
+@@ -85,4 +85,7 @@
+ 	void		On_Init_Dialog (void);
+ 	void		On_Periodic(void);
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
++	bool On_Key_Down(uint32 key, uint32 data) override;
++#endif
+ 	void		On_Command (int ctrl_id, int mesage_id, DWORD param);
+ 
+--- a/commando/dlgmplanhostoptions.cpp
++++ b/commando/dlgmplanhostoptions.cpp
+@@ -148,4 +148,7 @@
+ 	}
+ 
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
++	RenegadeMatchBots::Add_Host_Count(*this, The_Game()->Get_Max_Players());
++#endif
+ 	MenuDialogClass::On_Init_Dialog ();
+ 	return ;
+@@ -153,4 +156,12 @@
+ 
+ 
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
++bool MPLanHostOptionsMenuClass::On_Key_Down(uint32 key, uint32 data)
++{
++	if (RenegadeMatchBots::Handle_Host_Key(*this, MapCycleDialog, key, data)) return true;
++	return MenuDialogClass::On_Key_Down(key, data);
++}
++#endif
++
+ ////////////////////////////////////////////////////////////////
+ //
+@@ -223,9 +234,5 @@
+ 						if (The_Game()->Is_Valid_Settings (outMsg, true)) {
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
+-							if (message_id != RenegadeMatchBots::Confirmed) {
+-								RenegadeMatchBots::Choose(*this, ctrl_id, RenegadeMatchBots::Mode::LAN,
+-									The_Game()->Get_Max_Players());
+-								return;
+-							}
++							RenegadeMatchBots::Apply_Host_Count(*this, The_Game()->Get_Max_Players());
+ #endif
+ 
+@@ -655,4 +662,7 @@
+ 			Set_Dlg_Item_Int (IDC_NUM_PLAYERS_EDIT, player_count);
+ 		}
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
++		if (auto *host = Get_Parent_Dialog()) RenegadeMatchBots::Limit_Host_Count(*host, player_count);
++#endif
+ #if !defined(RENEGADE_VITA_LAN_FRONTEND)
+ 		bool wol_game = Is_Wol_Mode_Active();
+--- a/commando/dlgmainmenu.cpp
++++ b/commando/dlgmainmenu.cpp
+@@ -325,5 +325,8 @@
+ 	if (prev_dlg == NULL ||
+ 			(prev_dlg != QuitVerificationDialogClass::Get_Instance ()
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++			 && !RenegadeMatchBots::Confirming_Practice(this, prev_dlg)
++#endif
+ #if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+ 			 && prev_dlg != DlgWOLWait::Get_Instance ()
+ #endif
+@@ -489,5 +492,5 @@
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+ 			if (message_id != RenegadeMatchBots::Confirmed) {
+-				RenegadeMatchBots::Choose(*this, ctrl_id, RenegadeMatchBots::Mode::Practice);
++				RenegadeMatchBots::Choose_Practice(*this, ctrl_id);
+ 				return;
+ 			}

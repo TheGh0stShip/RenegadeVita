@@ -84,6 +84,9 @@ public:
 	////////////////////////////////////////////////////////////////
 	void		On_Init_Dialog (void);
 	void		On_Periodic(void);
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
+	bool On_Key_Down(uint32 key, uint32 data) override;
+#endif
 	void		On_Command (int ctrl_id, int mesage_id, DWORD param);
 
 	void		Enable_Mod_Selection (bool onoff);

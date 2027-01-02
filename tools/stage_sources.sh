@@ -3682,6 +3682,45 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-initialize-projector-state.patch"
 test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "410572296ffff311f842fc1ff0119319f3731268b4093fa1c4fa5655cc8adc6f"
 
+test "$(sha256sum "$rv_stage/commando/dlgmplanhostoptions.h" | cut -d' ' -f1)" = "8d795641b0d400c032ea97496c206794a052b38a2e9edc34e2ecef7477218478"
+test "$(sha256sum "$rv_stage/commando/dlgmplanhostoptions.cpp" | cut -d' ' -f1)" = "b17304c8b3391728833b1ecff63cb7a6da5c21eec728a28c556080cbe177f3a8"
+test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "7fa1374746c04b55b5e84e92c3cd97c5a8c79dadcc876b793b978e6525e098e1"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-lan-inline-host-options.patch"
+test "$(sha256sum "$rv_stage/commando/dlgmplanhostoptions.h" | cut -d' ' -f1)" = "fab93f7769132c02f5db107a1a2ea123ed6149a30391b73d153b424b42a793f5"
+test "$(sha256sum "$rv_stage/commando/dlgmplanhostoptions.cpp" | cut -d' ' -f1)" = "bad410e61f342db3f717ec3640e318cbb3aa872da538677b18595672d77e04ad"
+test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "fe1cff1c14db5faf8d3ff2eab86fea06de0656bc0258b0199e640c707460c1f9"
+
+test "$(sha256sum "$rv_stage/combat/building.h" | cut -d' ' -f1)" = "5b5af215d0f7841e38d1908892a8b7ebd6fa5b0e5d7930677c84b203a1f0f939"
+test "$(sha256sum "$rv_stage/combat/building.cpp" | cut -d' ' -f1)" = "01accc4d25a4383dd2cf7724bdb748e4b83a68033bb0c5cb1ca292ffbdf36f4a"
+test "$(sha256sum "$rv_stage/combat/vehicle.h" | cut -d' ' -f1)" = "2cc37c5633969cb0bedc3282ab12ebcf9bc0592e48a8e4eec877916a7c6e383b"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "d9d9384067173826508a7ffb4b1ac1624726654fafd05e30ba8004ee084c5a91"
+test "$(sha256sum "$rv_stage/commando/sctextobj.cpp" | cut -d' ' -f1)" = "fa1bda723bb47e518e47cc8c4c3a8ce54af0ee363e2d8bcc16f0c6b357820785"
+test "$(sha256sum "$rv_stage/commando/player.cpp" | cut -d' ' -f1)" = "6b6cd3af13ed3f4541e3f85c3ca5a8115581013cd36d1e3d6cf2c0e333fd4851"
+test "$(sha256sum "$rv_stage/combat/basecontroller.cpp" | cut -d' ' -f1)" = "de4ec3c32ce65643830c1dde4a54f962ca4da725b0a1a7e95363380c681c09a3"
+test "$(sha256sum "$rv_stage/commando/messages.cpp" | cut -d' ' -f1)" = "a12b0b088d1d8800e802c09d1bd4edc3d91d1393cff2b4e5bc61e055773ff8b8"
+test "$(sha256sum "$rv_stage/combat/doors.cpp" | cut -d' ' -f1)" = "bf806e93e03a96ae8bb4d2b22cf1f6841fa80cdbfec91039ea4478f6bcc85aa7"
+test "$(sha256sum "$rv_stage/commando/gamedata.cpp" | cut -d' ' -f1)" = "e65df8ae527bada8c802c35241b2b1beada578b7602830c5591864fe0f3347c7"
+test "$(sha256sum "$rv_stage/combat/soldier.cpp" | cut -d' ' -f1)" = "7e727955ac49966762c88730109282a8e5f99488843c6a5fa02ccf6e1f5bb472"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-lan-team-helpers.patch"
+test "$(sha256sum "$rv_stage/combat/building.h" | cut -d' ' -f1)" = "c2c455d0c178aae9bf57b4abfaf93ce42499b72aaadd822439cb7eadf37df0f2"
+test "$(sha256sum "$rv_stage/combat/building.cpp" | cut -d' ' -f1)" = "63ef043d76b3b2f3a42b68a9a6b6d4d2808386739e5f4386de26488a30f6ba4c"
+test "$(sha256sum "$rv_stage/combat/vehicle.h" | cut -d' ' -f1)" = "fb6af4e67908ec86d0e4d725825859e575efcd133bb7e6ca451b1e2b8c751bf6"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "77e8d0e64669f843532b5e77c6ff422a36d0bb30c93c86a813ca777c3322219c"
+test "$(sha256sum "$rv_stage/commando/sctextobj.cpp" | cut -d' ' -f1)" = "ffd02d35cda7380331dd28849e8f1ac571d0e95a671f255acb9979d3c1d2ee8b"
+test "$(sha256sum "$rv_stage/commando/player.cpp" | cut -d' ' -f1)" = "2298c66305938630be606ff00c9557a63dba17b9351e7fa8d6b03f72b1930315"
+test "$(sha256sum "$rv_stage/combat/basecontroller.cpp" | cut -d' ' -f1)" = "f0e07d850e9697d28a91a1f1930eceff170b75fb50f0735cbbc967b3b4a2e90d"
+test "$(sha256sum "$rv_stage/commando/messages.cpp" | cut -d' ' -f1)" = "cf0ffb7c70d53e08baf2d66c29b3c1d54e0e76a2a86624f1aa942b05a50c5498"
+test "$(sha256sum "$rv_stage/combat/doors.cpp" | cut -d' ' -f1)" = "a91566071a9ee58bfc093fb224414d6fb7f6c653b24e49c685e9bad4c7fc1359"
+test "$(sha256sum "$rv_stage/commando/gamedata.cpp" | cut -d' ' -f1)" = "3b8e300a1fa4856fb7eb69d71989c93baf8e7c953eeed0c1a27d4978a09ccee6"
+test "$(sha256sum "$rv_stage/combat/soldier.cpp" | cut -d' ' -f1)" = "3d3289e6791505a18a70e75b38e1861ba116cad2fd597287ad0f53e48ca896af"
+
+test "$(sha256sum "$rv_stage/wwphys/Path.cpp" | cut -d' ' -f1)" = "8b1d44c2dcbfd65c89273a0db635553052c431e088895f1ac7963836164ef20e"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-waypath-portal-pairs.patch"
+test "$(sha256sum "$rv_stage/wwphys/Path.cpp" | cut -d' ' -f1)" = "59b2bee381d33391fef381163a784e5979f2b298db386ebdc7ccfff22cbc9284"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/wwsaveload/persistfactory.h" "$rv_stage/wwsaveload/PersistFactory.h"

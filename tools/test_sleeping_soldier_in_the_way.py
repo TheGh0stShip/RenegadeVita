@@ -45,6 +45,8 @@ struct SoldierGameObj;
 struct Parameters { Vector3 MoveLocation; float MoveArrivedDistance = 0.8f; };
 struct ActionClass {
 	Parameters Order;
+	bool Active = true;
+	bool Is_Acting() { return Active; }
 	bool Is_Busy() { return false; }
 	Parameters &Get_Parameters() { return Order; }
 };
@@ -73,6 +75,7 @@ extern SoldierGameObj *Star;
 struct SoldierGameObj : PhysicalGameObj {
 	uint32 ID; Vector3 Position; bool Asleep = false, Human = false, Enemy = false; ActionClass Action; PhysClass Body;
 	RenegadeSleepingBlocker SleepingBlocker;
+	bool Extra = false;
 	SoldierGameObj(uint32 id, const Vector3 &at, const Vector3 &goal) : ID(id), Position(at) {
 		Action.Order.MoveLocation = goal; Body.Observer.Object = this; World.push_back(&Body);
 	}
@@ -84,6 +87,16 @@ struct SoldierGameObj : PhysicalGameObj {
 	bool Is_Soldier_Blocked(const Vector3 &curr_pos);
 };
 SoldierGameObj *Star = nullptr;
+#define RENEGADE_A4_ORIGINAL_FRONTEND 1
+#define RENEGADE_VITA_M00_DEMO 0
+namespace RenegadeMatchBots {
+struct Session {
+	static bool Enabled;
+	static bool Active() { return Enabled; }
+	static bool Owns(SoldierGameObj *actor) { return actor->Extra; }
+};
+bool Session::Enabled = false;
+}
 SoldierGameObj *PhysicalGameObj::As_SoldierGameObj() { return static_cast<SoldierGameObj *>(this); }
 SoldierGameObj *PhysicalGameObj::As_SmartGameObj() { return static_cast<SoldierGameObj *>(this); }
 '''
@@ -173,6 +186,30 @@ static void Meetings(float frame) {
 	assert(!other.Is_Soldier_Blocked(other.Position));
 }
 
+static void Practice() {
+	World.clear();
+	const Vector3 goal(30, 0, 0);
+	SoldierGameObj driver(20, Vector3(0, 0, 0), goal);
+	SoldierGameObj idle(10, Vector3(1.7f, 0.4f, 0), goal);
+	Star = &driver;
+	driver.Extra = idle.Extra = true;
+	idle.Action.Active = false;
+	assert(driver.Is_Soldier_Blocked(driver.Position));
+	RenegadeMatchBots::Session::Enabled = true;
+	assert(!driver.Is_Soldier_Blocked(driver.Position));
+	idle.Action.Active = true;
+	assert(driver.Is_Soldier_Blocked(driver.Position));
+	idle.Action.Active = false;
+	idle.Extra = false;
+	assert(driver.Is_Soldier_Blocked(driver.Position));
+	idle.Extra = true;
+	driver.Extra = false;
+	assert(driver.Is_Soldier_Blocked(driver.Position));
+	RenegadeMatchBots::Session::Enabled = false;
+	Star = nullptr;
+	World.clear();
+}
+
 static void Switch() {
 	assert(Renegade_Sleeping_Blocker_Parse("RVSB1 0\n", 8) == 0);
 	assert(Renegade_Sleeping_Blocker_Parse("RVSB1 1\n", 8) == 1);
@@ -196,6 +233,7 @@ int main() {
 	Meetings(0.016f);
 	Meetings(0.033f);
 	Meetings(0.05f);
+	Practice();
 	puts("ok");
 }
 '''

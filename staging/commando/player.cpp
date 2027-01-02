@@ -293,7 +293,8 @@ void cPlayer::On_Create(void)
    //     players before your own).
    //
 
-   if (!IS_MISSION && cPlayerManager::Is_Player_Present(cNetwork::Get_My_Id())) {
+   // Keep human notices readable during the staggered AI roster fill.
+   if (Is_Human() && !IS_MISSION && cPlayerManager::Is_Player_Present(cNetwork::Get_My_Id())) {
 
 		WWASSERT(CombatManager::Get_Message_Window() != NULL);
 
@@ -398,7 +399,7 @@ void cPlayer::On_Create(void)
 //------------------------------------------------------------------------------------
 void cPlayer::On_Destroy(void)
 {
-   if (cNetwork::I_Am_Client() &&
+   if (Is_Human() && cNetwork::I_Am_Client() &&
 		 GameModeManager::Find("Combat")->Is_Active() &&
 		 The_Game() != NULL &&
 		 The_Game()->Is_Cnc()) {

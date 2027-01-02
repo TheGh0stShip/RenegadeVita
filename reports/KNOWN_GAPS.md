@@ -1,5 +1,9 @@
 # Known gaps
 
+## January 2, 2027 UTC
+
+[Dev555](DEV555_SHARED_BOTS.md) missed the 33.33 ms p95 target in all sampled in-play Practice windows with 24 extras. Team selection initially focuses a list. The Under, Canyon and Volcano repair cases each missed a deadline in round two. Verify a complete match on each map, hot joins and reconnects, bot driving and team messages with stock and TT peers, and release performance before expanding multiplayer claims.
+
 ## January 1, 2027
 
 [Dev553](DEV553_LAN_BOTS.md) ran LAN with four and 24 bots on Field. The second pair exited cleanly and both screens showed 26 ranks. Address the PS TV host frame cost, synthetic handheld confirmation and physical Practice testing. [Campaign co-op](DEV553_COOP_REVIEW.md) remains unavailable pending a controlled prototype and mission-state validation.

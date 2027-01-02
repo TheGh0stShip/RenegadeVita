@@ -84,6 +84,9 @@
 #include "specialbuilds.h"
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 #include "gameinitmgr.h"
+#include "renegade_match_bots.h"
+#include "vehicle.h"
+#include "soldier.h"
 #else
 #include "a31_gameinit_stub.h"
 #endif
@@ -92,6 +95,17 @@
 #include "a31_cdkey_auth_stub.h"
 
 static int LastSortedSecond;
+
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+static constexpr unsigned short HiddenBotVehicleMS = 500;
+
+static bool Is_Match_Vehicle(NetworkObjectClass *object)
+{
+	return object->Get_App_Packet_Type() == APPPACKETTYPE_VEHICLE &&
+		RenegadeMatchBots::Session::Active() &&
+		RenegadeMatchBots::Session::Owns(static_cast<VehicleGameObj *>(object)->Get_Driver());
+}
+#endif
 
 static const float max_update_rate = 140.0f;						// Priority 1 update rate
 static const float min_update_rate = 5000.0f;					// Priority 0.001 update rate
@@ -657,6 +671,11 @@ if (cDevOptions::UseNewTCADO.Is_False()) {
 							}
 						}
 
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+						// Keep distant occupied bot vehicles on the periodic
+						// list. Otherwise a peer can retain only the pickup pose.
+						if (priority < 0.01f && Is_Match_Vehicle(p_object)) priority = 0.01f;
+#endif
 						p_object->Set_Cached_Priority_2(client_id, priority);
 
 						if (priority > 0.001f) {
@@ -775,6 +794,11 @@ if (cDevOptions::UseNewTCADO.Is_False()) {
 				} else {
 					if (pri > 0.009f) {
 						update_rate = min_update_rate;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+						// Account for this refresh in the normal byte budget.
+						if (bits_per_second > 100000 && !r_host->Get_Flood() && Is_Match_Vehicle(temp_obj))
+							update_rate = HiddenBotVehicleMS;
+#endif
 					}
 				}
 				temp_obj->Set_Update_Rate(client_id, (unsigned short) update_rate);
@@ -807,6 +831,12 @@ if (cDevOptions::UseNewTCADO.Is_False()) {
 				float obj_upd_rate = (float)temp_obj->Get_Update_Rate(client_id);
 				if (obj_upd_rate != infinity_update_rate && obj_upd_rate < (min_update_rate + WWMATH_EPSILON)) {
 					float_rate = obj_upd_rate / factor;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+					// Unused bandwidth must not turn a hidden refresh into
+					// a full-rate stream. A tight budget can still slow it.
+					if (obj_upd_rate == HiddenBotVehicleMS && temp_obj->Get_Cached_Priority_2(client_id) <= 0.025f)
+						float_rate = WWMath::Clamp(float_rate, float(HiddenBotVehicleMS), min_update_rate);
+#endif
 					rate = (unsigned short) float_rate;
 					temp_obj->Set_Update_Rate(client_id, rate);
 				}

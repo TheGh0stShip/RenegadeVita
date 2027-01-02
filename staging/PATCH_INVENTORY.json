@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "6e15d280027d7d0d5f833f586cc77acf89bbc8eab7f14d93e1b3179d01dc6f2a",
-  "patch_count": 976,
+  "stage_script_sha256": "e844b48a436898e75b07652942bdb54af03c1bbd68ccb0aff64fd32e492835c0",
+  "patch_count": 979,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4883,7 +4883,22 @@
       "path": "port/patches/wwphys-initialize-projector-state.patch",
       "stage_directory": "",
       "sha256": "301519441e270147e74b26de5744d94b873568e18b135e7e55d0cccb56a42642"
+    },
+    {
+      "path": "port/patches/commando-lan-inline-host-options.patch",
+      "stage_directory": "",
+      "sha256": "71c1382ef079792af320ced107a1b20cfe047b6fd98f4abf34dc9a71d347b273"
+    },
+    {
+      "path": "port/patches/commando-lan-team-helpers.patch",
+      "stage_directory": "",
+      "sha256": "21cf5022f15046418af7e31f22de06598b961f13a64c5789c9343baa80fe18c9"
+    },
+    {
+      "path": "port/patches/wwphys-waypath-portal-pairs.patch",
+      "stage_directory": "",
+      "sha256": "2ffc0befb040268421e01a42bbca91839541be65cfd081f56985a574d9ecf7af"
     }
   ],
-  "registry_sha256": "9a91234aa7e079a9b608f0a55a24f8958437ad384cde7550936e4d5a514b34a5"
+  "registry_sha256": "09f0b7aa6e43978e6122b3425b387fc8476b26d83664e3241fe57b95ad611852"
 }

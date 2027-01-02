@@ -1,4 +1,76 @@
 {
+  "dev555_shared_bots_20270102": {
+    "build": "A3.5-dev555",
+    "report": "reports/DEV555_SHARED_BOTS.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 465,
+      "tests_run": 2517,
+      "asan_ubsan": 84,
+      "tsan": 5,
+      "matrix_cases_passed": 81,
+      "matrix_cases": 84,
+      "rounds_passed": 165,
+      "rounds": 168,
+      "repair_deadlines_missed": [
+        "Under",
+        "Canyon",
+        "Volcano"
+      ]
+    },
+    "arm": {
+      "elf_sha256": "f914e387d555cfc3fa5cb7398e8141ad8742b2282f2368b1a668e84cf6e39c1e",
+      "eboot_sha256": "88ac507cd2021ac467d3be06724dd3488a9be3e10073aa5e67451cc29885aa0f",
+      "vpk_sha256": "2730cec2f9942415113b920c249debc5cc2cd9d3c1c4dca12aae694f7693a260",
+      "vpk_bytes": 6991325,
+      "identity_checks": 19,
+      "vita3k_checks": 7,
+      "shader_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903"
+    },
+    "physical": {
+      "extra_bots": 24,
+      "practice": {
+        "handheld": {
+          "clean": true,
+          "restored_files": 29,
+          "log_sha256": "4c86fc90e2a7cfd3ed67720689fc40f1739953d20b8dce7b2b797949acbb5a4c"
+        },
+        "pstv": {
+          "clean": true,
+          "restored_files": 23,
+          "log_sha256": "e492bcc803361dcf61724f004ecfee393f1392fbec8f221698da387c60b5d250"
+        },
+        "in_play_fps": {
+          "handheld": 22.11,
+          "pstv": 23.4
+        }
+      },
+      "lan": {
+        "handheld": {
+          "clean": true,
+          "restored_files": 29,
+          "log_sha256": "2376a7e43f0ff5bd0d9b99cf0468296f8593f731976393cfbe6d686f9efcba5f"
+        },
+        "pstv": {
+          "clean": true,
+          "restored_files": 23,
+          "log_sha256": "d7b4c922f6ada2e617ddb0087a96a3292e2e82ff962c4a65cb52e8c3350695db"
+        },
+        "host": "handheld",
+        "maps": [
+          "C&C_Field.mix",
+          "C&C_Walls.mix"
+        ],
+        "timed_stills": false
+      },
+      "shader_compiles": 0,
+      "shader_link_failures": 0,
+      "shader_events_lost": 0
+    }
+  },
   "dev553_lan_bots_20270101": {
     "build": "A3.5-dev553",
     "report": "reports/DEV553_LAN_BOTS.md",

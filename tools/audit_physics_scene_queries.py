@@ -92,6 +92,30 @@ REGISTERED = (
                  'tree) plus a cached table fetch. Sampled; no per-frame cost.'),
     },
     {
+        'path': 'port/platform/renegade_match_bots.cpp',
+        'api': 'Collect_Objects',
+        'count': 1,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'one selected bot at most per host tick, only on failed on-foot routes',
+        'note': ('DoorStep searches a local static box on a delivery or a long trip. '
+                 'Move checks the retry deadline and progress before collecting. '
+                 'Disabled with zero extra bots and on joining clients.'),
+    },
+    {
+        'path': 'port/platform/renegade_match_bots.cpp',
+        'api': 'Cast_Ray',
+        'count': 1,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'one selected bot at most per host tick, only near a building objective',
+        'note': ('Work tests range before Visible checks the first obstruction. '
+                 'The shared Practice and LAN host rotates reviews over the roster '
+                 'with a minimum interval of 0.65 seconds divided by the count.'),
+    },
+    {
         'path': 'port/patches/combat-pickup-order.patch',
         'api': 'Intersection_Test',
         'count': 1,

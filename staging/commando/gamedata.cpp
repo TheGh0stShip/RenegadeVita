@@ -35,6 +35,9 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "gamedata.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_match_bots.h"
+#endif
 
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 #include "a31_client_connect_boundary.h"
@@ -284,6 +287,10 @@ cGameData& cGameData::operator=(const cGameData& rhs)
 //-----------------------------------------------------------------------------
 void cGameData::Reset_Game(bool is_reloaded)
 {
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	// A map rotation may keep both the host and simulation clock alive.
+	if (auto *bots = RenegadeMatchBots::Session::Active()) bots->Reset_Round();
+#endif
    WWDEBUG_SAY(("cGameData::Reset_Game\n"));
 
 	//
@@ -1384,7 +1391,27 @@ int cGameData::Choose_Player_Type(cPlayer* player, int team_choice, bool is_grun
 		WWASSERT("ERROR: Player not assigned to team");
 	} else {
 		if (PLAYERTYPE_RENEGADE == team_choice || IsTeamChangingAllowed.Is_False()) {
-			return Choose_Smallest_Team();
+			const int side = Choose_Smallest_Team();
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+			// Preserve player balance and the losing team's preference.
+			// In a tied small game, split the bot jobs evenly so a lone
+			// human can have both a driver and a repair volunteer.
+			auto *roster = RenegadeMatchBots::Session::Active();
+			if (roster && roster->Small_Roster() && player && player->Get_Id() < -1) {
+				auto *nod = cTeamManager::Find_Team(0);
+				auto *gdi = cTeamManager::Find_Team(1);
+				if (nod && gdi && nod->Get_Score() == gdi->Get_Score() && nod->Tally_Size() == gdi->Tally_Size()) {
+					int count[2] = {};
+					for (auto *n = cPlayerManager::Get_Player_Object_List()->Head(); n; n = n->Next()) {
+						auto *p = n->Data();
+						const int team = p->Get_Player_Type();
+						if (!p->Is_Human() && p->Get_Is_Active().Is_True() && (team == 0 || team == 1)) ++count[team];
+					}
+					if (count[0] != count[1]) return count[0] < count[1] ? 0 : 1;
+				}
+			}
+#endif
+			return side;
 		}
 	}
 

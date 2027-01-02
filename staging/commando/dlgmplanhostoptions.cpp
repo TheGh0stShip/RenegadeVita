@@ -147,10 +147,21 @@ MPLanHostOptionsMenuClass::On_Init_Dialog (void)
 		tab_ctrl->Add_Tab (MapCycleDialog);
 	}
 
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
+	RenegadeMatchBots::Add_Host_Count(*this, The_Game()->Get_Max_Players());
+#endif
 	MenuDialogClass::On_Init_Dialog ();
 	return ;
 }
 
+
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
+bool MPLanHostOptionsMenuClass::On_Key_Down(uint32 key, uint32 data)
+{
+	if (RenegadeMatchBots::Handle_Host_Key(*this, MapCycleDialog, key, data)) return true;
+	return MenuDialogClass::On_Key_Down(key, data);
+}
+#endif
 
 ////////////////////////////////////////////////////////////////
 //
@@ -222,11 +233,7 @@ MPLanHostOptionsMenuClass::On_Command (int ctrl_id, int message_id, DWORD param)
 
 						if (The_Game()->Is_Valid_Settings (outMsg, true)) {
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
-							if (message_id != RenegadeMatchBots::Confirmed) {
-								RenegadeMatchBots::Choose(*this, ctrl_id, RenegadeMatchBots::Mode::LAN,
-									The_Game()->Get_Max_Players());
-								return;
-							}
+							RenegadeMatchBots::Apply_Host_Count(*this, The_Game()->Get_Max_Players());
 #endif
 
 							//
@@ -654,6 +661,9 @@ MPLanHostBasicOptionsTabClass::On_EditCtrl_Change (EditCtrlClass *edit, int ctrl
 			player_count = max (player_count, 0);
 			Set_Dlg_Item_Int (IDC_NUM_PLAYERS_EDIT, player_count);
 		}
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
+		if (auto *host = Get_Parent_Dialog()) RenegadeMatchBots::Limit_Host_Count(*host, player_count);
+#endif
 #if !defined(RENEGADE_VITA_LAN_FRONTEND)
 		bool wol_game = Is_Wol_Mode_Active();
 		if ((wol_game || cGameSpyAdmin::Is_Gamespy_Game()) && player_count > max_players) {

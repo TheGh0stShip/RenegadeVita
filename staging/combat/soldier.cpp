@@ -35,6 +35,9 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "soldier.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_match_bots.h"
+#endif
 #include "renegade_client_effects.h"
 #include "debug.h"
 #include "pscene.h"
@@ -5406,6 +5409,14 @@ bool	SoldierGameObj::Is_Soldier_Blocked( const Vector3 &curr_pos )
 					//	Is this soldier moving?
 					//
 					ActionClass *curr_action = game_obj->As_SmartGameObj ()->Get_Action ();
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+					// Practice keeps the last destination after an order ends.
+					// An idle teammate has no right of way to that old point.
+					// The normal body and door collision checks still apply.
+					if (RenegadeMatchBots::Session::Active() && !curr_action->Is_Acting() &&
+						RenegadeMatchBots::Session::Owns(this) &&
+						RenegadeMatchBots::Session::Owns(game_obj->As_SoldierGameObj())) continue;
+#endif
 					Vector3 dest_pos	= curr_action->Get_Parameters ().MoveLocation;
 					float distance		= (block_pos - dest_pos).Length ();
 					if (distance > curr_action->Get_Parameters ().MoveArrivedDistance) {					

@@ -19,18 +19,50 @@ CASES = {
     "crowded": (24, "teamplay", 3600),
     "multi": (24, "teamplay", 7200),
     "economy": (12, "economy", 15000),
+    "natural": (8, "economy", 15000),
     "routes": (24, "routes", 3600),
     "radio": (12, "radio", 3600),
 }
 
 
-def result(log, case, code):
+def observations(block, bots, frames):
+    """One complete server sample summary from this round only."""
+    lines = re.findall(r"^a31\.bot_roles\b(.*)$", block, re.MULTILINE)
+    if len(lines) != 1:
+        return None
+    match = re.fullmatch(r" drivers=(\d{1,2})/(\d{1,2}) classes=(\d{1,2})/(\d{1,2})"
+                         r" paid=(\d{1,2})/(\d{1,2}) fired=(\d{1,8})/(\d{1,8})"
+                         r" shots=(\d{1,10})/(\d{1,10}) close=(\d{1,4}) slow=(\d{1,4})", lines[0])
+    if not match:
+        return None
+    values = list(map(int, match.groups()))
+    drivers, classes, paid = values[:2], values[2:4], values[4:6]
+    masks, shots, close, slow = values[6:8], values[8:10], values[10], values[11]
+    fired = [mask.bit_count() for mask in masks]
+    if (slow > max(0, close - 1) or masks[0] & masks[1] or max(masks) >= 1 << bots or close > frames // 30 or
+            max(drivers + classes + paid + fired) > bots // 2 or (close and not any(drivers))):
+        return None
+    for side in (0, 1):
+        if (bool(fired[side]) != bool(shots[side]) or shots[side] < fired[side] or
+                (shots[side] and not drivers[side]) or (paid[side] and not classes[side])):
+            return None
+    return {"drivers": drivers, "classes": classes, "paid": paid, "fired": fired,
+            "shots": shots, "close_samples": close, "slow_intervals": slow}
+
+
+def result(log, case, code, level=None):
     """A late failure must not be hidden by a successful first round."""
     bots, check, frames = CASES[case]
     parts = re.split(r"^a31\.hardware_equivalent_cycle=(\d+)$", log, flags=re.MULTILINE)
-    rows = []
+    rows, roles = [], []
     ok = code == 0 and parts[1::2] == ["1", "2"]
     for block in parts[2::2]:
+        if check in ("teamplay", "economy"):
+            profile = observations(block, bots, frames)
+            if profile is None:
+                ok = False
+            else:
+                roles.append(profile)
         results = re.findall(rf"^a31\.bot_{check}=(.+)$", block, re.MULTILINE)
         rows.extend(results)
         # This fixture has one human and an even number of extra players.
@@ -42,7 +74,19 @@ def result(log, case, code):
         ok = (ok and confirmed == ["true"] and servers == ["PASS"]
               and split == [(str(bots), str(bots // 2), str(bots // 2))]
               and len(results) == 1 and results[0].startswith("PASS "))
-    return {"passed": ok, "exit": code, "bots": bots, "frames_per_round": frames, "rounds": rows}
+    # Use the long, populated Practice match for contact. A short round or
+    # an empty lane need not give every driver an opportunity to fire.
+    if case == "multi" and level == "Practice":
+        ok = (ok and len(roles) == 2 and
+              all(r["close_samples"] <= 30 and min(r["drivers"]) >= 2 and
+                  min(r["classes"]) >= 3 and min(r["paid"]) >= 2 for r in roles) and
+              all(any(r["fired"][side] for r in roles) for side in (0, 1)))
+    if case == "natural" and level == "Practice":
+        ok = (ok and len(roles) == 2 and
+              all(min(r["drivers"]) >= 1 and min(r["classes"]) >= 3 and min(r["paid"]) >= 2 and
+                  min(r["fired"]) >= 1 and r["slow_intervals"] <= 20 for r in roles))
+    return {"passed": ok, "exit": code, "bots": bots, "frames_per_round": frames,
+            "rounds": rows, "roles": roles}
 
 
 def play(binary, retail, output, case, level):
@@ -55,7 +99,9 @@ def play(binary, retail, output, case, level):
     for flag in ("A31_HOST_BOT_TEAMPLAY", "A31_HOST_BOT_ECONOMY",
                  "A31_HOST_BOT_ROUTES", "A31_HOST_BOT_RADIO"):
         env.pop(flag, None)
-    if case in ("economy", "routes", "radio"):
+    if case == "natural":
+        env["A31_HOST_BOT_ECONOMY"] = "practice"
+    elif case in ("economy", "routes", "radio"):
         env[f"A31_HOST_BOT_{case.upper()}"] = "1"
     else:
         env["A31_HOST_BOT_TEAMPLAY"] = "multi" if case == "multi" else "1"
@@ -66,7 +112,7 @@ def play(binary, retail, output, case, level):
                                   env=env, stdout=log, stderr=subprocess.STDOUT, timeout=600).returncode
         except subprocess.TimeoutExpired:
             code = "timeout"
-    row = result(logfile.read_text(errors="replace"), case, code)
+    row = result(logfile.read_text(errors="replace"), case, code, level)
     print(case, level, "PASS" if row["passed"] else "FAIL", flush=True)
     return {"case": case, "level": level, **row}
 

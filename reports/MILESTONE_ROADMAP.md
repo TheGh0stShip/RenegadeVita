@@ -1,5 +1,9 @@
 # Capability roadmap
 
+## January 2, 2027 UTC · Dev557
+
+The next multiplayer gate is a successful rejoin after the server reloads its options on a map change. Match the saved human limit to the network slots, preserve the added bot count and verify both hosting directions. Use the [Practice samples](DEV557_BOT_DRIVERS.md) for CPU comparisons. Keep the [campaign requirements](campaign/BETA_READINESS.md) in scope.
+
 ## December 31, 2026
 
 [Retail text and interaction checks](DEV522_RETAIL_FONTS.md) now cover font packaging, page growth and interrupted conversations. Follow up on hardware by walking away from the M03 radio mid-message and asking the M05 guide to wait, then move again. Check pending Look edits after a reassignment before and after relaunch.

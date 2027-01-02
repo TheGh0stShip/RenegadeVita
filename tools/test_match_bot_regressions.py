@@ -7,6 +7,160 @@ from tools.run_match_bot_matrix import result
 
 
 class MatchBotRegressions(unittest.TestCase):
+    def test_only_new_rounds_from_the_same_bot_vehicle_and_seat_count(self):
+        run_cpp(r"""
+#include <cassert>
+#include "renegade_bot_observation.h"
+int main() {
+    RenegadeMatchBots::DriverSample s;
+    assert(!s.Observe(30,30,2,3,4,52));
+    assert(s.Observe(60,30,2,3,4,55)==3);
+    assert(!s.Observe(90,30,2,3,4,55));
+    assert(!s.Observe(120,30,2,3,4,2));
+    assert(!s.Observe(150,30,3,3,4,65));
+    assert(!s.Observe(180,30,3,4,4,70));
+    assert(!s.Observe(210,30,3,4,5,80));
+    assert(!s.Observe(270,30,3,4,5,83));
+    assert(!s.Observe(300,30,0,0,0,0));
+    assert(!s.Observe(330,30,3,4,5,110));
+    assert(!s.Observe(30,30,3,4,5,185));
+    assert(s.Observe(60,30,3,4,5,189)==4);
+}
+""")
+
+    def test_bot_seats_yield_to_humans_and_leave_script_orders_alone(self):
+        source = (ROOT / "port/platform/renegade_match_bots.cpp").read_text()
+
+        def part(first, after):
+            start = source.index(first)
+            return source[start:source.index(after, start)]
+
+        run_cpp(r"""
+#include <cassert>
+struct Vector3 {
+    float x, y, z;
+    Vector3 operator-(Vector3 p) const { return {x-p.x, y-p.y, z-p.z}; }
+    static float Dot_Product(Vector3 v, Vector3 w) { return v.x*w.x + v.y*w.y + v.z*w.z; }
+    float Length2() const { return Dot_Product(*this, *this); }
+};
+struct Matrix {
+    Vector3 Get_Translation() const { return {3,2,1}; }
+    Vector3 Get_X_Vector() const { return {0,1,0}; }
+};
+struct ActionParamsStruct {
+    int ObserverID=-1, ActionID=0, Priority=0;
+    bool AttackActive=true;
+};
+struct Action {
+    ActionParamsStruct params;
+    bool acting=true;
+    int cancelled=0, changed=0;
+    bool Is_Acting() const { return acting; }
+    const ActionParamsStruct &Get_Parameters() const { return params; }
+    void Reset(int p) { assert(p == params.Priority); ++cancelled; acting=false; }
+    void Modify(ActionParamsStruct &plan, bool move, bool attack) {
+        assert(!move && attack && !plan.AttackActive);
+        ++changed;
+        params.AttackActive = plan.AttackActive;
+    }
+};
+struct SmartGameObj {
+    Action *action=nullptr;
+    Action *Get_Action() { return action; }
+};
+struct Soldier { bool bot=false; };
+struct Item {
+    int PrimaryAmmoDefID = 1;
+    Item *Get_Definition() { return this; }
+};
+namespace WeaponManager {
+    struct Ammo { bool IsTracking=true; } ammo;
+    Ammo *Find_Ammo_Definition(int id) { return id==1 ? &ammo : nullptr; }
+}
+struct VehicleGameObj : SmartGameObj {
+    Soldier *driver=nullptr, *gunner=nullptr;
+    Item *item=nullptr;
+    Soldier *Get_Driver() { return driver; }
+    Soldier *Get_Actual_Gunner() { return gunner; }
+    Item *Get_Weapon() { return item; }
+    Matrix Get_Transform() { return {}; }
+};
+struct Session {
+    static inline bool enabled=true;
+    static bool Active() { return enabled; }
+    static bool Owns(Soldier *driver) { return driver && driver->bot; }
+    static bool Tracking_Aim(VehicleGameObj &, const Vector3 &);
+    static void Change_Seat(VehicleGameObj &);
+};
+""" + part("enum Order {", "enum class Role") + part("bool Doing(", "// Describe a human") +
+                part("void Cancel(", "// Choose an outdoor") + part("static bool Driving_Order(",
+                "Session *Session::Host =") + r"""
+int main() {
+    VehicleGameObj v;
+    Soldier bot{true}, user{}, other{true};
+    Item item;
+    Action a;
+    v.item=&item;
+    v.driver=v.gunner=&bot;
+    auto aims=[&](){ return Session::Tracking_Aim(v, {3,10,1}); };
+    auto untouched=[&](){
+        assert(!aims());
+        Session::Change_Seat(v);
+        assert(!a.cancelled && !a.changed);
+    };
+    untouched();
+    v.action=&a;
+    a.params={-1, Advance, Priority(Advance)};
+    Session::enabled=false;
+    untouched();
+    Session::enabled=true;
+    a.acting=false;
+    untouched();
+    a.acting=true;
+    a.params.ObserverID=15;
+    untouched();
+    a.params.ObserverID=-1;
+    a.params.Priority++;
+    untouched();
+    a.params={-1, Shop, Priority(Shop)};
+    untouched();
+    a.params={-1, Advance, Priority(Advance)};
+    assert(aims());
+    assert(!Session::Tracking_Aim(v,{3,2,1}));
+    assert(!Session::Tracking_Aim(v,{3,-8,1}));
+    assert(!Session::Tracking_Aim(v,{20,9,1}));
+    v.item=nullptr;
+    untouched();
+    v.item=&item;
+    item.PrimaryAmmoDefID=0;
+    untouched();
+    item.PrimaryAmmoDefID=1;
+    WeaponManager::ammo.IsTracking=false;
+    untouched();
+    WeaponManager::ammo.IsTracking=true;
+    v.gunner=&user;
+    assert(!aims());
+    Session::Change_Seat(v);
+    assert(a.changed==1 && !a.cancelled && a.acting && !a.params.AttackActive);
+    a=Action{};
+    a.params={-1, Assault, Priority(Assault)};
+    v.gunner=&other;
+    Session::Change_Seat(v);
+    assert(a.cancelled==1 && !a.changed);
+    a=Action{};
+    a.params={-1, Protect, Priority(Protect)};
+    v.driver=v.gunner=&user;
+    assert(!aims());
+    Session::Change_Seat(v);
+    assert(a.cancelled==1 && !a.changed);
+    a=Action{};
+    a.params={-1, Advance, Priority(Advance)};
+    v.driver=v.gunner=nullptr;
+    Session::Change_Seat(v);
+    assert(a.cancelled==1 && !a.changed);
+}
+""")
+
     def test_regroup_budget_contact_and_lost_runner(self):
         run_cpp(r"""
 #include <cassert>
@@ -45,17 +199,65 @@ int main(){
                     "a31.practice_team_dialog_confirmed=true\n"
                     "a31.bots frame=15000 active=12 nod=6 gdi=6\n"
                     "a31.bot_economy=PASS earned=3 paid=3 drove=3 moved=12\n"
+                    "a31.bot_roles drivers=1/2 classes=3/4 paid=2/3 fired=4/10 shots=5/13 close=3 slow=2\n"
                     "a31.bots_server=PASS full=1 valid=1 orders=1 moved=12\n")
         first, second = cycle(1), cycle(2)
         self.assertTrue(result(first + second, "economy", 0)["passed"])
         self.assertFalse(result(first + second, "economy", 1)["passed"])
-        for bad in [first, first + first, first + second.replace("15000", "3600"),
+        for bad in [first, first + first, first + second.replace("bot_roles ", "missing "),
+                    first + second.replace("fired=4/10", "fired=4/6"),
+                    first + second.replace("classes=3", "classes=7"),
+                    first + second.replace("paid=2", "paid=8"),
+                    first + second.replace("fired=4/10", "fired=4096/10"),
+                    first + second.replace("shots=5/13", "shots=0/13"),
+                    first + second.replace("shots=5/13", "shots=5/1"),
+                    first + second.replace("close=3", "close=501"),
+                    first + second.replace("slow=2", "slow=3"),
+                    first + second.replace("drivers=1/2", "drivers=0/2"),
+                    first + second.replace("bot_roles ", "bot_roles malformed\na31.bot_roles "),
+                    first + second.replace("15000", "3600"),
                     first + second.replace("PASS", "FAIL"), first + second.replace("active=12", "active=2"),
                     first + second.replace("nod=6 gdi=6", "nod=7 gdi=5"),
                     first + second.replace("confirmed=true", "confirmed=false"),
                     first + second.replace("a31.practice_team_dialog_confirmed=true\n", ""),
                     first.split("a31.bots frame=")[0] + second + "a31.bots frame=" + first.split("a31.bots frame=")[1]]:
             self.assertFalse(result(bad, "economy", 0)["passed"])
+
+    def test_practice_driving_checks_depend_on_real_shots_and_complete_rounds(self):
+        def cycle(i):
+            return (f"a31.hardware_equivalent_cycle={i}\n"
+                    "a31.practice_team_dialog_confirmed=true\n"
+                    "a31.bots frame=7200 active=24 nod=12 gdi=12\n"
+                    "a31.bot_teamplay=PASS upgraded=3 repaired=15 drove=3\n"
+                    "a31.bot_roles drivers=2/3 classes=3/4 paid=2/5 fired=13/32 shots=48/1 close=4 slow=1\n"
+                    "a31.bots_server=PASS full=1 valid=1 orders=1 moved=24\n")
+
+        log = cycle(1) + cycle(2)
+        row = result(log, "multi", 0, "Practice")
+        self.assertTrue(row["passed"])
+        self.assertEqual([r["fired"] for r in row["roles"]], [[3, 1], [3, 1]])
+        for bad in (log.replace("drivers=2", "drivers=1", 1), log.replace("paid=2", "paid=0", 1),
+                    log.replace("classes=3", "classes=2"), log.replace("close=4", "close=31", 1)):
+            self.assertFalse(result(bad, "multi", 0, "Practice")["passed"])
+        quiet = log.replace("fired=13/32 shots=48/1", "fired=13/0 shots=48/0")
+        self.assertFalse(result(quiet, "multi", 0, "Practice")["passed"])
+        self.assertTrue(result(quiet, "multi", 0, "Field")["passed"])
+        self.assertTrue(result(quiet.split("a31.hardware_equivalent_cycle=2")[0] + cycle(2),
+                               "multi", 0, "Practice")["passed"])
+
+    def test_stock_practice_counts_both_teams_and_detects_slow_traffic(self):
+        log = "".join(f"a31.hardware_equivalent_cycle={i}\n"
+                      "a31.practice_team_dialog_confirmed=true\n"
+                      "a31.bots frame=15000 active=8 nod=4 gdi=4\n"
+                      "a31.bot_economy=PASS earned=3 paid=3 drove=3 moved=8\n"
+                      "a31.bot_roles drivers=1/1 classes=3/4 paid=2/3 fired=4/2 shots=5/6 close=46 slow=2\n"
+                      "a31.bots_server=PASS full=1 valid=1 orders=1 moved=8\n" for i in (1, 2))
+        self.assertTrue(result(log, "natural", 0, "Practice")["passed"])
+        for bad in (log.replace("4/2 shots=5/6", "0/2 shots=0/6", 1),
+                    log.replace("4/2 shots=5/6", "4/0 shots=5/0", 1),
+                    log.replace("slow=2", "slow=21", 1),
+                    log.replace("paid=2/3", "paid=1/3", 1)):
+            self.assertFalse(result(bad, "natural", 0, "Practice")["passed"])
 
     def test_meeting_waypaths(self):
         # Mesa joins two different authored routes. Exercise the staged

@@ -5,6 +5,8 @@ class cPlayer;
 class DialogBaseClass;
 class Matrix3D;
 class SoldierGameObj;
+class VehicleGameObj;
+class Vector3;
 
 namespace RenegadeMatchBots {
 // Extra player slots only. The map's authored actors are never counted here.
@@ -30,6 +32,8 @@ public:
 	void Spawned(SoldierGameObj &soldier);
 	static SoldierGameObj *Body(cPlayer &player);
 	static bool Owns(SoldierGameObj *soldier);
+	static void Change_Seat(VehicleGameObj &vehicle);
+	static bool Tracking_Aim(VehicleGameObj &vehicle, const Vector3 &point);
 
 private:
 	static Session *Host;

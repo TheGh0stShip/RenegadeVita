@@ -2577,7 +2577,11 @@ static int Run_Session(int argc, char **argv)
 			StringClass map_name(load_source, true);
 			The_Game()->Set_Map_Name(map_name);
 			if (skirmish_smoke) The_Game()->Set_Map_Cycle(0, map_name);
-			if (bot_economy && !remote_client) {
+			// Exercise stock Practice separately from the zero-credit start.
+			// Both runs leave the map, buyers and damage entirely to the game.
+			const bool stock_economy = bot_economy && practice_soak &&
+				strcmp(getenv("A31_HOST_BOT_ECONOMY"), "practice") == 0;
+			if (bot_economy && !remote_client && !stock_economy) {
 				if (auto *practice = The_Game()->As_Skirmish()) practice->Set_Starting_Credits(0);
 				else if (!The_Game()->As_Cnc() || The_Game()->As_Cnc()->Get_Starting_Credits()) {
 					passed = false;

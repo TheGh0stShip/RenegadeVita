@@ -1,4 +1,103 @@
 {
+  "dev557_bot_drivers_20270102": {
+    "build": "A3.5-dev557",
+    "report": "reports/DEV557_BOT_DRIVERS.md",
+    "status": "internal alpha, LAN rejoin failed",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 466,
+      "tests_run": 2541,
+      "asan_ubsan": 84,
+      "tsan": 5,
+      "matrix_cases_passed_after_rerun": 280,
+      "rounds": 560,
+      "first_swap_failures": 1,
+      "round_end_reproduction": {
+        "peers": 4,
+        "active_bots": 8,
+        "before": 12,
+        "after": 4
+      }
+    },
+    "arm": {
+      "elf_sha256": "7f0ab5d8b2de0cae560d4a4264252a833427679a8f71702b15835edb211efc75",
+      "eboot_sha256": "c4240d806eb98fe0d43402f6ab3cc2976ddacae143f2665d199412452e2c655a",
+      "vpk_sha256": "c6e53ae366ef6abb14afc4b34ae22c5afd63f8c294d4b086010189bc85b9227e",
+      "vpk_bytes": 7039117,
+      "identity_checks": 19,
+      "vita3k_checks": 7,
+      "shader_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
+      "legacy_host_validation": "A3.5-dev318",
+      "patches": 997,
+      "patch_registry_sha256": "afceaadfb61bda831b89407f24c625c99d4c2b8eb85a198c8d0117bd849d8f62"
+    },
+    "physical": {
+      "practice_extras": [
+        24,
+        0,
+        8
+      ],
+      "profile_fps_vita": [
+        22.34,
+        37.64,
+        31.5
+      ],
+      "profile_fps_ps_tv": [
+        19.26,
+        35.05,
+        27.29
+      ],
+      "practice_both_teams_fired_extras": [
+        8,
+        24
+      ],
+      "lan_host": "PS TV",
+      "lan_client": "Vita",
+      "lan_extras": 8,
+      "verified_idle_both": true,
+      "handheld_files_verified": 29,
+      "ps_tv_files_verified": 23,
+      "frame_budget_met": false,
+      "lan_zero_credit_partial": {
+        "map": "Field",
+        "sampled_vehicle_shots": 0
+      },
+      "lan_rounds": {
+        "starting_credits": 400,
+        "minutes": 4,
+        "human_slots": 4,
+        "bots": 8,
+        "Field": {
+          "nod_shots": 217,
+          "gdi_shots": 181
+        },
+        "Walls": {
+          "nod_shots": 155,
+          "gdi_shots": 191
+        },
+        "client_rotated_to_Walls": true,
+        "client_rejoined_Field": false,
+        "refusal": "game is full",
+        "host_clean_exit": true,
+        "client_clean_exit": true,
+        "cache_windows": 79,
+        "shader_compiles": 0,
+        "link_failures": 0,
+        "handheld_log_sha256": "f49dce2c6d647cc85116ee9bb715695d6f56f99d9e512a69c08d0542583a65fe",
+        "ps_tv_log_sha256": "0d2231b2e2f0c3e0f485469a9c1a4823ea9edce41d2d552f6b78dba4e4bc1136"
+      }
+    },
+    "open": [
+      "LAN rejoin after server settings reload",
+      "Remaining traffic and refinery behavior",
+      "Intermittent comparison surface failure",
+      "Frame time and soak",
+      "TT and retail parity"
+    ]
+  },
   "dev556_matches_and_paths_20270102": {
     "build": "A3.5-dev556",
     "report": "reports/DEV556_MATCHES_AND_PATHS.md",
@@ -47,7 +146,10 @@
       ],
       "play_confirmed_both": true,
       "ps_tv_restored": true,
-      "handheld_restoration_verified": false,
+      "handheld_restoration_verified": true,
+      "handheld_final_round_frames": 76212,
+      "handheld_files_verified": 29,
+      "ps_tv_files_verified": 23,
       "handheld_manual_input": true,
       "profile_24_extras_fps_vita": 22.79,
       "profile_24_extras_fps_ps_tv": 19.68,

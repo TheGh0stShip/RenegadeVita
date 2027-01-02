@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## January 2, 2027 UTC · Dev557
+
+[Dev557](DEV557_BOT_DRIVERS.md) recorded both teams firing from vehicles in Practice and in a PS TV hosted Field to Walls LAN match. The Vita could leave but the host refused its next join after rotation. Both consoles quit cleanly and the original files were verified. The paired run and the 2,541-test host pass leave rejoining, traffic, frame times and [beta qualification](campaign/BETA_READINESS.md) open. Dev541 remains the public alpha.
+
 ## January 2, 2027 UTC · Dev556
 
 [Dev556](DEV556_MATCHES_AND_PATHS.md) passed the ARM link checks, Vita3K file comparison and 252 two-round host cases. Both consoles entered Practice with 24, zero and eight added players. The live run exposed a guard stuck at the refinery, traffic jams and inactive vehicle fire. The host now recognizes 94 of 2,090 upstream TT names. Performance, gameplay, script parity and physical acceptance remain open. Dev541 is still the public VPK.

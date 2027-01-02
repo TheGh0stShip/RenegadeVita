@@ -1,5 +1,9 @@
 # Native multiplayer compatibility
 
+## January 2, 2027 UTC · Dev557
+
+The [LAN and Practice report](DEV557_BOT_DRIVERS.md) records both teams using vehicles. A PS TV hosted Field with eight bots and a Vita stayed connected through the change to Walls. The host refused the next join after returning to Field. The two-process fixture reproduced a limit of four total players instead of four humans plus eight bots after a server settings reload. See the [current player instructions](../docs/MULTIPLAYER.md) for the internal build and the [TT audit](TT_PATCH_INTEGRATION.md) for script support.
+
 ## Dev336 Practice investigation · 2026-12-18
 
 Physical dev334 evidence lives under build/device-evidence/dev334-201032.

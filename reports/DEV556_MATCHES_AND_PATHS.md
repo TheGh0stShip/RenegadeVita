@@ -28,9 +28,9 @@ These are profiled snapshots from Skirmish00. The 24-player setting below means 
 
 Selection still occupied part of the early PS TV window at 24 extras. Moving both windows to frames 2,401 through 4,200 gave 22.55 and 19.50 FPS respectively. At eight extras the handheld received physical input while PS TV stayed at spawn. The teams and cameras also differ from some previous builds. Direct comparisons between unmatched views would be misleading.
 
-At 24 extras the median time resolving paths was 4.67 ms per frame on Vita and 4.05 ms on PS TV. Sight rays alone averaged 2.93 and 3.36 ms. The profile includes instrumentation costs. The [beta target](campaign/BETA_READINESS.md) remains open. The handheld's third round reached frame 31,800 with 112,519,120 bytes of reported heap headroom at the low point. That measurement covers the application heap only.
+At 24 extras the median time resolving paths was 4.67 ms per frame on Vita and 4.05 ms on PS TV. Sight rays alone averaged 2.93 and 3.36 ms. The profile includes instrumentation costs. The [beta target](campaign/BETA_READINESS.md) remains open. In the third round the Vita reported 109,270,904 bytes of minimum application heap headroom at frame 74,640. That measurement covers the application heap only.
 
-PS TV exited cleanly and passed the backup comparison. The handheld was left under physical control after the first two rounds. Its entries above are provisional readings from the live log. Final restoration and log verification are pending.
+Both consoles exited cleanly. All 29 tracked Vita files and 23 PS TV files passed the backup comparison. The last Vita match included manual play and ended after 76,212 frames. The session log hit its size cap, so only priority events cover the final stretch. VitaStream showed the return to the menu. The table uses the verified logs. The shader telemetry recorded no new compilations or failures in 42 Vita and 31 PS TV windows.
 
 ## Host performance experiments
 

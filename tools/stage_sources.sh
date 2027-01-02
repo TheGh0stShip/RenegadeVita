@@ -3963,6 +3963,12 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-wwmath-float-layout.patch"
 test "$(sha256sum "$rv_stage/scripts/wwmath.h" | cut -d' ' -f1)" = "9d7b79c2c8335bf45e6468f1a6f6f1dcba26828113c258f67430404f73594139"
 
+# Release host bot actions on seat changes and recognize fixed tracking mounts.
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "349245f897620e5611b760a18217d320df4c29bae18d9890be79a692dcc6635f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-bot-vehicle-seats.patch"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "885e6628c38010f8d48b21f278a011a862f68a53d0df08fab78acee5a696952f"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/commando/DlgMPTeamSelect.h" "$rv_stage/commando/dlgmpteamselect.h"

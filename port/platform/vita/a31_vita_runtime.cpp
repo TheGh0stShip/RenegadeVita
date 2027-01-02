@@ -25,6 +25,7 @@
 #include "renegade_network_provider.h"
 #include "renegade_vita_direct_ip_dialog.h"
 #include "renegade_match_bots.h"
+#include "renegade_bot_observation.h"
 #include "renegade_tt_progress.h"
 #include "dlgmessagebox.h"
 #include "string_ids.h"
@@ -6706,6 +6707,11 @@ static const wchar_t *Join_Failure_Text(A31ClientConnect::State state, const cha
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
 static void Log_Local_Bots(unsigned frame)
 {
+	using namespace RenegadeMatchBots;
+	static DriverSample samples[MaxExtra];
+	const bool host = cNetwork::I_Am_Server() && Session::Active();
+	unsigned classes[MaxExtra] = {}, distinct = 0;
+	int driving[2] = {}, firing[2] = {}, shots[2] = {};
 	int people = 0, ai = 0, nod = 0, gdi = 0, bodies = 0, moving = 0;
 	for (auto *it = cPlayerManager::Get_Player_Object_List()->Head(); it; it = it->Next()) {
 		auto *player = it->Data();
@@ -6723,10 +6729,33 @@ static void Log_Local_Bots(unsigned frame)
 			Vector3 velocity;
 			body->Get_Velocity(velocity);
 			if (velocity.Length2() > 0.25f) ++moving;
+			if (!host || ai > MaxExtra) continue;
+			auto *soldier = Session::Body(*player);
+			const int side = player->Get_Player_Type();
+			if (!soldier || soldier->Is_Dead() || soldier->Is_Delete_Pending() ||
+				soldier->In_Transition() || (side != PLAYERTYPE_GDI && side != PLAYERTYPE_NOD)) continue;
+			auto *ride = soldier->Get_Vehicle();
+			if (!ride) {
+				const unsigned id = soldier->Get_Definition().Get_ID();
+				unsigned i = 0;
+				while (i < distinct && classes[i] != id) ++i;
+				if (i == distinct) classes[distinct++] = id;
+				continue;
+			}
+			if (ride->Is_Delete_Pending() || ride->Get_Driver() != soldier) continue;
+			++driving[side];
+			auto *item = ride->Get_Actual_Gunner() == soldier ? ride->Get_Weapon() : nullptr;
+			if (!item || !item->Get_Definition()) continue;
+			const int fired = samples[ai - 1].Observe(frame, 300, soldier->Get_ID(), ride->Get_ID(),
+				item->Get_ID(), item->Get_Total_Rounds_Fired());
+			if (fired) ++firing[side];
+			shots[side] += fired;
 		}
 	}
 	if (ai) A30_Vita_Log("A4 local bots v1: frame=%u server=%d people=%d ai=%d nod=%d gdi=%d bodies=%d moving=%d\n",
 		frame, cNetwork::I_Am_Server(), people, ai, nod, gdi, bodies, moving);
+	if (host && ai) A30_Vita_Log("A4 bot roles v1: frame=%u classes=%u drivers=%d/%d firing=%d/%d shots=%d/%d\n",
+		frame, distinct, driving[0], driving[1], firing[0], firing[1], shots[0], shots[1]);
 }
 #endif
 

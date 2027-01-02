@@ -1,5 +1,12 @@
 # Capability matrix
 
+## January 2, 2027 UTC · Dev557
+
+| [Dev557](DEV557_BOT_DRIVERS.md) evidence | Remaining check |
+| --- | --- |
+| Vita and PS TV recorded vehicle fire by bots on both teams in Practice with eight and 24 added players. | Retest congested roads on Field and Mesa. Both consoles missed the frame time target with eight bots. |
+| The PS TV hosted Field and rotated to Walls with a Vita and eight bots. | Correct the failed rejoin after a settings reload and try both hosting directions. Verify the stock PC pairing separately. |
+
 ## December 31, 2026
 
 | Evidence on [dev522](DEV522_RETAIL_FONTS.md) | Remaining check |

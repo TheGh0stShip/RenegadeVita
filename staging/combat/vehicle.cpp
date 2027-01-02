@@ -82,6 +82,7 @@
 #include "basecontroller.h"
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 #include "refinerygameobj.h"
+#include "renegade_match_bots.h"
 #endif
 #include "string_ids.h"
 #include "specialbuilds.h"
@@ -1595,6 +1596,11 @@ bool	VehicleGameObj::Set_Targeting( const Vector3 & target_pos, bool do_tilt )
 		ready = true;
 	}
 
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	if (!ready && !TTStateActive && Get_Definition().WeaponTurnRate == 0 &&
+		Get_Definition().WeaponTurnMin == Get_Definition().WeaponTurnMax &&
+		RenegadeMatchBots::Session::Tracking_Aim(*this, target_pos)) return true;
+#endif
 	return ready;
 }
 
@@ -2229,6 +2235,9 @@ void	VehicleGameObj::Add_Occupant( SoldierGameObj * occupant, int seat_id )
 	//
 	// Reset any action the vehicle was performing
 	//
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	RenegadeMatchBots::Session::Change_Seat(*this);
+#endif
 	if (Get_Action() != NULL) {
 		Get_Action()->Reset(1);
 	}
@@ -2272,6 +2281,9 @@ void	VehicleGameObj::Remove_Occupant( SoldierGameObj * occupant )
 	SeatOccupants[seat_num]->Exit_Vehicle();
 	SeatOccupants[seat_num] = NULL;
 	OccupiedSeats--;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	RenegadeMatchBots::Session::Change_Seat(*this);
+#endif
 
 	// in MP, empty vehicles are neutral
 	if ( !IS_MISSION && OccupiedSeats == 0 ) {

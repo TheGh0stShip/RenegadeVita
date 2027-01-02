@@ -93,6 +93,18 @@ REGISTERED = (
     },
     {
         'path': 'port/platform/renegade_match_bots.cpp',
+        'api': 'Cast_AABox',
+        'count': 1,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'one host driver per review, only near the harvester or after repeated stalls',
+        'note': ('Clear_Lane checks the end sector before a swept box. Traffic tries at most '
+                 'three directions after the pass cooldown and sets the next cooldown even '
+                 'on failure. A stalled route can try one lane outside that traffic check.'),
+    },
+    {
+        'path': 'port/platform/renegade_match_bots.cpp',
         'api': 'Collect_Objects',
         'count': 1,
         'kind': 'gameplay',
@@ -111,7 +123,9 @@ REGISTERED = (
         'per_frame': True,
         'flag': None,
         'cadence': 'one selected bot at most per host tick, only near a building objective',
-        'note': ('Work tests range before Visible checks the first obstruction. '
+        'note': ('Contact_Point checks range before Visible. Only a nearby repair can try '
+                 'two more surface points. Drivers separately use the engine mount check '
+                 'for up to four candidates inside the current range. '
                  'The shared Practice and LAN host rotates reviews over the roster '
                  'with a minimum interval of 0.65 seconds divided by the count.'),
     },

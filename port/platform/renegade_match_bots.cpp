@@ -111,7 +111,7 @@ struct Trail {
 		points[count++] = pos;
 	}
 
-	bool Leave(SoldierGameObj &soldier, const Vector3 &pos, bool stalled)
+	bool Leave(SoldierGameObj &soldier, const Vector3 &pos, bool stalled, Order order = Collect)
 	{
 		if (!count) return false;
 		if (!retrace) {
@@ -128,7 +128,7 @@ struct Trail {
 		if (!count) return false;
 		++idle;
 		ActionParamsStruct plan;
-		plan.Set_Basic(-1L, Priority(Collect), Collect);
+		plan.Set_Basic(-1L, Priority(order), order);
 		plan.Set_Movement(points[count - 1], 1, 0.8f);
 		plan.MovePathfind = false;
 		soldier.Get_Action()->Goto(plan);
@@ -168,6 +168,9 @@ struct Member {
 	Radio::Reply reply;
 	Vector3 anchor{0,0,0};
 	bool driving = false;
+	float passAfter = 0, nextPost = 0, leaveBy = 0;
+	int post = 0, flank = 0;
+	Vector3 perimeter{0,0,0};
 
 	// A driver can alternate between two nearby terminals forever if
 	// both entrances are blocked. Forget the pair at the end of the visit.
@@ -194,7 +197,7 @@ Role Assignment(int number)
 {
 	switch (number % 7) {
 	case 1: return Role::Engineer;
-	case 2: return Role::Driver;
+	case 2: case 5: return Role::Driver;
 	case 3: return Role::Guard;
 	default: return Role::Infantry;
 	}
@@ -420,14 +423,185 @@ bool DoorStep(const Vector3 &pos, const Vector3 &goal, Vector3 &point)
 	return found;
 }
 
+// A vehicle doesn't run its driver's SoldierObserver. Keep a single
+// engine action for both tasks so a new target doesn't discard the route.
+SmartGameObj *Contact(VehicleGameObj &car, const Vector3 &pos)
+{
+	auto *driver = car.Get_Driver();
+	auto *item = car.Get_Weapon();
+	if (!driver || driver != car.Get_Actual_Gunner() || !item || !item->Get_Total_Rounds() ||
+		!car.Peek_Physical_Object() || !COMBAT_SCENE) return nullptr;
+	const float range = WWMath::Min(item->Get_Range(), 105.0f);
+	auto *old = car.Get_Action()->Get_Parameters().AttackObjectRef.Get_Ptr();
+	struct Pick { SmartGameObj *obj; float score; };
+	Pick closest[4] = {};
+	for (auto *n = GameObjManager::Get_Smart_Game_Obj_List()->Head(); n; n = n->Next()) {
+		auto *other = n->Data();
+		if (other == &car || other->Is_Delete_Pending() || !other->Is_Visible() ||
+			!other->Is_Targetable() || other->Is_Stealthed() ||
+			(other->Peek_Model() && other->Peek_Model()->Is_Hidden()) ||
+			!other->Peek_Physical_Object() || !car.Is_Enemy(other) ||
+			other->Get_Defense_Object()->Get_Health() <= 0) continue;
+		auto *infantry = other->As_SoldierGameObj();
+		if (infantry && (infantry->Get_Vehicle() || infantry->Is_Dead())) continue;
+		Vector3 point;
+		other->Get_Position(&point);
+		const float d = (point - pos).Length2();
+		if (d > range * range) continue;
+		Pick entry = {other, other == old ? d * 0.4f : d};
+		for (auto &pick : closest) {
+			if (!pick.obj) { pick = entry; break; }
+			if (entry.score < pick.score) {
+				const auto skipped = pick;
+				pick = entry;
+				entry = skipped;
+			}
+		}
+	}
+	for (const auto &pick : closest)
+		if (pick.obj && item->Cast_Weapon(pick.obj->Get_Bullseye_Position()) == pick.obj) return pick.obj;
+	return nullptr;
+}
+
+void Aim(VehicleGameObj &car, SmartGameObj *other, ActionParamsStruct &plan)
+{
+	plan.AttackActive = other != nullptr;
+	if (other) plan.Set_Attack(other, car.Get_Weapon()->Get_Range(), 0, true);
+	plan.AttackFaceTarget = false;
+}
+
+// Test a short lane change with a swept central volume and a supported
+// end point. The driver, wheels and full collision shape stay authoritative.
+bool Clear_Lane(VehicleGameObj &car, const Vector3 &pos, const Vector3 &end)
+{
+	auto *phys = car.Peek_Physical_Object();
+	auto *path = PathfindClass::Get_Instance();
+	if (!phys || !COMBAT_SCENE || !path || !path->Does_Pathfind_Data_Exist()) return false;
+	auto *s = path->Find_Sector(end, 2.5f);
+	if (!s || !s->Is_Valid() || !s->Get_Portal_Count() || s->As_PathfindWaypathSectorClass()) return false;
+	AABoxClass lane(pos + Vector3(0,0,0.85f), Vector3(1.35f,1.35f,0.4f));
+	CastResultStruct hit;
+	PhysAABoxCollisionTestClass test(lane, end - pos, &hit, phys->Get_Collision_Group(), COLLISION_TYPE_PHYSICAL);
+	phys->Inc_Ignore_Counter();
+	COMBAT_SCENE->Cast_AABox(test);
+	phys->Dec_Ignore_Counter();
+	return !hit.StartBad && hit.Fraction >= 1.0f;
+}
+
+// Only after Clear_Lane succeeds. A direct order has a short deadline.
+// It ends with a fresh path request to the original objective.
+void Pass(VehicleGameObj &car, Member &m, Order order, const Vector3 &end, bool reverse, float now)
+{
+	m.detourUntil = now + (reverse ? 1.6f : 2.3f);
+	m.waypoint = end;
+	m.nextMove = m.detourUntil;
+	ActionParamsStruct plan;
+	plan.Set_Basic(-1L, Priority(order), order);
+	plan.Set_Movement(end, reverse ? 0.6f : 0.8f, 1.5f);
+	plan.MovePathfind = false;
+	plan.MoveBackup = reverse;
+	plan.AttackActive = false;
+	car.Get_Action()->Attack(plan);
+}
+
+// A slow-moving friendly harvester also makes forward progress. Give
+// it space before the ordinary stationary check has a reason to replan.
+float Traffic(VehicleGameObj &car, const Vector3 &pos, Member &m, Order order, float now)
+{
+	auto *base = BaseControllerClass::Find_Base(m.team);
+	auto *truck = base ? base->Get_Harvester_Vehicle() : nullptr;
+	if (!truck || truck == &car || truck->Is_Delete_Pending()) return 1;
+	Vector3 point;
+	truck->Get_Position(&point);
+	const Vector3 offset = point - pos;
+	// On slopes, measure vertical separation in the driver's frame.
+	// The truck can be several world units higher on the same ramp.
+	if (offset.Length2() > 25 * 25 || (WWMath::Fabs(offset.Z) > 4 &&
+		WWMath::Fabs(Vector3::Dot_Product(offset, car.Get_Transform().Get_Z_Vector())) > 4)) return 1;
+	const Vector3 forward = car.Get_Transform().Get_X_Vector();
+	const Vector3 left = car.Get_Transform().Get_Y_Vector();
+	const float along = Vector3::Dot_Product(forward, offset);
+	const float across = Vector3::Dot_Product(left, offset);
+	if (along < (order == Protect ? -9 : -6) || WWMath::Fabs(across) > 6.7f) return 1;
+	if (now >= m.passAfter) {
+		bool reverse = along > 0 && along < 10;
+		Vector3 end;
+		bool available = false;
+		if (along <= 0) {
+			end = pos + forward * 10 + left * (across > 0 ? -4.5f : 4.5f);
+			available = Clear_Lane(car, pos, end);
+		} else if (!reverse) {
+			const float length = WWMath::Clamp(along + 2, 10.0f, 21.0f);
+			const Vector3 side = left * (across >= 0 ? -8.0f : 8.0f);
+			end = pos + forward * length + side;
+			available = Clear_Lane(car, pos, end);
+			if (!available && WWMath::Fabs(across) < 1.8f) {
+				end = pos + forward * length - side;
+				available = Clear_Lane(car, pos, end);
+			}
+		} else {
+			end = pos - forward * 8;
+			available = Clear_Lane(car, pos, end);
+			if (!available && along < 3 && WWMath::Fabs(across) > 4) {
+				// The truck has caught our side. The rear can be blocked
+				// by another car waiting for the same lane.
+				end = pos + forward * 4 + left * (across > 0 ? -2.0f : 2.0f);
+				available = Clear_Lane(car, pos, end);
+				reverse = !available;
+				if (!available) {
+					end = pos - forward * 5;
+					available = Clear_Lane(car, pos, end);
+				}
+			} else if (!available && Vector3::Dot_Product(forward, truck->Get_Transform().Get_X_Vector()) < -0.2f) {
+				const Vector3 side = left * (across >= 0 ? -4.5f : 4.5f);
+				end = pos - forward * 5 + side;
+				available = Clear_Lane(car, pos, end);
+				if (!available) {
+					end = pos - forward * 5 - side;
+					available = Clear_Lane(car, pos, end);
+				}
+			}
+		}
+		m.passAfter = now + 1.2f;
+		if (available) {
+			m.passAfter = now + (reverse ? 5 : 2.8f);
+			Pass(car, m, order, end, reverse, now);
+			return 0;
+		}
+	}
+	if (along <= 0) return 1;
+	return WWMath::Clamp((along - 10) * 0.052f, 0.07f, 0.75f);
+}
+
 void Move(SmartGameObj &actor, Member &m, Order order, const Vector3 &to, float near, float now)
 {
 	auto *action = actor.Get_Action();
-	if (!action || Engaged(action, order) || now < m.nextMove) return;
+	if (!action || Engaged(action, order)) return;
 	const auto &current = action->Get_Parameters();
+	auto *car = actor.As_VehicleGameObj();
+	if (!car && now < m.nextMove) return;
 	Vector3 pos;
 	actor.Get_Position(&pos);
-	const bool car = actor.As_VehicleGameObj() != nullptr;
+	float speed = 1;
+	if (car) {
+		if (m.detourUntil && now < m.detourUntil) return;
+		if (m.detourUntil) {
+			m.detourUntil = 0;
+			m.order = 0;
+		}
+		speed = Traffic(*car, pos, m, order, now);
+		if (!speed) return;
+		if (current.ActionID == order && current.Priority == Priority(order))
+			action->Get_Parameters().MoveSpeed = speed;
+	}
+	auto *target = car ? Contact(*car, pos) : nullptr;
+	if (car && action->Is_Acting() && current.ActionID == order && current.Priority == Priority(order) &&
+		(current.AttackObjectRef.Get_Ptr() != target || current.AttackActive != bool(target))) {
+		ActionParamsStruct plan;
+		Aim(*car, target, plan);
+		action->Modify(plan, false, true);
+	}
+	if (now < m.nextMove) return;
 	const bool same = m.order == order && (m.goal - to).Length2() < (car ? 64 : 4);
 	if (!same) {
 		m.goal = to;
@@ -443,7 +617,14 @@ void Move(SmartGameObj &actor, Member &m, Order order, const Vector3 &to, float 
 
 	if (car) near = 5;
 	if ((pos - (car ? m.waypoint : to)).Length2() < near * near) {
-		Cancel(actor, order);
+		if (target) {
+			if (!Doing(actor, order)) {
+				ActionParamsStruct plan;
+				plan.Set_Basic(-1L, Priority(order), order);
+				Aim(*car, target, plan);
+				action->Attack(plan);
+			}
+		} else Cancel(actor, order);
 		m.nextMove = now + 0.8f;
 		return;
 	}
@@ -460,6 +641,18 @@ void Move(SmartGameObj &actor, Member &m, Order order, const Vector3 &to, float 
 		}
 	}
 
+	// Retrace near the purchase room only. Moving sideways and
+	// returning to the same wall twice does not count as progress.
+	if (!car && order != Collect && order != Shop && m.trail.count && now < m.leaveBy &&
+		(pos - m.trail.points[m.trail.count - 1]).Length2() < 12 * 12 &&
+		(pos - to).Length2() > 144 && actor.As_SoldierGameObj() &&
+		m.trail.Leave(*actor.As_SoldierGameObj(), pos, same && (!progress ||
+			(m.detourUntil && m.route && (pos - to).Length2() >= (m.previous - to).Length2())), order)) {
+		m.nextMove = now + 0.6f;
+		m.previous = pos;
+		m.detourUntil = now + 0.6f;
+		return;
+	}
 	bool direct = false;
 	if (same) {
 		// An innate action can replace the order between reviews. After
@@ -474,8 +667,20 @@ void Move(SmartGameObj &actor, Member &m, Order order, const Vector3 &to, float 
 		m.detourUntil = 0;
 		if (failed) ++m.route;
 		if (car) {
+			// Repeated path failures against a factory wall need a turn
+			// before the driver can follow a different approach.
+			if (failed && m.route % 3 == 2 && now >= m.passAfter) {
+				const auto &tm = car->Get_Transform();
+				const Vector3 end = pos - tm.Get_X_Vector() * 7 +
+					tm.Get_Y_Vector() * (m.route % 2 ? 3.0f : -3.0f);
+				if (Clear_Lane(*car, pos, end)) {
+					m.passAfter = now + 4;
+					Pass(*car, m, order, end, true, now);
+					return;
+				}
+			}
 			m.waypoint = Approach(pos, to, m.route);
-		} else if (failed && !active && (order == Collect || (pos - to).Length2() > 25 * 25) &&
+		} else if (failed && !active && (order == Collect || order == Support || (pos - to).Length2() > 25 * 25) &&
 			DoorStep(pos, to, m.waypoint)) {
 			m.detourUntil = now + 2;
 			near = 0.65f;
@@ -509,10 +714,13 @@ void Move(SmartGameObj &actor, Member &m, Order order, const Vector3 &to, float 
 	m.nextMove = now + (m.route >= 3 ? 2.8f : car ? 1.5f : 0.75f);
 	ActionParamsStruct plan;
 	plan.Set_Basic(-1L, Priority(order), order);
-	plan.Set_Movement(m.waypoint, 1, near);
+	plan.Set_Movement(m.waypoint, speed, near);
 	if (direct || (!car && (order == Shop || order == Collect) && (pos - to).Length2() < 16))
 		plan.MovePathfind = false;
-	action->Goto(plan);
+	if (car) {
+		Aim(*car, target, plan);
+		action->Attack(plan);
+	} else action->Goto(plan);
 }
 
 // A building's static geometry is not a PhysicalGameObj. Check the first
@@ -578,6 +786,25 @@ void Equip(Member &m, SoldierGameObj &soldier, DefenseObjectClass *objective = n
 	if (slot != bag->Get_Index()) bag->Select_Index(slot);
 }
 
+// A door or a teammate can hide the control panel. An engineer may
+// still reach the wall beside it. Require the same original building
+// as the first physical contact, within the live tool's actual range.
+bool Contact_Point(SmartGameObj &actor, const Goal &goal, const Vector3 &pos, float range, bool repairing, Vector3 &hit)
+{
+	const Vector3 delta = goal.center - pos;
+	if (range <= 0 || delta.Length2() >= (range + 20) * (range + 20)) return false;
+	auto check = [&](const Vector3 &point) {
+		return Visible(actor, goal.id, point, hit) && (pos - hit).Length2() < range * range;
+	};
+	if (check(goal.center)) return true;
+	if (!repairing || delta.Length2() > (range + 12) * (range + 12)) return false;
+	Vector3 side(-delta.Y, delta.X, 0);
+	if (side.Length2() < 1) return false;
+	side.Normalize();
+	side *= 6.0f;
+	return check(goal.center + side) || check(goal.center - side);
+}
+
 bool Work(SmartGameObj &actor, Member &m, const Goal &goal, bool repairing, float now)
 {
 	BuildingGameObj *building = nullptr;
@@ -631,8 +858,9 @@ bool Work(SmartGameObj &actor, Member &m, const Goal &goal, bool repairing, floa
 		Move(actor, m, Support, m.servicePoint, m.nearPanel ? 0.65f : 2.5f, now);
 		return true;
 	}
-	if (range > 0 && (pos - destination).Length2() < (range + 20) * (range + 20) &&
-		Visible(actor, goal.id, destination, contact) && (pos - contact).Length2() < range * range) {
+	auto *car = actor.As_VehicleGameObj();
+	if ((!car || car->Get_Actual_Gunner() == car->Get_Driver()) &&
+		Contact_Point(actor, goal, pos, range, repairing, contact)) {
 		if (repairing && (!m.repositionAt || shift)) {
 			m.repositionAt = now + 5;
 			m.lastSample = goal.urgency;
@@ -750,7 +978,9 @@ Offer Quote(SoldierGameObj &soldier, const Member &m, const Team &team, float no
 	const unsigned body = soldier.Get_Definition().Get_ID();
 	auto *classes = Page::Find_Definition(Page::TYPE_CLASSES, side);
 	const bool engineer = m.role == Role::Engineer;
-	const int lane = m.number % 3;
+	// Rotate the class column as well as the row. Fixed jobs such as
+	// the second driver would otherwise claim the same column.
+	const int lane = (m.number + m.number / 3) % 3;
 	const int worn = WornCost(soldier, classes);
 	if (classes) {
 		if (base->Can_Generate_Soldiers()) {
@@ -775,6 +1005,7 @@ void EndVisit(SoldierGameObj &soldier, Member &m, float now, bool failed)
 {
 	Cancel(soldier, Shop);
 	m.equipped = true;
+	m.leaveBy = now + 19;
 	m.priorTerminal = 0;
 	m.extended = false;
 	m.terminal = 0;
@@ -995,7 +1226,7 @@ Member *Director::Assign(SoldierGameObj &soldier, float now)
 	m.player = id;
 	m.body = soldier.Get_ID();
 	m.team = team;
-	m.shopUntil = now + (m.role == Role::Driver ? 32 : m.role == Role::Engineer ? 27 : 11);
+	m.shopUntil = now + (m.role == Role::Driver ? 32 : m.role == Role::Engineer ? 27 : 24);
 	if (m.role == Role::Driver && Quote(soldier, m, teams[team], now).index < 0) m.equipped = true;
 	// A replacement body can still collect the vehicle its player
 	// paid for. The factory lock died with the buyer, so anyone may
@@ -1182,13 +1413,14 @@ bool Director::Visit(SoldierGameObj &soldier, Member &m, const Vector3 &pos, flo
 	}
 	const Station *near = nullptr;
 	auto *base = BaseControllerClass::Find_Base(m.team);
-	const bool posted = m.role == Role::Driver || m.role == Role::Engineer;
+	const bool posted = m.role == Role::Driver || m.role == Role::Engineer || !m.nextShop;
 	auto *b = base && posted ? base->Find_Building(BC::TYPE_VEHICLE_FACTORY) : nullptr;
 	auto *factory = b && !b->Is_Destroyed() ? b->As_VehicleFactoryGameObj() : nullptr;
 	Vector3 origin = pos;
 	if (factory) factory->Get_Control_Terminal_Position(origin);
-	// Use a nearby terminal first. Otherwise equip the engineer on
-	// the way to the post instead of crowding the spawn room.
+	// First visits favor a nearby counter. Otherwise try the factory,
+	// which has a navigable delivery approach on both sides of the
+	// stock maps. A return visit by infantry stays near its objective.
 	if (factory && !m.terminal) {
 		for (int i = 0; i < numStations; ++i) {
 			if (stations[i].team == m.team && (stations[i].pos - pos).Length2() <= 144) {
@@ -1205,7 +1437,7 @@ bool Director::Visit(SoldierGameObj &soldier, Member &m, const Vector3 &pos, flo
 		if (s.team != m.team || s.id == m.skipTerminal || s.id == m.priorTerminal) continue;
 		if (s.id == m.terminal) { near = &s; break; }
 		const Vector3 offset = s.pos - origin;
-		const float d = offset.Length2() + 5 * offset.Z * offset.Z;
+		const float d = offset.Length2() + (posted ? 5 : 64) * offset.Z * offset.Z;
 		if (d < best) { near = &s; best = d; }
 	}
 	// The vehicle post may have no counter of its own. The order can be
@@ -1219,7 +1451,7 @@ bool Director::Visit(SoldierGameObj &soldier, Member &m, const Vector3 &pos, flo
 			if (d < best) { near = &s; best = d; }
 		}
 	}
-	if (m.role == Role::Driver) m.trail.Record(pos);
+	m.trail.Record(pos);
 	if (near && (near->pos - pos).Length2() > 4) {
 		// A terminal on another floor can be close horizontally but unreachable.
 		const float distance = (near->pos - pos).Length2();
@@ -1281,7 +1513,9 @@ bool Director::Visit(SoldierGameObj &soldier, Member &m, const Vector3 &pos, flo
 		factory->Get_Control_Terminal_Position(m.factory);
 		m.pad = WWMath::Max(m.pad, m.factory.Z);
 		m.deliveryUntil = now + 42;
-		team.nextVehicle = now + 35;
+		// The real production slot still belongs to the factory. Space
+		// orders without making a squad wait through a second build.
+		team.nextVehicle = now + 8;
 	} else {
 		m.tool = 0;
 	}
@@ -1537,6 +1771,27 @@ void Director::Review(SoldierGameObj &soldier, float now)
 		!m.escort.Active() && !Engaged(actor.Get_Action(), Protect);
 	const Goal *emergency = !m.duty ? nullptr : m.duty == team.defend.id ? &team.defend :
 		m.duty == team.other.id ? &team.other : nullptr;
+	const bool distress = emergency != nullptr;
+	const auto &factory = team.assets[BC::TYPE_VEHICLE_FACTORY];
+	// With no third teammate to cover a repair, stay by a damaged
+	// factory until the engineer has it nearly back in service.
+	if (!emergency && car && team.joined <= 2 && !m.escort.Active() &&
+		factory.alert > 0 && now < factory.alert + 15) {
+		for (int i = 0; i < team.damaged; ++i) {
+			const auto &site = team.repairs[i];
+			if (site.kind == BC::TYPE_VEHICLE_FACTORY && site.id == factory.id && site.urgency > 0.10f &&
+				(m.position - site.center).Length2() < 55 * 55) {
+				for (const auto &friendBot : members) {
+					if (friendBot.team == m.team && friendBot.job == site.id &&
+						friendBot.progressUntil > now && now - friendBot.seen < 4) {
+						emergency = &site;
+						break;
+					}
+				}
+				break;
+			}
+		}
+	}
 	const bool responding = emergency != nullptr;
 	const int slot = int(&m - members);
 	if (!m.available || responding || m.escort.Active() || m.role == Role::Engineer || m.role == Role::Guard) {
@@ -1575,8 +1830,12 @@ void Director::Review(SoldierGameObj &soldier, float now)
 	const bool support = m.role == Role::Engineer || m.role == Role::Guard ||
 		(!car && m.role == Role::Driver && team.nextVehicle <= now);
 	if (responding) {
-		Announce(team, m.player, Protect, *emergency, true, now);
-		Move(actor, m, Protect, emergency->center, car ? 17 : 9, now);
+		if (distress) Announce(team, m.player, Protect, *emergency, true, now);
+		// Keep the road free. The harvester needs both the field and
+		// its docking lane. Hold a supporting position once in range.
+		if (car && emergency->kind == BC::TYPE_NONE && (pos - emergency->center).Length2() < 32 * 32) {
+			Move(actor, m, Protect, pos, 6, now);
+		} else Move(actor, m, Protect, emergency->center, car ? 17 : 9, now);
 		return;
 	}
 	if (support) {
@@ -1593,6 +1852,21 @@ void Director::Review(SoldierGameObj &soldier, float now)
 			Vector3 home;
 			asset->Get_Position(&home);
 			asset->Get_Control_Terminal_Position(home);
+			if (m.role == Role::Guard) {
+				// No authored patrol. Cover outside approaches instead of
+				// repeatedly trying to reach the panel inside the refinery.
+				if (now >= m.nextPost || m.post != asset->Get_ID()) {
+					Vector3 face = team.target.id ? team.target.center - home : pos - home;
+					face.Z = 0;
+					if (face.Length2() < 1) face.Set(1, 0, 0);
+					else face.Normalize();
+					m.post = asset->Get_ID();
+					m.nextPost = now + 12;
+					m.perimeter = Approach(home + face * 50, home, 1 + (m.flank++ + m.number) % 2);
+				}
+				Move(actor, m, Protect, m.perimeter, 3, now);
+				return;
+			}
 			// A two-person team has no spare engineer to cover a long return.
 			float radius = m.role == Role::Engineer && team.joined <= 2 ? 7 : 10;
 			for (int i = 0; i < numStations; ++i)
@@ -1622,6 +1896,51 @@ void Director::Review(SoldierGameObj &soldier, float now)
 		const auto dest = SpawnManager::Get_Multiplayer_Spawn_Location(1 - m.team, &soldier);
 		Move(actor, m, Advance, dest.Get_Translation(), 16, now);
 	}
+}
+
+// Match orders use a private range with no script observer. Passenger
+// changes must leave both scripted vehicles and human controls alone.
+static bool Driving_Order(VehicleGameObj &vehicle)
+{
+	auto *action = vehicle.Get_Action();
+	if (!Session::Active() || !action || !action->Is_Acting()) return false;
+	const auto &p = action->Get_Parameters();
+	return p.ObserverID == -1 && (p.ActionID == Advance || p.ActionID == Protect || p.ActionID == Assault) &&
+		p.Priority == Priority(p.ActionID);
+}
+
+void Session::Change_Seat(VehicleGameObj &vehicle)
+{
+	if (!Driving_Order(vehicle)) return;
+	auto *driver = vehicle.Get_Driver();
+	auto *action = vehicle.Get_Action();
+	if (!Owns(driver)) {
+		action->Reset(action->Get_Parameters().Priority);
+	} else if (vehicle.Get_Actual_Gunner() != driver) {
+		if (Doing(vehicle, Assault)) Cancel(vehicle, Assault);
+		else {
+			ActionParamsStruct idle;
+			idle.AttackActive = false;
+			action->Modify(idle, false, true);
+		}
+	}
+}
+
+// Some player vehicles have tracking rounds and an immobile turret.
+// Accept a target in front of the vehicle. AttackAction still checks
+// obstruction, targeting, range, ammunition and the engine's fire rate.
+bool Session::Tracking_Aim(VehicleGameObj &vehicle, const Vector3 &point)
+{
+	auto *driver = vehicle.Get_Driver();
+	auto *item = vehicle.Get_Weapon();
+	if (!driver || !item || !item->Get_Definition() || !Driving_Order(vehicle) ||
+		vehicle.Get_Actual_Gunner() != driver || !Owns(driver)) return false;
+	auto *ammo = WeaponManager::Find_Ammo_Definition(item->Get_Definition()->PrimaryAmmoDefID);
+	if (!ammo || !ammo->IsTracking) return false;
+	const auto &tm = vehicle.Get_Transform();
+	const Vector3 d = point - tm.Get_Translation();
+	const float ahead = Vector3::Dot_Product(d, tm.Get_X_Vector());
+	return ahead > 0 && ahead * ahead > 0.5f * d.Length2();
 }
 
 Session *Session::Host = nullptr;

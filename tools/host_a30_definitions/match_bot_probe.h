@@ -2,6 +2,8 @@
 #define RENEGADE_HOST_MATCH_BOT_PROBE_H
 
 #include "renegade_match_bots.h"
+#include "renegade_bot_observation.h"
+#include "basecontroller.h"
 #include "playermanager.h"
 #include "connect.h"
 #include "gameobjmanager.h"
@@ -98,6 +100,8 @@ public:
 			}
 		}
 		int count = 0, sides[2] = {}, bodies = 0, orders = 0, moved = 0;
+		int driving[2] = {}, activeClasses[2] = {}, paid[2] = {};
+		unsigned preset[2][RenegadeMatchBots::MaxExtra] = {};
 		int ids[RenegadeMatchBots::MaxExtra] = {};
 		for (auto *node = cPlayerManager::Get_Player_Object_List()->Head(); node; node = node->Next()) {
 			cPlayer *p = node->Data();
@@ -179,12 +183,59 @@ public:
 							unsigned(classes->Get_Definition(i)) == b->Get_Definition().Get_ID()) Paid |= mask;
 				}
 				auto *v = b->Get_Vehicle();
-				if (v && v->Get_Driver() == b && !b->In_Transition()) {
+				if (server && !v && !b->Is_Dead() && !b->Is_Delete_Pending()) {
+					int &n = activeClasses[track.Team];
+					const unsigned id = b->Get_Definition().Get_ID();
+					int i = 0;
+					while (i < n && preset[track.Team][i] != id) ++i;
+					if (i == n) preset[track.Team][n++] = id;
+					if (classes) for (i = 0; i < 10; ++i) {
+						if (classes->Get_Cost(i) > 0 && unsigned(classes->Get_Definition(i)) == id) {
+							++paid[track.Team];
+							break;
+						}
+					}
+				}
+				if (v && v->Get_Driver() == b && !v->Is_Delete_Pending() && !b->In_Transition()) {
+					++driving[track.Team];
 					Vector3 current;
 					v->Get_Position(&current);
 					if (track.Vehicle != v->Get_ID()) {
 						track.Vehicle = v->Get_ID();
 						track.Boarded = current;
+						track.Close = track.Slow = 0;
+					}
+					if (server) {
+						auto *mount = v->Get_Actual_Gunner() == b ? v->Get_Weapon() : nullptr;
+						if (mount && mount->Get_Definition() && !b->Is_Dead() && !b->Is_Delete_Pending()) {
+							const int fired = track.Sample.Observe(Frames, 30, track.Body, track.Vehicle,
+								mount->Get_ID(), mount->Get_Total_Rounds_Fired());
+							if (fired) {
+								Shots[track.Team] += fired;
+								Fired[track.Team] |= 1u << slot;
+							}
+						}
+						auto *base = BaseControllerClass::Find_Base(track.Team);
+						auto *truck = base ? base->Get_Harvester_Vehicle() : nullptr;
+						// Passing at normal speed is different from blocking the truck.
+						bool near = false, slow = false;
+						if (truck && !truck->Is_Delete_Pending() && truck != v) {
+							Vector3 center;
+							truck->Get_Position(&center);
+							near = (center - current).Length2() < 8 * 8;
+							const bool same = track.Truck == truck->Get_ID() && Frames - track.LastDrive == 30;
+							if (!same) track.Close = track.Slow = 0;
+							slow = near && track.Close && (current - track.PriorCar).Length2() < 1 &&
+								(center - track.PriorTruck).Length2() < 1;
+							track.PriorCar = current;
+							track.PriorTruck = center;
+							track.LastDrive = Frames;
+							track.Truck = truck->Get_ID();
+						}
+						track.Close = near ? track.Close + 1 : 0;
+						track.Slow = slow ? track.Slow + 1 : 0;
+						if (track.Close > LongestClose) LongestClose = track.Close;
+						if (track.Slow > LongestSlow) LongestSlow = track.Slow;
 					}
 					if ((current - track.Boarded).Length2() > 100) Drove |= mask;
 				} else track.Vehicle = 0;
@@ -198,6 +249,11 @@ public:
 				OldBody = b->Get_ID();
 				cNetwork::Delete_Player_Objects(Removed);
 			} else if (Removed == p->Get_Id() && OldBody != b->Get_ID()) Replaced = true;
+		}
+		for (int team = 0; team < 2; ++team) {
+			if (driving[team] > Drivers[team]) Drivers[team] = driving[team];
+			if (activeClasses[team] > Classes[team]) Classes[team] = activeClasses[team];
+			if (paid[team] > PaidBodies[team]) PaidBodies[team] = paid[team];
 		}
 		if (moved > Moved) Moved = moved;
 		if (count == expected && bodies == expected && (expected == 1 || (sides[0] && sides[1]))) Full = true;
@@ -219,6 +275,11 @@ public:
 		if (server) {
 			ok = ok && Alive && !MissingTimers && !ExtraTimers;
 			printf("a31.bot_innate active=%u missing=%u multiple=%u\n", Alive, MissingTimers, ExtraTimers);
+		}
+		if (server && (Teamplay || Economy)) {
+			printf("a31.bot_roles drivers=%d/%d classes=%d/%d paid=%d/%d fired=%u/%u shots=%u/%u close=%d slow=%d\n",
+				Drivers[0], Drivers[1], Classes[0], Classes[1], PaidBodies[0], PaidBodies[1],
+				Fired[0], Fired[1], Shots[0], Shots[1], LongestClose, LongestSlow);
 		}
 		if (RouteTest) {
 			const bool routes = Markers == 15 && Ordered == 15 && Approached == 15;
@@ -498,7 +559,11 @@ private:
 	}
 
 	struct Track {
-		int Player = 0, Team = -1, Body = 0, Vehicle = 0;
+		int Player = 0, Team = -1, Body = 0, Vehicle = 0, Truck = 0;
+		int Close = 0, Slow = 0;
+		unsigned LastDrive = 0;
+		Vector3 PriorCar{0,0,0}, PriorTruck{0,0,0};
+		RenegadeMatchBots::DriverSample Sample;
 		float Money = 0, Score = 0;
 		float From[4][2] = {};
 		Vector3 Start{0,0,0}, Boarded{0,0,0};
@@ -509,6 +574,8 @@ private:
 	DefenseObjectClass *Healed[2] = {};
 	float Previous[4] = {};
 	int Served = 0, Paid = 0;
+	int Drivers[2] = {}, Classes[2] = {}, PaidBodies[2] = {}, LongestClose = 0, LongestSlow = 0;
+	unsigned Fired[2] = {}, Shots[2] = {};
 	int Damaged[4] = {}, Repaired = 0, Upgraded = 0, Drove = 0, Expected = 0;
 	int Lines = 0, Calls = 0, Focus = 0, Response = 0, Earned = 0;
 	Track Tracks[RenegadeMatchBots::MaxExtra];

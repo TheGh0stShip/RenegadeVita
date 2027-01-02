@@ -1,5 +1,9 @@
 # Known gaps
 
+## January 2, 2027 UTC · Dev557
+
+[Dev557](DEV557_BOT_DRIVERS.md) reproduced a false “game is full” on a LAN rejoin after rotation. A two-process retest found eight active bots and four network slots both before and after round end. The game reduced its total player limit from 12 to four when it reloaded the saved options. Preserve the human limit and reapply the additional slots on reload. Retest both host directions. Other gaps include harvester queues, a transient Volcano HUD comparison failure, frame pacing and TT coverage.
+
 ## January 2, 2027 UTC · Dev556
 
 [Dev556](DEV556_MATCHES_AND_PATHS.md) reproduced the refinery approach loop, harvester queues and zero shots from 60 sampled bot driver and vehicle pairs. The match checks need to measure individual upgrades, recovery and firing. Both consoles missed the p95 target in every sampled window at 24 extras. Verify the current build in a two-console match and on the retail PC pairings. The script audit leaves 1,996 TT names and three M11 map references unresolved.

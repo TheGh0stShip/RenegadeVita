@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "60ce3f603981f6b98a3851f972f627b6332d9cd3f28135ba5bc4a3736384e9d0",
-  "patch_count": 996,
+  "stage_script_sha256": "173d807971cd9277b3f9e858c1364002a74883db61c9a56ff8f61a8c6303c24a",
+  "patch_count": 997,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4983,7 +4983,12 @@
       "path": "port/patches/scripts-wwmath-float-layout.patch",
       "stage_directory": "",
       "sha256": "ebd003da27f00768f4e46e68733ccc54b3880b1eec3112dce116946dbeee2f20"
+    },
+    {
+      "path": "port/patches/combat-bot-vehicle-seats.patch",
+      "stage_directory": "",
+      "sha256": "678b44240463a6d62aa22589db2317bff0fca77cc6d3467467b42a70b166be28"
     }
   ],
-  "registry_sha256": "10014fb326eaa41338cdc3bf9244ee99b4b2c224abf7337dd38b8b2339b2b536"
+  "registry_sha256": "afceaadfb61bda831b89407f24c625c99d4c2b8eb85a198c8d0117bd849d8f62"
 }

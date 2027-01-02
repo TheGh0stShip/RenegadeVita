@@ -80,7 +80,8 @@ class PortQueryAuditTests(unittest.TestCase):
                            'Cast_Ray')] +
                          [('port/platform/a31_gameplay_boundary.cpp',
                            'Get_Vis_Table_For_Rendering')] +
-                         [('port/platform/renegade_match_bots.cpp', 'Cast_Ray'),
+                         [('port/platform/renegade_match_bots.cpp', 'Cast_AABox'),
+                          ('port/platform/renegade_match_bots.cpp', 'Cast_Ray'),
                           ('port/platform/renegade_match_bots.cpp', 'Collect_Objects')])
 
     def test_extra_bot_queries_stay_behind_scheduling_and_distance_checks(self):
@@ -98,7 +99,23 @@ class PortQueryAuditTests(unittest.TestCase):
         self.assertLess(move.index('now < m.nextMove'), move.index('DoorStep('))
         self.assertRegex(move, r'failed && !active && \(order == Collect \|\| [^\n]+&&\s+DoorStep\(')
         work = body('bool Work(SmartGameObj &')
-        self.assertLess(work.index('range > 0 && (pos - destination).Length2()'), work.index('Visible('))
+        self.assertIn('Contact_Point(actor, goal, pos, range, repairing, contact)', work)
+        surface = body('bool Contact_Point(')
+        self.assertLess(surface.index('range <= 0 || delta.Length2() >= (range + 20)'), surface.index('Visible('))
+        self.assertLess(surface.index('!repairing || delta.Length2() > (range + 12)'), surface.index('side.Normalize'))
+        self.assertIn('check(goal.center + side) || check(goal.center - side)', surface)
+        contact = body('SmartGameObj *Contact(')
+        self.assertLess(contact.index('driver != car.Get_Actual_Gunner()'), contact.index('Cast_Weapon('))
+        self.assertIn('Pick closest[4]', contact)
+        self.assertLess(contact.index('if (d > range * range) continue;'), contact.index('Pick entry'))
+        self.assertLess(contact.index('for (const auto &pick : closest)'), contact.index('Cast_Weapon('))
+        lane = body('bool Clear_Lane(')
+        self.assertLess(lane.index('!s->Is_Valid()'), lane.index('Cast_AABox('))
+        traffic = body('float Traffic(')
+        self.assertLess(traffic.index('offset.Length2() > 25 * 25'), traffic.index('if (now >= m.passAfter)'))
+        self.assertLess(traffic.index('if (now >= m.passAfter)'), traffic.index('Clear_Lane('))
+        self.assertLess(traffic.index('m.passAfter = now + 1.2f'), traffic.index('if (available)'))
+        self.assertLess(move.index('if (failed && m.route % 3 == 2 && now >= m.passAfter)'), move.index('Clear_Lane('))
 
     def test_campaign_pilot_queries_are_compiled_out_of_release_builds(self):
         lines = [line.strip() for line in (ROOT / 'port/developer/campaign_pilot.cpp')

@@ -12,14 +12,18 @@ remain in use. See [current evidence](../reports/MULTIPLAYER_COMPATIBILITY.md).
 
 ## Setting up a match
 
-These instructions describe **internal dev556**. The [public dev541 package](releases/A3.5-dev541.md) predates these controls. The [dev555 hardware report](../reports/DEV555_SHARED_BOTS.md) covers the first matches with the shared AI.
+These instructions describe **internal dev557**. The [public dev541 package](releases/A3.5-dev541.md) predates these controls. The [dev555 hardware report](../reports/DEV555_SHARED_BOTS.md) covers the first matches with the shared AI.
 
 1. For local play, open **Multiplayer Practice**. Set **Practice bots** with Left or Right and press Cross. After loading, use Left or Right to choose your team and Cross to confirm.
 2. To host, open **Multiplay LAN → Host Game**. From **Start Game**, press Down to reach **Bot Count**. Tap Left or Right to change it. Left from zero wraps to the maximum. Press Cross to return to **Start Game**.
 3. To choose the maps, press L from the bottom row of the Basic tab to open **Map Cycle**. Down enters the list. Left and Right switch lists, Cross adds or removes a map, and L or R moves the selected map through the rotation.
 4. Start the match from **Start Game**. Other players on your local network can choose the game in their LAN browser. The host runs the added bots.
 
-Counts are extra players. **Zero** keeps any AI supplied by the map. The game remembers separate Practice and LAN settings for the session. The maximum is 24, subject to space for human players. Start with four for a lighter match. Eight adds more teammates and traffic. At 24, the earlier build ran near 21 FPS on both consoles in the profiled Practice sample.
+The count is the number of extra players. **Zero** keeps the AI supplied by the map. Practice and LAN remember their own settings until you quit. The maximum is 24, subject to space for human players. Start with four for a lighter match or eight to see both teams make purchases and send out vehicles. At 24, expect a drop in frame rate.
+
+In [dev557](../reports/DEV557_BOT_DRIVERS.md), bots can change class, order vehicles and use them while moving. To order a vehicle they need credits, a working factory and access to a purchase terminal. The first harvester can keep the factory busy. Vehicles give friendly harvesters space to return to the refinery. Busy exits can still back up.
+
+**Known LAN issue in dev557.** After a map change the host can refuse a returning player with “game is full” even when human slots are free. Starting a fresh match restores the initial player limit.
 
 See [team radio commands](CONTROLS.md#team-commands-for-added-bots-in-dev556) and [TT script support](../reports/TT_PATCH_INTEGRATION.md). A TT-patched PC joined a [dev550 LAN test](../reports/DEV550_LAN_JOIN.md). Stock PC compatibility in both hosting directions still needs testing.
 
